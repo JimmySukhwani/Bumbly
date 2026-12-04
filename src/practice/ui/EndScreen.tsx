@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { BeeLogo } from '../../components/Icons';
+import { FACES, type Face } from '../../feedback/feedback';
+import '../../feedback/feedback.css';
 
 interface Props {
   stars: number;
@@ -9,10 +12,14 @@ interface Props {
   onRetry: () => void;
   onNewSet: () => void;
   onExit: () => void;
+  /** One tap: how the set felt. The id is the same for this set, so a second tap replaces the first. */
+  onRate?: (face: Face, setId: string) => void;
 }
 
-export function EndScreen({ stars, firstTry, total, missed, onRetry, onNewSet, onExit }: Props) {
+export function EndScreen({ stars, firstTry, total, missed, onRetry, onNewSet, onExit, onRate }: Props) {
   const perfect = missed.length === 0;
+  const [setId] = useState(() => `set-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+  const [face, setFace] = useState<Face | null>(null);
   return (
     <main className="end">
       <div className="end-card">
@@ -36,6 +43,34 @@ export function EndScreen({ stars, firstTry, total, missed, onRetry, onNewSet, o
                 <li key={m.key}>{m.text}</li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {onRate && (
+          <div className="end-rate" role="group" aria-labelledby="end-rate-title">
+            <p className="end-rate-title" id="end-rate-title">
+              How was this set?
+            </p>
+            <div className="end-faces">
+              {FACES.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="end-face"
+                  aria-pressed={face === f.id}
+                  onClick={() => {
+                    setFace(f.id);
+                    onRate(f.id, setId);
+                  }}
+                >
+                  <span aria-hidden="true">{f.emoji}</span>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p className="end-rate-thanks" role="status">
+              {face ? 'Thanks for telling us!' : ''}
+            </p>
           </div>
         )}
 

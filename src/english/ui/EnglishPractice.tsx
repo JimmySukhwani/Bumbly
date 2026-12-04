@@ -22,6 +22,7 @@ import { sayText, speakable } from '../helpers';
 import type { BuildQuestion, Option, Passage, PickQuestion, SayPart } from '../types';
 import { preloadSounds, say, soundIds, stopAudio, unlockAudio } from './audio';
 import type { SetOutcome } from '../../progress/history';
+import type { Face } from '../../feedback/feedback';
 import { useSetReport } from '../../progress/useSetReport';
 import './english.css';
 
@@ -33,9 +34,11 @@ interface Props {
   onExit: () => void;
   /** Called once per set, for the progress page */
   onSetDone?: (o: SetOutcome) => void;
+  /** The faces at the end of a set */
+  onRate?: (face: Face, setId: string) => void;
 }
 
-export function EnglishPractice({ settings, kidName, onExit, onSetDone }: Props) {
+export function EnglishPractice({ settings, kidName, onExit, onSetDone, onRate }: Props) {
   const [session, setSession] = useState<EnglishSession>(() => startEnglish(settings, newSeed(), kidName));
   const [retry, setRetry] = useState(false);
   const [runId, setRunId] = useState(0);
@@ -50,6 +53,7 @@ export function EnglishPractice({ settings, kidName, onExit, onSetDone }: Props)
       initial={session}
       retry={retry}
       onSetDone={onSetDone}
+      onRate={onRate}
       onExit={onExit}
       onRetry={(done) => {
         const s = retryEnglish(done, newSeed());
@@ -87,6 +91,7 @@ function Run({
   initial,
   retry,
   onSetDone,
+  onRate,
   onExit: leave,
   onRetry,
   onNewSet,
@@ -94,6 +99,7 @@ function Run({
   initial: EnglishSession;
   retry: boolean;
   onSetDone?: (o: SetOutcome) => void;
+  onRate?: (face: Face, setId: string) => void;
   onExit: () => void;
   onRetry: (s: EnglishSession) => void;
   onNewSet: () => void;
@@ -167,6 +173,7 @@ function Run({
         onRetry={() => onRetry(s)}
         onNewSet={onNewSet}
         onExit={onExit}
+        onRate={onRate}
       />
     );
   }

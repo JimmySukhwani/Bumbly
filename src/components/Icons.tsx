@@ -109,3 +109,17 @@ export const ChartIcon = () => (
     <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
   </svg>
 );
+
+export const ChatIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M5 18.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H9z" />
+    <path d="M9 8.5h6M9 11.5h4" />
+  </svg>
+);
+
+export const MicIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" />
+  </svg>
+);

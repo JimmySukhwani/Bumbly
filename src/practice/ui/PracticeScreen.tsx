@@ -14,6 +14,7 @@ import { ScratchCanvas, ScratchModes, ScratchPaper, ScratchProvider, ScratchTool
 import { canSpeak, speak, stopSpeaking } from './speech';
 import { BlocksView, BondView, FrameView, LineView, StackView, WordView, type AnswerState, type ViewProps } from './views';
 import type { SetOutcome } from '../../progress/history';
+import type { Face } from '../../feedback/feedback';
 import { useSetReport } from '../../progress/useSetReport';
 import './practice.css';
 
@@ -36,11 +37,13 @@ interface Props {
   onExit: () => void;
   /** Called once per set, for the progress page */
   onSetDone?: (o: SetOutcome) => void;
+  /** The faces at the end of a set */
+  onRate?: (face: Face, setId: string) => void;
 }
 
 const missedText = (q: QuestionState['q']) => `${formatNumber(q.a)} ${q.op === '+' ? '+' : '−'} ${formatNumber(q.b)} = ${formatNumber(q.answer)}`;
 
-export function PracticeScreen({ settings, onExit, onSetDone }: Props) {
+export function PracticeScreen({ settings, onExit, onSetDone, onRate }: Props) {
   const [session, setSession] = useState<Session>(() => startSession(settings, newSeed()));
   const [retry, setRetry] = useState(false);
   // A new session object (retry or new set) restarts the reducer.
@@ -57,6 +60,7 @@ export function PracticeScreen({ settings, onExit, onSetDone }: Props) {
       settings={settings}
       retry={retry}
       onSetDone={onSetDone}
+      onRate={onRate}
       onExit={onExit}
       onRetry={(done) => {
         const s = retryMissed(done, newSeed());
@@ -72,6 +76,7 @@ function Run({
   settings,
   retry,
   onSetDone,
+  onRate,
   onExit: leave,
   onRetry,
   onNewSet,
@@ -80,6 +85,7 @@ function Run({
   settings: MathSettings;
   retry: boolean;
   onSetDone?: (o: SetOutcome) => void;
+  onRate?: (face: Face, setId: string) => void;
   onExit: () => void;
   onRetry: (s: Session) => void;
   onNewSet: () => void;
@@ -128,7 +134,7 @@ function Run({
       key: it.q.key,
       text: missedText(it.q),
     }));
-    return <EndScreen stars={r.stars} firstTry={r.firstTry} total={r.total} missed={missed} onRetry={() => onRetry(s)} onNewSet={onNewSet} onExit={onExit} />;
+    return <EndScreen stars={r.stars} firstTry={r.firstTry} total={r.total} missed={missed} onRetry={() => onRetry(s)} onNewSet={onNewSet} onExit={onExit} onRate={onRate} />;
   }
 
   const q = item.q;

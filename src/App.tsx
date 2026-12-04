@@ -6,6 +6,9 @@ import { KidsDialog } from './components/KidsDialog';
 import { MathSetup } from './components/MathSetup';
 import { SetPanel } from './components/SetPanel';
 import { englishReady } from './english/generator';
+import type { Face } from './feedback/feedback';
+import { FeedbackScreen } from './feedback/FeedbackScreen';
+import { useFeedback } from './feedback/useFeedback';
 import { unlockAudio } from './english/ui/audio';
 import { EnglishPractice } from './english/ui/EnglishPractice';
 import { PracticeScreen } from './practice/ui/PracticeScreen';
@@ -16,7 +19,7 @@ import { useHistory } from './progress/useHistory';
 import { activeKid } from './profiles/reducer';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
@@ -25,10 +28,30 @@ export default function App() {
   const kid = activeKid(data);
   const subject = kid.subject;
   const { history, record, clear } = useHistory();
+  const fb = useFeedback();
+  const topicNow = () => (subject === 'math' ? mathTopic(kid.math, kid.grade) : englishTopic(kid.english));
   const onSetDone = (o: SetOutcome) => {
-    const t = subject === 'math' ? mathTopic(kid.math, kid.grade) : englishTopic(kid.english);
-    record(buildRecord({ ...o, ...t, kidId: kid.id, subject, endedAt: Date.now() }));
+    record(buildRecord({ ...o, ...topicNow(), kidId: kid.id, subject, endedAt: Date.now() }));
   };
+  const onRate = (face: Face, setId: string) => {
+    const t = topicNow();
+    fb.rate({ id: setId, kidId: kid.id, kidName: kid.name, subject, topic: t.topic, label: t.label, face });
+  };
+
+  if (screen === 'feedback') {
+    return (
+      <div className="app theme-feedback">
+        <FeedbackScreen
+          kids={data.kids}
+          activeKid={kid}
+          feedback={fb.feedback}
+          onAdd={fb.addNote}
+          onRemove={fb.removeNote}
+          onBack={() => setScreen('setup')}
+        />
+      </div>
+    );
+  }
 
   if (screen === 'progress') {
     return (
@@ -47,7 +70,7 @@ export default function App() {
   if (screen === 'practice' && subject === 'math') {
     return (
       <div className="app theme-math practice-app">
-        <PracticeScreen settings={kid.math} onSetDone={onSetDone} onExit={() => setScreen('setup')} />
+        <PracticeScreen settings={kid.math} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
       </div>
     );
   }
@@ -55,7 +78,7 @@ export default function App() {
   if (screen === 'practice' && subject === 'english' && englishReady(kid.english)) {
     return (
       <div className="app theme-english practice-app">
-        <EnglishPractice settings={kid.english} kidName={kid.name} onSetDone={onSetDone} onExit={() => setScreen('setup')} />
+        <EnglishPractice settings={kid.english} kidName={kid.name} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
       </div>
     );
   }
@@ -77,6 +100,7 @@ export default function App() {
         onSubject={(s) => dispatch({ type: 'setSubject', subject: s })}
         onEditKids={() => setEditingKids(true)}
         onProgress={() => setScreen('progress')}
+        onFeedback={() => setScreen('feedback')}
       />
 
       {saveFailed && (

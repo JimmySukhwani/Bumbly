@@ -136,6 +136,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 4. English: sound play + letters + phonics ✅ done | Pre-K to 1st grade practice, with read aloud and letter-sound clips | 2 sessions |
 | 5. English: sight words, reading, grammar, vocabulary ✅ done | Every English focus, Pre-K to 3rd grade: stories and articles, grammar, vocabulary, sight words, 2nd–3rd phonics | 2 sessions |
 | 5b. Parent progress page ✅ done | Progress button: streak, questions and minutes per week, questions per day, skills with "how it's going", missed most often, recent sets; each set is saved on the device (`bumbly:history:v1`) | 1 session |
+| 5c. Feedback ✅ done | Feedback button: kids or a grown-up type or speak a note (I like it / Idea / Something's wrong / Other); one-tap faces at the end of every set (Loved it / OK / Too easy / Too hard); "Copy for review" makes a summary to paste into Claude; saved on the device (`bumbly:feedback:v1`) | 1 session |
 | 6. Worksheets + PDF + answer keys | Print any set, math or English | 1 session |
 | 7. Install on iPad + deploy | A link both kids can use | 1 session |
 

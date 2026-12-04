@@ -1,6 +1,6 @@
 import { curriculum } from '../curriculum';
 import { KID_COLORS, initialOf, type Kid, type Subject } from '../profiles/model';
-import { BeeLogo, ChartIcon, PencilIcon } from './Icons';
+import { BeeLogo, ChartIcon, ChatIcon, PencilIcon } from './Icons';
 
 interface HeaderProps {
   kids: Kid[];
@@ -9,6 +9,7 @@ interface HeaderProps {
   onSubject: (s: Subject) => void;
   onEditKids: () => void;
   onProgress: () => void;
+  onFeedback: () => void;
 }
 
 export function Avatar({ kid, size = 36 }: { kid: Pick<Kid, 'name' | 'color'>; size?: number }) {
@@ -20,7 +21,7 @@ export function Avatar({ kid, size = 36 }: { kid: Pick<Kid, 'name' | 'color'>; s
   );
 }
 
-export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, onProgress }: HeaderProps) {
+export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, onProgress, onFeedback }: HeaderProps) {
   const gradeName = (k: Kid) => curriculum.grades.find((g) => g.id === k.grade)?.name ?? '';
   return (
     <header className="header">
@@ -67,6 +68,10 @@ export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, on
         <button type="button" className="progress-btn" onClick={onProgress}>
           <ChartIcon />
           <span>Progress</span>
+        </button>
+        <button type="button" className="progress-btn" onClick={onFeedback}>
+          <ChatIcon />
+          <span>Feedback</span>
         </button>
       </div>
     </header>
