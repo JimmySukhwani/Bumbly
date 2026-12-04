@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { praise, tryAgain } from './cheer';
-import { voiceRank } from './speech';
+import { voiceLabel, voiceRank } from './speech';
 
 const best = (voices: { name: string; lang: string }[]) => [...voices].sort((a, b) => voiceRank(a) - voiceRank(b))[0].name;
 
@@ -16,14 +16,26 @@ test('a warm voice wins over the robotic Windows voices', () => {
     ]),
     'Google US English',
   );
-  // Edge on Windows
+  // Edge on Windows (names as Edge lists them): a warm, grown-up teacher voice
   assert.equal(
     best([
       { name: 'Microsoft Zira - English (United States)', lang: 'en-US' },
-      { name: 'Microsoft Jenny Online (Natural) - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Sonia Online (Natural) - English (United Kingdom)', lang: 'en-GB' },
       { name: 'Microsoft Ana Online (Natural) - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Ava Multilingual Online (Natural) - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Jenny Online (Natural) - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Ava Online (Natural) - English (United States)', lang: 'en-US' },
     ]),
-    'Microsoft Ana Online (Natural) - English (United States)',
+    'Microsoft Ava Online (Natural) - English (United States)',
+  );
+  // A child's voice and other accents come after the US teacher voices
+  assert.ok(
+    voiceRank({ name: 'Microsoft Ana Online (Natural) - English (United States)', lang: 'en-US' }) >
+      voiceRank({ name: 'Microsoft Michelle Online (Natural) - English (United States)', lang: 'en-US' }),
+  );
+  assert.ok(
+    voiceRank({ name: 'Microsoft Sonia Online (Natural) - English (United Kingdom)', lang: 'en-GB' }) >
+      voiceRank({ name: 'Microsoft Guy Online (Natural) - English (United States)', lang: 'en-US' }),
   );
   // iPad
   assert.equal(
@@ -34,6 +46,14 @@ test('a warm voice wins over the robotic Windows voices', () => {
     ]),
     'Samantha',
   );
+});
+
+test('voice names are short in the picker', () => {
+  assert.equal(voiceLabel({ name: 'Microsoft Ava Online (Natural) - English (United States)', lang: 'en-US' }), 'Ava');
+  assert.equal(voiceLabel({ name: 'Microsoft Ava Multilingual Online (Natural) - English (United States)', lang: 'en-US' }), 'Ava');
+  assert.equal(voiceLabel({ name: 'Microsoft Sonia Online (Natural) - English (United Kingdom)', lang: 'en-GB' }), 'Sonia (British)');
+  assert.equal(voiceLabel({ name: 'Microsoft Zira - English (United States)', lang: 'en-US' }), 'Zira');
+  assert.equal(voiceLabel({ name: 'Samantha (Enhanced)', lang: 'en-US' }), 'Samantha');
 });
 
 test('only robotic voices: still picks an English one', () => {

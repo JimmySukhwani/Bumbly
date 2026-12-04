@@ -1,6 +1,6 @@
 import { curriculum } from '../curriculum';
 import { KID_COLORS, initialOf, type Kid, type Subject } from '../profiles/model';
-import { BeeLogo, ChartIcon, ChatIcon, PencilIcon } from './Icons';
+import { BeeLogo, ChartIcon, ChatIcon, PencilIcon, SpeakerIcon } from './Icons';
 
 interface HeaderProps {
   kids: Kid[];
@@ -10,6 +10,7 @@ interface HeaderProps {
   onEditKids: () => void;
   onProgress: () => void;
   onFeedback: () => void;
+  onVoice: () => void;
 }
 
 export function Avatar({ kid, size = 36 }: { kid: Pick<Kid, 'name' | 'color'>; size?: number }) {
@@ -21,7 +22,7 @@ export function Avatar({ kid, size = 36 }: { kid: Pick<Kid, 'name' | 'color'>; s
   );
 }
 
-export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, onProgress, onFeedback }: HeaderProps) {
+export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, onProgress, onFeedback, onVoice }: HeaderProps) {
   const gradeName = (k: Kid) => curriculum.grades.find((g) => g.id === k.grade)?.name ?? '';
   return (
     <header className="header">
@@ -68,6 +69,10 @@ export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, on
         <button type="button" className="progress-btn" onClick={onProgress}>
           <ChartIcon />
           <span>Progress</span>
+        </button>
+        <button type="button" className="progress-btn" onClick={onVoice}>
+          <SpeakerIcon />
+          <span>Voice</span>
         </button>
         <button type="button" className="progress-btn" onClick={onFeedback}>
           <ChatIcon />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ComingSoon } from './components/ComingSoon';
 import { EnglishSetup } from './components/EnglishSetup';
 import { Header } from './components/Header';
+import { VoiceDialog } from './components/VoiceDialog';
 import { KidsDialog } from './components/KidsDialog';
 import { MathSetup } from './components/MathSetup';
 import { SetPanel } from './components/SetPanel';
@@ -29,6 +30,7 @@ export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
   const [screen, setScreen] = useState<Screen>('setup');
   const [editingKids, setEditingKids] = useState(false);
+  const [pickingVoice, setPickingVoice] = useState(false);
   const kid = activeKid(data);
   const subject = kid.subject;
   const { history, record, clear } = useHistory();
@@ -128,6 +130,10 @@ export default function App() {
         onEditKids={() => setEditingKids(true)}
         onProgress={() => setScreen('progress')}
         onFeedback={() => setScreen('feedback')}
+        onVoice={() => {
+          primeSpeech();
+          setPickingVoice(true);
+        }}
       />
 
       {saveFailed && (
@@ -150,6 +156,7 @@ export default function App() {
           }} onWorksheet={() => setScreen('worksheet')} />
       </main>
 
+      {pickingVoice && <VoiceDialog onClose={() => setPickingVoice(false)} />}
       {editingKids && <KidsDialog kids={data.kids} dispatch={dispatch} onClose={() => setEditingKids(false)} />}
     </div>
   );
