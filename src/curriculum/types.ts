@@ -12,7 +12,7 @@ export interface Grade {
 }
 
 export type OperationId = 'add' | 'sub' | 'mix';
-export type LevelId = 'easy' | 'medium' | 'hard' | 'impossible';
+export type LevelId = 'starter' | 'easy' | 'medium' | 'hard' | 'impossible';
 export type RegroupId = 'off' | 'on' | 'mix';
 export type StrategyId = 'frame' | 'bond' | 'line' | 'blocks' | 'stack' | 'word' | 'mix';
 export type QuestionCount = 10 | 20 | 30 | 40;
@@ -24,6 +24,16 @@ export interface MathLevel {
   digits: string;
   /** "Grades 1 to 2" */
   fits: string;
+  /** Shown instead of digits when making a ten is off (Easy: "1-digit · within 10") */
+  digitsNoTen?: string;
+}
+
+/** What a grade sees in Math setup. Anything else is hidden (PLAN.md section 3c). */
+export interface GradeFit {
+  levels: LevelId[];
+  strategies: StrategyId[];
+  /** Show "Make or break a ten"; when false it is always Off */
+  regroup: boolean;
 }
 
 export interface MathCurriculum {
@@ -35,6 +45,7 @@ export interface MathCurriculum {
   counts: QuestionCount[];
   /** Starting choices for a kid in each grade */
   defaults: Record<GradeId, { level: LevelId; regroup: RegroupId; strategy: StrategyId }>;
+  fit: Record<GradeId, GradeFit>;
 }
 
 export type SkillId = 'letters' | 'sounds' | 'phonics' | 'sight' | 'reading' | 'grammar' | 'vocab';

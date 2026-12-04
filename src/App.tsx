@@ -71,7 +71,7 @@ export default function App() {
   if (screen === 'practice' && subject === 'math') {
     return (
       <div className="app theme-math practice-app">
-        <PracticeScreen settings={kid.math} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
+        <PracticeScreen settings={kid.math} grade={kid.grade} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
       </div>
     );
   }
@@ -120,7 +120,7 @@ export default function App() {
 
       <main className="main">
         {subject === 'math' ? (
-          <MathSetup settings={kid.math} onChange={(patch) => dispatch({ type: 'updateMath', patch })} />
+          <MathSetup settings={kid.math} grade={kid.grade} onChange={(patch) => dispatch({ type: 'updateMath', patch })} />
         ) : (
           <EnglishSetup settings={kid.english} onChange={(patch) => dispatch({ type: 'updateEnglish', patch })} />
         )}

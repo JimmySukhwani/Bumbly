@@ -59,6 +59,7 @@ A place to scribble while solving, with a finger, an Apple Pencil, a stylus or a
 
 | Level | Numbers | Georgia grade | Fluency target |
 |---|---|---|---|
+| Starter | 1-digit, within 5 | Pre-K to K | Pre-K; K fluency target |
 | Easy | 1-digit, within 10 or 20 | Pre-K to 1st | K: within 5. 1st: within 10 |
 | Medium | 2-digit, within 100 | 1st to 2nd | 2nd: within 20 and within 100 |
 | Hard | 3-digit, within 1,000 | 2nd to 3rd | 3rd: within 1,000 |
@@ -90,7 +91,9 @@ Checked 2026-12-04 against Georgia's K-12 Mathematics Standards (K–3) and GELD
 
 Only choices that fit the kid's grade are shown; the rest are hidden, not greyed out. Applies to every grade.
 
-- **Math, Pre-K:** Easy level only, numbers to 5 and then to 10; no "Make or break a ten"; strategies Ten frames and Blocks only.
+- **Math, Pre-K:** Starter (numbers to 5) and Easy (numbers to 10) only; no "Make or break a ten"; strategies Ten frames and Blocks only.
+- **Math, K:** Starter, Easy, Medium; no "Make or break a ten" (that starts in 1st grade, 1.NR.2); no Stacking.
+- **Math, 1st:** Easy, Medium, Hard. **2nd and 3rd:** every level from Easy up.
 - **Math, K–3:** levels and strategies far outside the grade are hidden (for example, no Impossible in K). The level a grade normally uses stays the default.
 - **English:** skills not taught in a grade are hidden (Pre-K: no Phonics & spelling or Grammar; 1st and up: no Letters & sounds; 2nd and up: no Sound play).
 - A saved setting that no longer fits (for example, a Pre-K kid saved on Hard) moves to the grade's default.
@@ -156,7 +159,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 5b. Parent progress page ✅ done | Progress button: streak, questions and minutes per week, questions per day, skills with "how it's going", missed most often, recent sets; each set is saved on the device (`bumbly:history:v1`) | 1 session |
 | 5c. Feedback ✅ done | Feedback button: kids or a grown-up type or speak a note (I like it / Idea / Something's wrong / Other); one-tap faces at the end of every set (Loved it / OK / Too easy / Too hard); "Copy for review" makes a summary to paste into Claude; saved on the device (`bumbly:feedback:v1`) | 1 session |
 | 6. Worksheets + PDF + answer keys ✅ done | "Make worksheet" prints any set, math or English, through the browser's print window (Save as PDF works too). Math: stacking, ten frames, number bonds, number line, blocks, word problems; English: circle-the-answer, write-the-word boxes, stories printed once with their questions, a "Grown-up reads" line for spoken questions. Answer key on its own page (can be turned off); "New set" makes fresh questions | 1 session |
-| 6b. Settings fit the grade (section 3c) | Each kid sees only the levels, strategies and skills for their grade; Pre-K math is Easy, numbers to 10, ten frames and blocks | 1 hour |
+| 6b. Settings fit the grade (section 3c) ✅ done | Each kid sees only the levels, strategies and skills for their grade (rules in math.json `fit`). New Starter level (within 5) for Pre-K and K. Pre-K math: Starter or Easy, ten frames or blocks, no make a ten | 1 hour |
 | 8a. Math topics, batch 1: both kids now | Time (clock), Money (coins), Counting and compare, Odd/even and skip counting, Place value. "What to practice" becomes a topic picker listing only the kid's grade topics (section 3b). Each topic: practice screen, worksheet, tests | About 1 session per topic |
 | 8b. Math topics, batch 2 | Shapes and fractions of shapes, Measuring with a ruler, Graphs, Patterns | About 1 session per topic |
 | 8c. Math topics, batch 3: 3rd grade | Multiply and divide, Fractions on a number line, Area and perimeter, Rounding | About 1 session per topic |

@@ -21,7 +21,7 @@ import {
 } from './session';
 import { wordProblem, wordText } from './words';
 
-const LEVELS: LevelId[] = ['easy', 'medium', 'hard', 'impossible'];
+const LEVELS: LevelId[] = ['starter', 'easy', 'medium', 'hard', 'impossible'];
 const settings = { operation: 'add' as const, level: 'medium' as const, regroup: 'on' as const, strategy: 'stack' as const, count: 10 as const };
 
 function run(s: Session, ...actions: SessionAction[]): Session {
@@ -36,7 +36,8 @@ function answer(s: Session, value: number | string): Session {
 
 // ---------- Strategies fit the level ----------
 
-test('ten frames are Easy only; stacking and word problems fit every level', () => {
+test('ten frames are Starter and Easy only; stacking and word problems fit every level from Easy', () => {
+  assert.deepEqual(strategiesFor('starter'), ['frame', 'bond', 'line', 'blocks', 'word']);
   assert.deepEqual(strategiesFor('easy'), ['frame', 'bond', 'line', 'blocks', 'stack', 'word']);
   assert.deepEqual(strategiesFor('medium'), ['bond', 'line', 'blocks', 'stack', 'word']);
   assert.deepEqual(strategiesFor('hard'), ['line', 'blocks', 'stack', 'word']);
@@ -51,15 +52,21 @@ test('Mix rotates through every strategy that fits the level', () => {
   assert.deepEqual(assignStrategies('line', 'medium', 3, 1), ['line', 'line', 'line']);
 });
 
+test('Mix only uses strategies the grade sees (no stacking in K)', () => {
+  assert.ok(!assignStrategies('mix', 'easy', 40, 9, 'k').includes('stack'));
+  assert.deepEqual(new Set(assignStrategies('mix', 'easy', 40, 9, 'prek')), new Set(['frame', 'blocks']));
+  assert.ok(assignStrategies('mix', 'easy', 40, 9, 'g2').includes('stack'));
+});
+
 test('picking a level a strategy does not fit moves to one that does', () => {
   assert.equal(normalizeMath({ ...settings, level: 'hard', strategy: 'frame' }, 'g3').strategy, 'stack');
   assert.equal(normalizeMath({ ...settings, level: 'easy', strategy: 'frame' }, 'prek').strategy, 'frame');
-  // Kid 1 (Pre-K) starts on ten frames; moving to Medium switches strategy.
+  // Kid 2 (Grade 2) on ten frames at Easy; moving to Medium switches strategy.
   let d = defaultData();
-  d = reducer(d, { type: 'selectKid', id: 'kid-1' });
-  assert.equal(d.kids[0].math.strategy, 'frame');
+  d = reducer(d, { type: 'updateMath', patch: { level: 'easy', strategy: 'frame' } });
+  assert.equal(d.kids[1].math.strategy, 'frame');
   d = reducer(d, { type: 'updateMath', patch: { level: 'medium' } });
-  assert.ok(strategyFits(d.kids[0].math.strategy, 'medium'));
+  assert.ok(strategyFits(d.kids[1].math.strategy, 'medium'));
 });
 
 // ---------- One question ----------

@@ -36,10 +36,13 @@ interface Range {
 
 /**
  * Number ranges per level (Georgia fluency targets in PLAN.md section 3a).
- * Easy with no make/break a ten stays within 9, for Pre-K and K.
+ * Starter stays within 5 (Pre-K, and K's fluency target). Easy with no make/break a ten
+ * stays within 9, for Pre-K and K.
  */
 export function rangeFor(level: LevelId, op: Op, regroup: boolean): Range {
   switch (level) {
+    case 'starter':
+      return op === '+' ? { aMin: 1, aMax: 5, bMin: 0, bMax: 4, max: 5 } : { aMin: 1, aMax: 5, bMin: 0, bMax: 5, max: 5 };
     case 'easy':
       if (op === '+') return regroup ? { aMin: 1, aMax: 9, bMin: 1, bMax: 9, max: 18 } : { aMin: 1, aMax: 9, bMin: 0, bMax: 8, max: 9 };
       return regroup ? { aMin: 10, aMax: 18, bMin: 1, bMax: 9, max: 18 } : { aMin: 1, aMax: 9, bMin: 0, bMax: 9, max: 9 };
@@ -121,8 +124,11 @@ function plan(o: SetOptions, rng: Rng): Want[] {
       : o.operation === 'sub'
         ? Array(n).fill('-')
         : Array.from({ length: n }, (_, i) => (i % 2 === 0 ? '+' : '-'));
+  // Numbers to 5 never make or break a ten.
   const regroups: boolean[] =
-    o.regroup === 'on'
+    o.level === 'starter'
+      ? Array(n).fill(false)
+      : o.regroup === 'on'
       ? Array(n).fill(true)
       : o.regroup === 'off'
         ? Array(n).fill(false)

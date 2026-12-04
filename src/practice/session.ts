@@ -1,4 +1,4 @@
-import type { LevelId, StrategyId } from '../curriculum';
+import type { GradeId, LevelId, StrategyId } from '../curriculum';
 import { curriculum } from '../curriculum';
 import { generateSet, type MathQuestion } from '../math/generator';
 import { seededRng, shuffle } from '../math/random';
@@ -32,26 +32,28 @@ export interface Session {
 export const HINT_AFTER = 2;
 export const SHOW_AFTER = 3;
 
-export function strategiesFor(level: LevelId): ViewStrategy[] {
+/** Strategies that fit the level and, when given, the grade (no stacking in K). */
+export function strategiesFor(level: LevelId, grade?: GradeId): ViewStrategy[] {
+  const fit = grade ? curriculum.math.fit[grade].strategies : undefined;
   return curriculum.math.strategies
-    .filter((s) => s.id !== 'mix' && s.levels.includes(level))
+    .filter((s) => s.id !== 'mix' && s.levels.includes(level) && (!fit || fit.includes(s.id)))
     .map((s) => s.id as ViewStrategy);
 }
 
 /** Picks the strategy for each question. "Mix" rotates through every strategy that fits the level. */
-export function assignStrategies(strategy: StrategyId, level: LevelId, count: number, seed: number): ViewStrategy[] {
-  const fits = strategiesFor(level);
+export function assignStrategies(strategy: StrategyId, level: LevelId, count: number, seed: number, grade?: GradeId): ViewStrategy[] {
+  const fits = strategiesFor(level, grade);
   if (strategy !== 'mix') {
-    const s = fits.includes(strategy) ? strategy : 'stack';
+    const s = fits.includes(strategy) ? strategy : (fits[0] ?? 'stack');
     return Array(count).fill(s);
   }
   const order = shuffle(seededRng(seed ^ 0x5bd1e995), fits);
   return Array.from({ length: count }, (_, i) => order[i % order.length]);
 }
 
-export function startSession(m: MathSettings, seed: number): Session {
+export function startSession(m: MathSettings, seed: number, grade?: GradeId): Session {
   const qs = generateSet({ ...m, seed });
-  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed);
+  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, grade);
   return fromQuestions(qs.map((q, i) => ({ q, strategy: strategies[i] })));
 }
 

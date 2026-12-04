@@ -23,7 +23,7 @@ export function mathSummary(m: MathSettings, c: Curriculum = defaultCurriculum):
     mix: 'Some make or break a ten',
   }[m.regroup];
   return {
-    title: `${m.count} questions of ${level.digits} ${op.name}`,
+    title: `${m.count} questions of ${m.regroup === 'off' && level.digitsNoTen ? level.digitsNoTen : level.digits} ${op.name}`,
     detail: `${regroup} · Strategy: ${strategy.label} · Fits ${level.fits}`,
   };
 }

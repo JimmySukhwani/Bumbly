@@ -5,6 +5,7 @@ import {
   type Focus,
   type GradeId,
   type LevelId,
+  type MathLevel,
   type OperationId,
   type QuestionCount,
   type RegroupId,
@@ -101,6 +102,24 @@ export function strategyFits(strategy: StrategyId, level: LevelId, c: Curriculum
   return c.math.strategies.find((s) => s.id === strategy)?.levels.includes(level) ?? false;
 }
 
+/** Levels a grade sees, in curriculum order (Pre-K: Starter and Easy). */
+export function levelsForGrade(grade: GradeId, c: Curriculum = defaultCurriculum): MathLevel[] {
+  const fit = c.math.fit[grade];
+  return c.math.levels.filter((l) => fit.levels.includes(l.id));
+}
+
+/** Strategies a grade sees, in curriculum order (Pre-K: ten frames and blocks). */
+export function strategiesForGrade(grade: GradeId, c: Curriculum = defaultCurriculum) {
+  const fit = c.math.fit[grade];
+  return c.math.strategies.filter((s) => fit.strategies.includes(s.id));
+}
+
+/** Pre-K and K do not see "Make or break a ten"; it stays Off. */
+export function regroupForGrade(grade: GradeId, c: Curriculum = defaultCurriculum): boolean {
+  return c.math.fit[grade].regroup;
+}
+
+/** Keeps math settings valid for the grade: a level and strategy the grade sees, and one that fits the level. */
 export function normalizeMath(
   input: Partial<MathSettings> | undefined,
   grade: GradeId,
@@ -108,14 +127,17 @@ export function normalizeMath(
 ): MathSettings {
   const d = defaultMath(grade, c);
   const m = c.math;
-  const level = isOneOf(input?.level, m.levels.map((l) => l.id)) ? input!.level! : d.level;
+  const fit = m.fit[grade];
+  const level = isOneOf(input?.level, fit.levels) ? input!.level! : d.level;
+  const usable = (s: StrategyId) => fit.strategies.includes(s) && strategyFits(s, level, c);
   let strategy = isOneOf(input?.strategy, m.strategies.map((s) => s.id)) ? input!.strategy! : d.strategy;
-  // A strategy that does not fit the level (ten frames at Hard) falls back to one that does.
-  if (!strategyFits(strategy, level, c)) strategy = strategyFits(d.strategy, level, c) ? d.strategy : 'stack';
+  // A strategy that does not fit (ten frames at Hard, stacking in Pre-K) falls back to one that does.
+  if (!usable(strategy)) strategy = usable(d.strategy) ? d.strategy : (fit.strategies.find(usable) ?? 'stack');
+  const regroup = fit.regroup && isOneOf(input?.regroup, m.regroup.map((r) => r.id)) ? input!.regroup! : fit.regroup ? d.regroup : 'off';
   return {
     operation: isOneOf(input?.operation, m.operations.map((o) => o.id)) ? input!.operation! : d.operation,
     level,
-    regroup: isOneOf(input?.regroup, m.regroup.map((r) => r.id)) ? input!.regroup! : d.regroup,
+    regroup,
     strategy,
     count: isOneOf(input?.count, m.counts) ? input!.count! : d.count,
   };

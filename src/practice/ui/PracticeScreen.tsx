@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { curriculum } from '../../curriculum';
+import { curriculum, type GradeId } from '../../curriculum';
 import { formatNumber } from '../../math/generator';
 import { newSeed } from '../../math/random';
 import type { MathSettings } from '../../profiles/model';
@@ -34,6 +34,8 @@ function useWide() {
 
 interface Props {
   settings: MathSettings;
+  /** The kid's grade: "Mix" only uses strategies the grade sees */
+  grade?: GradeId;
   onExit: () => void;
   /** Called once per set, for the progress page */
   onSetDone?: (o: SetOutcome) => void;
@@ -43,8 +45,8 @@ interface Props {
 
 const missedText = (q: QuestionState['q']) => `${formatNumber(q.a)} ${q.op === '+' ? '+' : '−'} ${formatNumber(q.b)} = ${formatNumber(q.answer)}`;
 
-export function PracticeScreen({ settings, onExit, onSetDone, onRate }: Props) {
-  const [session, setSession] = useState<Session>(() => startSession(settings, newSeed()));
+export function PracticeScreen({ settings, grade, onExit, onSetDone, onRate }: Props) {
+  const [session, setSession] = useState<Session>(() => startSession(settings, newSeed(), grade));
   const [retry, setRetry] = useState(false);
   // A new session object (retry or new set) restarts the reducer.
   const [runId, setRunId] = useState(0);
@@ -66,7 +68,7 @@ export function PracticeScreen({ settings, onExit, onSetDone, onRate }: Props) {
         const s = retryMissed(done, newSeed());
         if (s) restart(s, true);
       }}
-      onNewSet={() => restart(startSession(settings, newSeed()))}
+      onNewSet={() => restart(startSession(settings, newSeed(), grade))}
     />
   );
 }

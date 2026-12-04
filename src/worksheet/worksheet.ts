@@ -108,7 +108,7 @@ const gradeName = (id: string) => curriculum.grades.find((g) => g.id === id)?.na
 export function mathWorksheet(kid: Kid, seed: number): Worksheet {
   const m = kid.math;
   const qs = generateSet({ ...m, seed });
-  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed);
+  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, kid.grade);
   let list = qs.map((q, i) => ({ q, strategy: strategies[i] }));
   // A mixed sheet groups each kind together, so same-size problems fill whole rows.
   if (m.strategy === 'mix') list = [...list].sort((x, y) => MIX_ORDER.indexOf(x.strategy) - MIX_ORDER.indexOf(y.strategy));

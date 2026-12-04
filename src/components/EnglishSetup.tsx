@@ -1,5 +1,5 @@
 import { curriculum } from '../curriculum';
-import { focusList, type EnglishSettings } from '../profiles/model';
+import { focusList, skillsForGrade, type EnglishSettings } from '../profiles/model';
 import { Choice, ChoiceGroup } from './Choice';
 
 interface Props {
@@ -23,21 +23,13 @@ export function EnglishSetup({ settings: e, onChange }: Props) {
 
       <ChoiceGroup id="e-skill" title="2. Skill">
         <div className="grid grid-4">
-          {curriculum.english.skills.map((s) => {
-            const list = s.focus[e.grade];
-            return (
-              <Choice
-                key={s.id}
-                className="card-choice skill"
-                selected={e.skill === s.id}
-                disabled={!list}
-                onSelect={() => onChange({ skill: s.id })}
-              >
-                <span className="choice-title small">{s.label}</span>
-                <span className="choice-note">{list ? list.map((f) => f.label).join(', ') : 'Not in this grade'}</span>
-              </Choice>
-            );
-          })}
+          {/* Only the skills this grade is taught (PLAN.md 3c): no Grammar in Pre-K, no Letters & sounds from 1st grade. */}
+          {skillsForGrade(e.grade).map((s) => (
+            <Choice key={s.id} className="card-choice skill" selected={e.skill === s.id} onSelect={() => onChange({ skill: s.id })}>
+              <span className="choice-title small">{s.label}</span>
+              <span className="choice-note">{focusList(e.grade, s.id).map((f) => f.label).join(', ')}</span>
+            </Choice>
+          ))}
         </div>
       </ChoiceGroup>
 

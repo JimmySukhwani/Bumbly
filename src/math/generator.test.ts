@@ -95,10 +95,10 @@ test('numbers have the right number of digits for each level', () => {
         assert.ok(q.op === '+' ? q.a <= 9 && q.answer <= 18 : q.a <= 18, q.key);
         if (!q.regroup) assert.ok(Math.max(q.a, q.answer) <= 9, `${q.key}: Off stays within 9`);
       } else {
-        const want = { medium: 2, hard: 3, impossible: 4 }[o.level];
+        const want = { medium: 2, hard: 3, impossible: 4 }[o.level as 'medium' | 'hard' | 'impossible'];
         assert.equal(digitCount(q.a), want, q.key);
         assert.equal(digitCount(q.b), want, q.key);
-        assert.ok(q.answer <= { medium: 99, hard: 999, impossible: 9999 }[o.level], q.key);
+        assert.ok(q.answer <= { medium: 99, hard: 999, impossible: 9999 }[o.level as 'medium' | 'hard' | 'impossible'], q.key);
         if (q.op === '-') assert.ok(q.answer > 0, `${q.key}: answer is not zero above Easy`);
       }
     }
@@ -141,6 +141,22 @@ test('seeded random numbers repeat for a seed and stay between 0 and 1', () => {
   }
 });
 
+test('Starter stays within 5 and never makes a ten, even when asked to', () => {
+  for (const operation of OPS)
+    for (const regroup of REGROUPS)
+      for (const count of COUNTS)
+        for (const seed of SEEDS) {
+          const set = generateSet({ level: 'starter', operation, regroup, count, seed });
+          assert.equal(set.length, count);
+          for (const q of set) {
+            assert.ok(q.a <= 5 && q.b <= 5 && q.answer <= 5 && q.answer >= 0, q.key);
+            assert.equal(q.regroup, false, q.key);
+          }
+          // Only 15 additions fit within 5, so a 10-question set has no repeats.
+          if (count === 10) assert.equal(new Set(set.map((q) => q.key)).size, 10, `${operation} ${seed}`);
+        }
+});
+
 test('Easy sets use a good spread of numbers, not the same few', () => {
   const set = generateSet({ level: 'easy', operation: 'add', regroup: 'on', count: 40, seed: 3 });
   assert.ok(new Set(set.map((q) => q.a)).size >= 7);
@@ -155,6 +171,7 @@ test('makeQuestion and formatNumber', () => {
 });
 
 test('ranges match the setup screen labels', () => {
+  assert.equal(rangeFor('starter', '+', false).max, 5); // "within 5"
   assert.equal(rangeFor('easy', '+', true).max, 18); // "within 20"
   assert.equal(rangeFor('medium', '+', true).max, 99); // "within 100"
   assert.equal(rangeFor('hard', '-', true).max, 999); // "within 1,000"

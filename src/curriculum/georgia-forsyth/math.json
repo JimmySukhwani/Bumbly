@@ -18,10 +18,17 @@
   ],
   "levels": [
     {
+      "id": "starter",
+      "label": "Starter",
+      "digits": "1-digit · within 5",
+      "fits": "Pre-K to K"
+    },
+    {
       "id": "easy",
       "label": "Easy",
       "digits": "1-digit · within 20",
-      "fits": "Pre-K to Grade 1"
+      "fits": "Pre-K to Grade 1",
+      "digitsNoTen": "1-digit · within 10"
     },
     {
       "id": "medium",
@@ -61,23 +68,26 @@
       "id": "frame",
       "label": "Ten frames",
       "levels": [
+        "starter",
         "easy"
       ],
-      "note": "Easy only"
+      "note": "Starter and Easy only"
     },
     {
       "id": "bond",
       "label": "Number bonds",
       "levels": [
+        "starter",
         "easy",
         "medium"
       ],
-      "note": "Easy and Medium"
+      "note": "Up to Medium"
     },
     {
       "id": "line",
       "label": "Number line",
       "levels": [
+        "starter",
         "easy",
         "medium",
         "hard"
@@ -88,6 +98,7 @@
       "id": "blocks",
       "label": "Blocks",
       "levels": [
+        "starter",
         "easy",
         "medium",
         "hard"
@@ -108,6 +119,7 @@
       "id": "word",
       "label": "Word problems",
       "levels": [
+        "starter",
         "easy",
         "medium",
         "hard",
@@ -118,6 +130,7 @@
       "id": "mix",
       "label": "Mix",
       "levels": [
+        "starter",
         "easy",
         "medium",
         "hard",
@@ -133,7 +146,7 @@
   ],
   "defaults": {
     "prek": {
-      "level": "easy",
+      "level": "starter",
       "regroup": "off",
       "strategy": "frame"
     },
@@ -156,6 +169,88 @@
       "level": "hard",
       "regroup": "on",
       "strategy": "stack"
+    }
+  },
+  "fit": {
+    "prek": {
+      "levels": [
+        "starter",
+        "easy"
+      ],
+      "strategies": [
+        "frame",
+        "blocks"
+      ],
+      "regroup": false
+    },
+    "k": {
+      "levels": [
+        "starter",
+        "easy",
+        "medium"
+      ],
+      "strategies": [
+        "frame",
+        "bond",
+        "line",
+        "blocks",
+        "word",
+        "mix"
+      ],
+      "regroup": false
+    },
+    "g1": {
+      "levels": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "strategies": [
+        "frame",
+        "bond",
+        "line",
+        "blocks",
+        "stack",
+        "word",
+        "mix"
+      ],
+      "regroup": true
+    },
+    "g2": {
+      "levels": [
+        "easy",
+        "medium",
+        "hard",
+        "impossible"
+      ],
+      "strategies": [
+        "frame",
+        "bond",
+        "line",
+        "blocks",
+        "stack",
+        "word",
+        "mix"
+      ],
+      "regroup": true
+    },
+    "g3": {
+      "levels": [
+        "easy",
+        "medium",
+        "hard",
+        "impossible"
+      ],
+      "strategies": [
+        "frame",
+        "bond",
+        "line",
+        "blocks",
+        "stack",
+        "word",
+        "mix"
+      ],
+      "regroup": true
     }
   }
 }

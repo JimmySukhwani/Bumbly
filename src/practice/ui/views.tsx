@@ -203,16 +203,17 @@ export function LineView({ q, level, entry, answer }: ViewProps) {
   const [hops, setHops] = useState<number[]>([]);
   const dir = q.op === '+' ? 1 : -1;
   const at = q.a + hops.reduce((s, h) => s + h, 0);
-  const sizes = level === 'easy' ? [1] : level === 'medium' ? [10, 1] : [100, 10, 1];
+  const small = level === 'starter' || level === 'easy';
+  const sizes = small ? [1] : level === 'medium' ? [10, 1] : [100, 10, 1];
   const add = (size: number) => setHops((h) => (h.length >= 30 ? h : [...h, size * dir]));
   const symbol = dir > 0 ? '+' : '−';
   return (
     <div className="line-view">
-      {level === 'easy' ? <TickLine start={q.a} hops={hops} /> : <OpenLine start={q.a} hops={hops} />}
+      {small ? <TickLine start={q.a} hops={hops} /> : <OpenLine start={q.a} hops={hops} />}
       <div className="line-controls">
         {sizes.map((s) => (
           <button key={s} type="button" className="hop-btn" onClick={() => add(s)}>
-            {level === 'easy' ? (dir > 0 ? 'Hop forward' : 'Hop back') : `${symbol}${s}`}
+            {small ? (dir > 0 ? 'Hop forward' : 'Hop back') : `${symbol}${s}`}
           </button>
         ))}
         <button type="button" className="hop-btn muted" disabled={hops.length === 0} onClick={() => setHops((h) => h.slice(0, -1))}>

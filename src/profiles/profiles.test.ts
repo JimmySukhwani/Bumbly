@@ -8,7 +8,12 @@ import {
   focusList,
   normalizeData,
   normalizeEnglish,
+  normalizeMath,
+  levelsForGrade,
+  regroupForGrade,
   skillsForGrade,
+  strategiesForGrade,
+  strategyFits,
 } from './model';
 import { activeKid, reducer } from './reducer';
 import { STORAGE_KEY, loadData, saveData, type KeyValueStore } from './storage';
@@ -37,6 +42,48 @@ test('sound play stops after grade 1 and grammar starts in kindergarten (Georgia
   assert.ok(ids('k').includes('grammar'));
 });
 
+// ---------- Settings fit the grade (PLAN.md 3c) ----------
+
+test('every grade default is one the grade sees, and fits its level', () => {
+  for (const g of curriculum.grades) {
+    const d = curriculum.math.defaults[g.id];
+    const fit = curriculum.math.fit[g.id];
+    assert.ok(fit.levels.includes(d.level), g.id);
+    assert.ok(fit.strategies.includes(d.strategy), g.id);
+    assert.ok(strategyFits(d.strategy, d.level), g.id);
+    if (!fit.regroup) assert.equal(d.regroup, 'off', g.id);
+  }
+});
+
+test('Pre-K math: Starter and Easy, ten frames and blocks, no make a ten', () => {
+  assert.deepEqual(levelsForGrade('prek').map((l) => l.id), ['starter', 'easy']);
+  assert.deepEqual(strategiesForGrade('prek').map((s) => s.id), ['frame', 'blocks']);
+  assert.equal(regroupForGrade('prek'), false);
+  assert.ok(!levelsForGrade('k').some((l) => l.id === 'impossible' || l.id === 'hard'));
+  assert.ok(!strategiesForGrade('k').some((s) => s.id === 'stack'));
+  assert.ok(!levelsForGrade('g2').some((l) => l.id === 'starter'));
+  assert.equal(regroupForGrade('g1'), true);
+});
+
+test('saved settings that do not fit the grade move to ones that do', () => {
+  const m = normalizeMath({ operation: 'add', level: 'hard', regroup: 'on', strategy: 'stack', count: 20 }, 'prek');
+  assert.equal(m.level, 'starter');
+  assert.equal(m.regroup, 'off');
+  assert.ok(['frame', 'blocks'].includes(m.strategy));
+  const k = normalizeMath({ operation: 'add', level: 'easy', regroup: 'mix', strategy: 'stack', count: 20 }, 'k');
+  assert.equal(k.level, 'easy');
+  assert.equal(k.regroup, 'off');
+  assert.notEqual(k.strategy, 'stack');
+  // A Pre-K kid saved on Hard before this change loads on Starter.
+  const d = normalizeData({ version: 1, activeKidId: 'a', kids: [{ id: 'a', name: 'A', grade: 'prek', math: { level: 'hard', strategy: 'stack', regroup: 'on' } }] });
+  assert.equal(d.kids[0].math.level, 'starter');
+  assert.equal(d.kids[0].math.strategy, 'frame');
+  // Moving a kid up a grade keeps working settings.
+  const g1 = changeGrade(d.kids[0], 'g1');
+  assert.equal(g1.math.level, 'easy');
+  assert.equal(g1.math.regroup, 'mix');
+});
+
 test('every grade has math defaults that exist in the curriculum', () => {
   const levels = curriculum.math.levels.map((l) => l.id);
   const strategies = curriculum.math.strategies.map((s) => s.id);
@@ -58,7 +105,7 @@ test('first run makes Kid 1 (Pre-K) and Kid 2 (Grade 2)', () => {
       ['Kid 2', 'g2'],
     ],
   );
-  assert.equal(d.kids[0].math.level, 'easy');
+  assert.equal(d.kids[0].math.level, 'starter');
   assert.equal(d.kids[1].math.level, 'medium');
   assert.equal(d.kids[0].english.skill, 'letters');
 });
@@ -139,7 +186,7 @@ test('each kid keeps their own settings', () => {
   d = reducer(d, { type: 'selectKid', id: 'kid-1' });
   d = reducer(d, { type: 'setSubject', subject: 'english' });
   assert.equal(d.kids[0].subject, 'english');
-  assert.equal(d.kids[0].math.level, 'easy');
+  assert.equal(d.kids[0].math.level, 'starter');
   assert.equal(d.kids[1].subject, 'math');
   assert.equal(d.kids[1].math.level, 'impossible');
 });
