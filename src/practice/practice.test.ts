@@ -12,7 +12,9 @@ import {
   current,
   result,
   retryMissed,
+  cellsEntry,
   sessionReducer,
+  stackWidth,
   startSession,
   strategiesFor,
   type Session,
@@ -23,6 +25,9 @@ import { wordProblem, wordText } from './words';
 
 const LEVELS: LevelId[] = ['starter', 'easy', 'medium', 'hard', 'impossible'];
 const settings = { topic: 'addsub', focus: '', operation: 'add' as const, level: 'medium' as const, regroup: 'on' as const, strategy: 'stack' as const, count: 10 as const };
+
+/** Typed answers go left to right in every strategy but stacking (boxes, ones first). */
+const typed = { ...settings, strategy: 'word' as const };
 
 function run(s: Session, ...actions: SessionAction[]): Session {
   return actions.reduce(sessionReducer, s);
@@ -72,7 +77,7 @@ test('picking a level a strategy does not fit moves to one that does', () => {
 // ---------- One question ----------
 
 test('typing, checking and a right answer earns a star', () => {
-  let s = startSession(settings, 1);
+  let s = startSession(typed, 1);
   const q = current(s).q;
   s = type(s, String(q.answer));
   assert.equal(s.entry, String(q.answer));
@@ -87,7 +92,7 @@ test('typing, checking and a right answer earns a star', () => {
 });
 
 test('a hint after two misses, the answer after three', () => {
-  let s = startSession(settings, 2);
+  let s = startSession(typed, 2);
   const q = current(s).q;
   const wrong = q.answer + 1;
   s = answer(s, wrong);
@@ -105,7 +110,7 @@ test('a hint after two misses, the answer after three', () => {
 });
 
 test('Next does nothing until the question is done; Check needs an answer', () => {
-  let s = startSession(settings, 3);
+  let s = startSession(typed, 3);
   assert.equal(run(s, { type: 'next' }).index, 0);
   assert.equal(current(run(s, { type: 'check' })).misses, 0);
   s = type(s, '00012');
@@ -115,15 +120,66 @@ test('Next does nothing until the question is done; Check needs an answer', () =
 });
 
 test('answers cannot be longer than the answer plus one digit', () => {
-  let s = startSession(settings, 4);
+  let s = startSession(typed, 4);
   s = type(s, '1234567');
   assert.equal(s.entry.length, String(current(s).q.answer).length + 1);
+});
+
+// ---------- Stacking: answer boxes, ones first ----------
+
+test('stacking fills the ones box first, then tens, hundreds…', () => {
+  let s = startSession(settings, 7);
+  const q = current(s).q;
+  const n = stackWidth(q);
+  assert.equal(s.cells.length, n);
+  assert.equal(s.cursor, n - 1, 'the ones box is ready');
+  // Type the answer the way it's worked on paper: ones digit first.
+  const digits = String(q.answer).split('').reverse();
+  for (const d of digits) s = run(s, { type: 'digit', digit: d });
+  assert.equal(s.entry, String(q.answer));
+  s = run(s, { type: 'check' });
+  assert.equal(current(s).status, 'right');
+  s = run(s, { type: 'next' });
+  assert.deepEqual(s.cells, Array(stackWidth(current(s).q)).fill(''));
+});
+
+test('stacking: tap a box to change it; left to right works too', () => {
+  let s = startSession(settings, 8);
+  const q = current(s).q;
+  const n = stackWidth(q);
+  const ans = String(q.answer).padStart(n, ' ');
+  const first = n - String(q.answer).length;
+  s = run(s, { type: 'select', col: first });
+  for (const d of ans.trim()) s = run(s, { type: 'digit', digit: d });
+  assert.equal(s.entry, String(q.answer));
+  // Change the ones digit by tapping its box.
+  const wrongOnes = String((Number(ans[n - 1]) + 1) % 10);
+  s = run(s, { type: 'select', col: n - 1 }, { type: 'digit', digit: wrongOnes });
+  assert.equal(s.cells[n - 1], wrongOnes);
+  assert.notEqual(s.entry, String(q.answer));
+});
+
+test('stacking: a gap means no answer yet; backspace and a wrong check clear boxes', () => {
+  assert.equal(cellsEntry(['', '', '']), '');
+  assert.equal(cellsEntry(['', '4', '2']), '42');
+  assert.equal(cellsEntry(['1', '', '2']), '', 'tens box still empty');
+  assert.equal(cellsEntry(['0', '0', '7']), '7');
+  let s = startSession(settings, 9);
+  const n = s.cells.length;
+  s = run(s, { type: 'digit', digit: '3' }, { type: 'digit', digit: '1' });
+  assert.equal(s.cursor, n - 3 >= 0 ? n - 3 : n - 2);
+  s = run(s, { type: 'backspace' });
+  assert.equal(s.cells[n - 2], '', 'backspace steps back and clears the tens');
+  assert.equal(s.cells[n - 1], '3');
+  s = run(s, { type: 'check' });
+  assert.equal(s.lastWrong || current(s).status === 'right', true);
+  if (current(s).status === 'open') assert.deepEqual(s.cells, Array(n).fill(''));
 });
 
 // ---------- Whole set ----------
 
 test('finishing a set, the score, and practicing the missed ones', () => {
-  let s = startSession({ ...settings, count: 10 }, 5);
+  let s = startSession({ ...typed, count: 10 }, 5);
   for (let i = 0; i < 10; i++) {
     const q = current(s).q;
     if (i % 3 === 0) s = answer(s, q.answer + 1); // one miss on questions 0, 3, 6, 9
@@ -145,7 +201,7 @@ test('finishing a set, the score, and practicing the missed ones', () => {
 });
 
 test('no missed questions means no retry set', () => {
-  let s = startSession({ ...settings, count: 10 }, 6);
+  let s = startSession({ ...typed, count: 10 }, 6);
   for (let i = 0; i < 10; i++) s = run(answer(s, current(s).q.answer), { type: 'next' });
   assert.equal(retryMissed(s, 1), null);
 });

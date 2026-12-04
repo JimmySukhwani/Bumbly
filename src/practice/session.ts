@@ -22,6 +22,13 @@ export interface Session {
   index: number;
   /** What the child has typed for the current question */
   entry: string;
+  /**
+   * Stacking only: one box per column, left to right ('' = empty). Kids fill it the way
+   * they work on paper, ones first, and can tap any box to change it.
+   */
+  cells: string[];
+  /** Stacking only: the box the next digit goes in */
+  cursor: number;
   /** The last check was wrong (cleared when they type again) */
   lastWrong: boolean;
   stars: number;
@@ -63,6 +70,7 @@ export function fromQuestions(list: { q: MathQuestion; strategy: ViewStrategy }[
     items: list.map(({ q, strategy }) => ({ q, strategy, misses: 0, status: 'open' })),
     index: 0,
     entry: '',
+    ...blankCells(list[0]?.strategy === 'stack' ? list[0].q : null),
     lastWrong: false,
     stars: 0,
     finished: false,
@@ -73,7 +81,50 @@ export function current(s: Session): QuestionState {
   return s.items[s.index];
 }
 
-export type SessionAction = { type: 'digit'; digit: string } | { type: 'backspace' } | { type: 'check' } | { type: 'next' };
+export type SessionAction =
+  | { type: 'digit'; digit: string }
+  | { type: 'backspace' }
+  | { type: 'check' }
+  | { type: 'next' }
+  /** Stacking: tap a box in the answer row */
+  | { type: 'select'; col: number };
+
+/** How many columns a stacked problem has (the widest of the two numbers and the answer). */
+export function stackWidth(q: MathQuestion): number {
+  return Math.max(String(q.a).length, String(q.b).length, String(q.answer).length);
+}
+
+/** Empty answer boxes, with the ones box ready (or none when the question isn't stacked). */
+function blankCells(q: MathQuestion | null): { cells: string[]; cursor: number } {
+  if (!q) return { cells: [], cursor: 0 };
+  const n = stackWidth(q);
+  return { cells: Array(n).fill(''), cursor: n - 1 };
+}
+
+/** The boxes as a number: '' while any box between the first digit and the ones is empty. */
+export function cellsEntry(cells: string[]): string {
+  const first = cells.findIndex((c) => c !== '');
+  if (first === -1) return '';
+  const used = cells.slice(first);
+  if (used.some((c) => c === '')) return '';
+  return String(Number(used.join('')));
+}
+
+/** After a digit: the nearest empty box to the left (the next place up), else to the right. */
+function nextCursor(cells: string[], from: number): number {
+  for (let i = from - 1; i >= 0; i--) if (cells[i] === '') return i;
+  for (let i = from + 1; i < cells.length; i++) if (cells[i] === '') return i;
+  return from;
+}
+
+function withCells(s: Session, cells: string[], cursor: number): Session {
+  return { ...s, cells, cursor, entry: cellsEntry(cells), lastWrong: false };
+}
+
+/** The answer written into the boxes, right-aligned. */
+function answerCells(q: MathQuestion): string[] {
+  return String(q.answer).padStart(stackWidth(q), ' ').split('').map((c) => c.trim());
+}
 
 function maxDigits(q: MathQuestion): number {
   return String(q.answer).length + 1;
@@ -83,14 +134,28 @@ export function sessionReducer(s: Session, a: SessionAction): Session {
   if (s.finished) return s;
   const cur = current(s);
   switch (a.type) {
+    case 'select': {
+      if (cur.strategy !== 'stack' || cur.status !== 'open' || a.col < 0 || a.col >= s.cells.length) return s;
+      return { ...s, cursor: a.col };
+    }
     case 'digit': {
       if (cur.status !== 'open' || !/^[0-9]$/.test(a.digit)) return s;
+      if (cur.strategy === 'stack') {
+        const cells = s.cells.map((c, i) => (i === s.cursor ? a.digit : c));
+        return withCells(s, cells, nextCursor(cells, s.cursor));
+      }
       if (s.entry.length >= maxDigits(cur.q)) return s;
       const entry = s.entry === '0' ? a.digit : s.entry + a.digit;
       return { ...s, entry, lastWrong: false };
     }
     case 'backspace':
       if (cur.status !== 'open') return s;
+      if (cur.strategy === 'stack') {
+        // Clear this box; if it's already empty, step back toward the ones and clear that one.
+        let at = s.cursor;
+        if (s.cells[at] === '' && at + 1 < s.cells.length) at++;
+        return withCells(s, s.cells.map((c, i) => (i === at ? '' : c)), at);
+      }
       return { ...s, entry: s.entry.slice(0, -1), lastWrong: false };
     case 'check': {
       if (cur.status !== 'open' || s.entry === '') return s;
@@ -98,8 +163,13 @@ export function sessionReducer(s: Session, a: SessionAction): Session {
       const misses = right ? cur.misses : cur.misses + 1;
       const status: Status = right ? 'right' : misses >= SHOW_AFTER ? 'shown' : 'open';
       const items = s.items.map((it, i) => (i === s.index ? { ...it, misses, status } : it));
+      const stack = cur.strategy === 'stack';
+      const cells = !stack ? s.cells : right ? s.cells : status === 'shown' ? answerCells(cur.q) : blankCells(cur.q).cells;
+      const cursor = stack && !right && status !== 'shown' ? cells.length - 1 : s.cursor;
       return {
         ...s,
+        cells,
+        cursor,
         items,
         stars: right ? s.stars + 1 : s.stars,
         lastWrong: !right,
@@ -110,7 +180,8 @@ export function sessionReducer(s: Session, a: SessionAction): Session {
     case 'next': {
       if (cur.status === 'open') return s;
       if (s.index + 1 >= s.items.length) return { ...s, finished: true };
-      return { ...s, index: s.index + 1, entry: '', lastWrong: false };
+      const nxt = s.items[s.index + 1];
+      return { ...s, index: s.index + 1, entry: '', ...blankCells(nxt.strategy === 'stack' ? nxt.q : null), lastWrong: false };
     }
   }
 }

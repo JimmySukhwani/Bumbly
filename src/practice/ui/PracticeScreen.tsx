@@ -108,6 +108,7 @@ function Run({
   const [sheetOpen, setSheetOpen] = useState(false);
   const item = current(s);
   const done = item.status !== 'open';
+  const cursor = s.cursor;
 
   // Keyboard on a computer: digits, Backspace, Enter.
   useEffect(() => {
@@ -116,6 +117,7 @@ function Run({
       if ((e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
       if (/^[0-9]$/.test(e.key)) dispatch({ type: 'digit', digit: e.key });
       else if (e.key === 'Backspace') dispatch({ type: 'backspace' });
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') dispatch({ type: 'select', col: cursor + (e.key === 'ArrowLeft' ? -1 : 1) });
       else if (e.key === 'Enter') {
         e.preventDefault();
         dispatch({ type: done ? 'next' : 'check' });
@@ -123,7 +125,7 @@ function Run({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [done]);
+  }, [done, cursor]);
 
   useEffect(() => {
     setSheetOpen(false);
@@ -152,10 +154,16 @@ function Run({
   else if (item.status === 'shown') feedback = { kind: 'shown', text: `${SHOWN_INTRO} ${formatNumber(q.answer)}. ${sentence}. ${NEXT_ONE}` };
   else if (item.misses >= HINT_AFTER) feedback = { kind: 'hint', text: hintFor(q, item.strategy) };
   else if (s.lastWrong) feedback = { kind: 'wrong', text: tryAgain(item.misses) };
-  else feedback = { kind: 'idle', text: item.strategy === 'word' ? 'Read the story, then type the answer.' : 'Type the answer, then tap Check.' };
+  else feedback = { kind: 'idle', text: item.strategy === 'word' ? 'Read the story, then type the answer.' : item.strategy === 'stack' ? 'Start with the ones. Tap any box to change it.' : 'Type the answer, then tap Check.' };
 
   const readAloud = () => speak(item.strategy === 'word' ? wordText(wordProblem(q)) : spokenProblem(q));
-  const viewProps: ViewProps = { q, level, entry: s.entry, answer };
+  const viewProps: ViewProps = {
+    q,
+    level,
+    entry: s.entry,
+    answer,
+    ...(item.strategy === 'stack' && { cells: s.cells, cursor: s.cursor, onSelect: (col: number) => dispatch({ type: 'select', col }) }),
+  };
 
   return (
     <ScratchProvider resetKey={`${s.index}-${q.key}`} overlayEnabled={wide || sheetOpen}>

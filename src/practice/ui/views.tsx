@@ -11,7 +11,13 @@ export interface ViewProps {
   level: LevelId;
   entry: string;
   answer: AnswerState;
+  /** Stacking: the answer boxes, the selected one, and tapping a box */
+  cells?: string[];
+  cursor?: number;
+  onSelect?: (col: number) => void;
 }
+
+const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
 
 const sign = (q: MathQuestion) => (q.op === '+' ? '+' : '−');
 const f = formatNumber;
@@ -41,7 +47,7 @@ export function Equation({ q, entry, answer }: Omit<ViewProps, 'level'>) {
 
 // ---------- Stacking ----------
 
-export function StackView({ q, entry, answer }: ViewProps) {
+export function StackView({ q, entry, answer, cells, cursor, onSelect }: ViewProps) {
   const n = Math.max(String(q.a).length, String(q.b).length, String(q.answer).length);
   const [carries, setCarries] = useState<boolean[]>(() => Array(n).fill(false));
   const pad = (s: string) => s.padStart(n, ' ').split('');
@@ -62,7 +68,7 @@ export function StackView({ q, entry, answer }: ViewProps) {
                 key={col}
                 type="button"
                 className="carry-box"
-                aria-label={`New ten box above the ${['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'][place]}`}
+                aria-label={`New ten box above the ${PLACES[place]}`}
                 onClick={() => setCarries((c) => c.map((v, i) => (i === col ? !v : v)))}
               >
                 {carries[col] ? '1' : ''}
@@ -83,14 +89,36 @@ export function StackView({ q, entry, answer }: ViewProps) {
           <span key={i}>{d.trim()}</span>
         ))}
       </div>
-      <div className={`stack-row answer-row ${answer}`} style={cols}>
-        <span />
-        {ans.map((d, i) => (
-          <span key={i} className={d.trim() ? '' : 'empty'}>
-            {d.trim() || (entry === '' && i >= n - String(q.answer).length ? '?' : '')}
-          </span>
-        ))}
-      </div>
+      {cells && cells.length === n ? (
+        <div className={`stack-row answer-row boxes ${answer}`} style={cols}>
+          <span />
+          {cells.map((d, i) => {
+            const open = answer === 'idle' || answer === 'wrong';
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`answer-cell ${open && i === cursor ? 'active' : ''} ${d ? '' : 'empty'}`}
+                aria-label={`${PLACES[n - 1 - i]} answer box${d ? `: ${d}` : ', empty'}`}
+                aria-pressed={open && i === cursor}
+                disabled={!open}
+                onClick={() => onSelect?.(i)}
+              >
+                {d}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={`stack-row answer-row ${answer}`} style={cols}>
+          <span />
+          {ans.map((d, i) => (
+            <span key={i} className={d.trim() ? '' : 'empty'}>
+              {d.trim() || (entry === '' && i >= n - String(q.answer).length ? '?' : '')}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

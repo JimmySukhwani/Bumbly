@@ -261,6 +261,46 @@
 .answer-row .empty {
   color: #b6bfd0;
 }
+/* Stacking: one box per column, filled ones first */
+.answer-row.boxes {
+  margin-top: 6px;
+}
+.answer-cell {
+  justify-self: center;
+  width: 0.78em;
+  height: 1.08em;
+  min-width: 34px;
+  min-height: 44px;
+  padding: 0;
+  border: 3px dashed #b6bfd0;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.answer-cell.empty {
+  background: #f6f8fc;
+}
+.answer-cell.active {
+  border: 3px solid var(--math);
+  background: #eaf0ff;
+  box-shadow: 0 0 0 4px rgba(36, 87, 214, 0.18);
+}
+.answer-cell:disabled {
+  cursor: default;
+  border-style: solid;
+  border-color: transparent;
+  background: transparent;
+}
+.answer-row.right .answer-cell:disabled {
+  background: #e6f6ec;
+}
+.answer-row.shown .answer-cell:disabled {
+  background: #fff1e3;
+}
 .answer-row.right {
   color: #11643a;
 }
