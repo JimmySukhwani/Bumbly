@@ -1,0 +1,23 @@
+/* Batch C pictures: area grids, labelled rectangles, polygons (screen and paper). */
+.tv-grid {
+  max-width: 340px;
+}
+.tv-rect {
+  max-width: 360px;
+}
+.tv-poly {
+  max-width: 400px;
+}
+.tv-grid.small,
+.tv-rect.small,
+.tv-poly.small {
+  max-width: 150px;
+}
+/* Smaller on a worksheet page */
+.ws-topic-visual .tv-grid,
+.ws-topic-visual .tv-rect {
+  max-width: 230px;
+}
+.ws-topic-visual .tv-poly {
+  max-width: 260px;
+}

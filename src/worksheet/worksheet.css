@@ -779,3 +779,40 @@
     columns: 2;
   }
 }
+
+/* ---------- Math topics (time, money, shapes…) ---------- */
+.ws-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ws-topic-visual {
+  display: flex;
+  justify-content: center;
+}
+.ws-topic-visual .tv-clock {
+  width: 150px;
+}
+.ws-topic-visual .tv-things {
+  font-size: 26px;
+}
+.ws-topic-visual .tv-scene {
+  font-size: 54px;
+}
+.ws-topic-visual .tv-seq-box {
+  min-width: 46px;
+  height: 46px;
+  font-size: 24px;
+  background: #fff;
+}
+.ws-topic-choices li {
+  min-width: 64px;
+}
+.ws-topic-choices.pictures li {
+  min-width: 120px;
+  padding: 8px;
+}
+.ws-topic-answer {
+  justify-content: flex-start;
+}

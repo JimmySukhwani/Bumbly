@@ -252,5 +252,526 @@
       ],
       "regroup": true
     }
-  }
+  },
+  "topics": [
+    {
+      "id": "addsub",
+      "label": "Add & subtract",
+      "note": "Ten frames to stacking"
+    },
+    {
+      "id": "count",
+      "label": "Counting",
+      "focus": {
+        "prek": [
+          {
+            "id": "count-5",
+            "label": "How many? (to 5)"
+          },
+          {
+            "id": "count-10",
+            "label": "How many? (to 10)"
+          },
+          {
+            "id": "numeral-10",
+            "label": "Find the number"
+          }
+        ],
+        "k": [
+          {
+            "id": "count-20",
+            "label": "How many? (to 20)"
+          },
+          {
+            "id": "teen",
+            "label": "Teen numbers"
+          },
+          {
+            "id": "next-100",
+            "label": "Count to 100"
+          },
+          {
+            "id": "one-more",
+            "label": "One more, one less"
+          }
+        ],
+        "g1": [
+          {
+            "id": "next-120",
+            "label": "Count to 120"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "label": "Compare numbers",
+      "focus": {
+        "prek": [
+          {
+            "id": "more-fewer",
+            "label": "More or fewer?"
+          }
+        ],
+        "k": [
+          {
+            "id": "compare-10",
+            "label": "Compare to 10"
+          }
+        ],
+        "g1": [
+          {
+            "id": "compare-100",
+            "label": "< = > to 100"
+          }
+        ],
+        "g2": [
+          {
+            "id": "compare-1000",
+            "label": "< = > to 1,000"
+          }
+        ],
+        "g3": [
+          {
+            "id": "compare-10000",
+            "label": "< = > to 10,000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "place",
+      "label": "Place value",
+      "focus": {
+        "g1": [
+          {
+            "id": "tens-ones",
+            "label": "Tens and ones"
+          },
+          {
+            "id": "ten-more",
+            "label": "10 more, 10 less"
+          }
+        ],
+        "g2": [
+          {
+            "id": "hto",
+            "label": "Hundreds, tens, ones"
+          },
+          {
+            "id": "expanded",
+            "label": "Expanded form"
+          },
+          {
+            "id": "hundred-more",
+            "label": "10 or 100 more or less"
+          }
+        ],
+        "g3": [
+          {
+            "id": "thousands",
+            "label": "Value of a digit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip",
+      "label": "Skip count, odd & even",
+      "focus": {
+        "g1": [
+          {
+            "id": "skip-2-5-10",
+            "label": "Skip count by 2, 5, 10"
+          }
+        ],
+        "g2": [
+          {
+            "id": "skip-5-10-25-100",
+            "label": "Skip count by 5, 10, 25, 100"
+          },
+          {
+            "id": "odd-even",
+            "label": "Odd or even"
+          },
+          {
+            "id": "arrays",
+            "label": "Arrays (rows and columns)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiply",
+      "label": "Multiply & divide",
+      "focus": {
+        "g3": [
+          {
+            "id": "equal-groups",
+            "label": "Equal groups and arrays"
+          },
+          {
+            "id": "facts-2-5-10",
+            "label": "Facts: 2s, 5s, 10s"
+          },
+          {
+            "id": "facts-3-4",
+            "label": "Facts: 3s and 4s"
+          },
+          {
+            "id": "facts-6-9",
+            "label": "Facts: 6s to 9s"
+          },
+          {
+            "id": "divide",
+            "label": "Division facts"
+          },
+          {
+            "id": "times-ten",
+            "label": "Times 10, 20, 30…"
+          },
+          {
+            "id": "mult-story",
+            "label": "Word problems"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fractions",
+      "label": "Fractions",
+      "focus": {
+        "g3": [
+          {
+            "id": "name-fraction",
+            "label": "Name the fraction"
+          },
+          {
+            "id": "number-line-frac",
+            "label": "Fractions on a number line"
+          },
+          {
+            "id": "compare-frac",
+            "label": "Compare fractions"
+          },
+          {
+            "id": "equivalent",
+            "label": "Equivalent fractions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "label": "Time",
+      "focus": {
+        "prek": [
+          {
+            "id": "time-words",
+            "label": "Morning, afternoon, night"
+          }
+        ],
+        "k": [
+          {
+            "id": "time-words",
+            "label": "Morning, afternoon, night"
+          }
+        ],
+        "g1": [
+          {
+            "id": "hour-half",
+            "label": "Hour and half hour"
+          }
+        ],
+        "g2": [
+          {
+            "id": "five-min",
+            "label": "To 5 minutes"
+          },
+          {
+            "id": "ampm",
+            "label": "a.m. or p.m."
+          },
+          {
+            "id": "elapsed-half",
+            "label": "How much time passed?"
+          }
+        ],
+        "g3": [
+          {
+            "id": "minute",
+            "label": "To the minute"
+          },
+          {
+            "id": "elapsed",
+            "label": "Elapsed time"
+          }
+        ]
+      }
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "focus": {
+        "k": [
+          {
+            "id": "coin-names",
+            "label": "Name the coin"
+          },
+          {
+            "id": "coin-values",
+            "label": "Coin values"
+          }
+        ],
+        "g1": [
+          {
+            "id": "coin-names-q",
+            "label": "Name the coin (with quarter)"
+          },
+          {
+            "id": "worth-more",
+            "label": "Which is worth more?"
+          }
+        ],
+        "g2": [
+          {
+            "id": "count-coins",
+            "label": "Count coins"
+          },
+          {
+            "id": "dollars-cents",
+            "label": "Dollars and cents"
+          },
+          {
+            "id": "money-story",
+            "label": "Money word problems"
+          }
+        ]
+      }
+    },
+    {
+      "id": "measure",
+      "label": "Measuring",
+      "focus": {
+        "prek": [
+          {
+            "id": "longer-taller",
+            "label": "Longer, taller, heavier"
+          }
+        ],
+        "k": [
+          {
+            "id": "compare-size",
+            "label": "Compare length, height, weight"
+          }
+        ],
+        "g1": [
+          {
+            "id": "units",
+            "label": "Measure with cubes and clips"
+          }
+        ],
+        "g2": [
+          {
+            "id": "inches",
+            "label": "Measure in inches"
+          },
+          {
+            "id": "how-much-longer",
+            "label": "How much longer?"
+          },
+          {
+            "id": "unit-choice",
+            "label": "Inches, feet or yards?"
+          }
+        ],
+        "g3": [
+          {
+            "id": "half-quarter-inch",
+            "label": "Ruler to ½ and ¼ inch"
+          },
+          {
+            "id": "volume-mass",
+            "label": "Liquid volume and mass"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shapes",
+      "label": "Shapes",
+      "focus": {
+        "prek": [
+          {
+            "id": "flat-shapes",
+            "label": "Name the shape"
+          }
+        ],
+        "k": [
+          {
+            "id": "flat-shapes-k",
+            "label": "Flat shapes"
+          },
+          {
+            "id": "solid-shapes",
+            "label": "Solid shapes"
+          }
+        ],
+        "g1": [
+          {
+            "id": "sides-corners",
+            "label": "Sides and corners"
+          },
+          {
+            "id": "halves-fourths",
+            "label": "Halves and fourths"
+          }
+        ],
+        "g2": [
+          {
+            "id": "polygons",
+            "label": "Polygons"
+          },
+          {
+            "id": "thirds",
+            "label": "Halves, thirds, fourths"
+          },
+          {
+            "id": "symmetry",
+            "label": "Line of symmetry"
+          }
+        ],
+        "g3": [
+          {
+            "id": "quadrilaterals",
+            "label": "Quadrilaterals"
+          },
+          {
+            "id": "symmetry-3",
+            "label": "Lines of symmetry"
+          }
+        ]
+      }
+    },
+    {
+      "id": "graphs",
+      "label": "Graphs",
+      "focus": {
+        "prek": [
+          {
+            "id": "sort-count",
+            "label": "Sort and count"
+          }
+        ],
+        "k": [
+          {
+            "id": "sort-count-k",
+            "label": "Sort and count"
+          }
+        ],
+        "g1": [
+          {
+            "id": "picture-graph",
+            "label": "Picture graphs"
+          }
+        ],
+        "g2": [
+          {
+            "id": "picture-graph-2",
+            "label": "Picture graphs"
+          },
+          {
+            "id": "bar-graph",
+            "label": "Bar graphs"
+          }
+        ],
+        "g3": [
+          {
+            "id": "scaled",
+            "label": "Scaled graphs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "patterns",
+      "label": "Patterns",
+      "focus": {
+        "prek": [
+          {
+            "id": "ab",
+            "label": "What comes next?"
+          }
+        ],
+        "k": [
+          {
+            "id": "repeat-4",
+            "label": "Repeating patterns"
+          }
+        ],
+        "g1": [
+          {
+            "id": "grow",
+            "label": "Growing patterns"
+          }
+        ],
+        "g2": [
+          {
+            "id": "add-patterns",
+            "label": "Number patterns"
+          }
+        ],
+        "g3": [
+          {
+            "id": "mult-patterns",
+            "label": "Multiplication patterns"
+          }
+        ]
+      }
+    },
+    {
+      "id": "area",
+      "label": "Area & perimeter",
+      "focus": {
+        "g3": [
+          {
+            "id": "count-squares",
+            "label": "Area: count squares"
+          },
+          {
+            "id": "area-multiply",
+            "label": "Area: length × width"
+          },
+          {
+            "id": "perimeter",
+            "label": "Perimeter"
+          },
+          {
+            "id": "missing-side",
+            "label": "Missing side"
+          }
+        ]
+      }
+    },
+    {
+      "id": "round",
+      "label": "Rounding",
+      "focus": {
+        "g3": [
+          {
+            "id": "round-10",
+            "label": "Round to the nearest 10"
+          },
+          {
+            "id": "round-100",
+            "label": "Round to the nearest 100"
+          },
+          {
+            "id": "estimate",
+            "label": "Estimate sums"
+          }
+        ]
+      }
+    }
+  ]
 }

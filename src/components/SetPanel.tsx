@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { Kid } from '../profiles/model';
-import { englishExample, englishSummary, mathExample, mathSummary } from '../profiles/summary';
+import { englishExample, englishSummary, mathExample, mathSummary, topicExample, topicSummary } from '../profiles/summary';
+import { ADD_SUB } from '../topics/registry';
+import { FracText } from '../topics/visuals/core';
+import { VisualView } from '../topics/visuals/VisualView';
 import { PlayIcon, PrintIcon, ShuffleIcon, SpeakerIcon } from './Icons';
 
 interface Props {
@@ -12,7 +15,8 @@ interface Props {
 /** The dark "Your set" panel: a summary, an example and the two start buttons. */
 export function SetPanel({ kid, onPractice, onWorksheet }: Props) {
   const isMath = kid.subject === 'math';
-  const summary = isMath ? mathSummary(kid.math) : englishSummary(kid.english);
+  const isTopic = isMath && kid.math.topic !== ADD_SUB;
+  const summary = isTopic ? topicSummary(kid.math, kid.grade) : isMath ? mathSummary(kid.math) : englishSummary(kid.english);
   return (
     <aside className="set-panel" aria-labelledby="set-title">
       <div className="set-label">Your set</div>
@@ -23,10 +27,10 @@ export function SetPanel({ kid, onPractice, onWorksheet }: Props) {
 
       <div className="example">
         <div className="example-label">Example question</div>
-        {isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
+        {isTopic ? <TopicExample kid={kid} /> : isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
       </div>
 
-      {!isMath && (
+      {(!isMath || isTopic) && (
         <div className="read-aloud">
           <SpeakerIcon />
           Every question can be read aloud
@@ -82,6 +86,31 @@ function EnglishExample({ kid }: { kid: Kid }) {
       ) : (
         <div className="english-example-soon">Practice for this one is coming soon.</div>
       )}
+    </>
+  );
+}
+
+function TopicExample({ kid }: { kid: Kid }) {
+  const [seed, setSeed] = useState(1);
+  const ex = topicExample(kid.math.focus, seed);
+  if (!ex) return <div className="english-example-soon">Practice for this one is coming soon.</div>;
+  return (
+    <>
+      <div className="english-example-q">
+        <FracText text={ex.q.prompt.text} />
+      </div>
+      {ex.q.visual && (
+        <div className="topic-example-visual">
+          <VisualView v={ex.q.visual} small />
+        </div>
+      )}
+      <div className="english-example-a">
+        <FracText text={ex.answer} />
+      </div>
+      <button type="button" className="btn-another" onClick={() => setSeed((s) => s + 1)}>
+        <ShuffleIcon />
+        Show another
+      </button>
     </>
   );
 }

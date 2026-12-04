@@ -22,7 +22,7 @@ import {
 import { wordProblem, wordText } from './words';
 
 const LEVELS: LevelId[] = ['starter', 'easy', 'medium', 'hard', 'impossible'];
-const settings = { operation: 'add' as const, level: 'medium' as const, regroup: 'on' as const, strategy: 'stack' as const, count: 10 as const };
+const settings = { topic: 'addsub', focus: '', operation: 'add' as const, level: 'medium' as const, regroup: 'on' as const, strategy: 'stack' as const, count: 10 as const };
 
 function run(s: Session, ...actions: SessionAction[]): Session {
   return actions.reduce(sessionReducer, s);

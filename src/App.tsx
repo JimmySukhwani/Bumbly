@@ -10,8 +10,11 @@ import type { Face } from './feedback/feedback';
 import { FeedbackScreen } from './feedback/FeedbackScreen';
 import { useFeedback } from './feedback/useFeedback';
 import { unlockAudio } from './english/ui/audio';
+import { primeSpeech } from './practice/ui/speech';
 import { EnglishPractice } from './english/ui/EnglishPractice';
 import { PracticeScreen } from './practice/ui/PracticeScreen';
+import { ADD_SUB } from './topics/registry';
+import { TopicPractice } from './topics/ui/TopicPractice';
 import { buildRecord, type SetOutcome } from './progress/history';
 import { englishTopic, mathTopic } from './progress/labels';
 import { ProgressScreen } from './progress/ProgressScreen';
@@ -63,6 +66,21 @@ export default function App() {
           history={history}
           onClear={clear}
           onBack={() => setScreen('setup')}
+        />
+      </div>
+    );
+  }
+
+  if (screen === 'practice' && subject === 'math' && kid.math.topic !== ADD_SUB) {
+    return (
+      <div className="app theme-math practice-app">
+        <TopicPractice
+          focus={kid.math.focus}
+          count={kid.math.count}
+          autoRead={kid.grade === 'prek' || kid.grade === 'k'}
+          onSetDone={onSetDone}
+          onRate={onRate}
+          onExit={() => setScreen('setup')}
         />
       </div>
     );
@@ -127,6 +145,7 @@ export default function App() {
         <SetPanel kid={kid} onPractice={() => {
             // Inside the tap, so sound can play on iPhone and iPad.
             if (subject === 'english') unlockAudio();
+            else if (kid.math.topic !== ADD_SUB) primeSpeech();
             setScreen('practice');
           }} onWorksheet={() => setScreen('worksheet')} />
       </main>

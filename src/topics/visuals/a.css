@@ -1,0 +1,61 @@
+/* ---------- Batch A pictures: money, base-ten blocks, pairs ---------- */
+
+.tv-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+  max-width: 560px;
+}
+.tv-money-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tv-money-group.bills {
+  gap: 10px;
+}
+.tv-money.small {
+  gap: 6px 10px;
+  max-width: 170px;
+}
+.tv-money.small .tv-money-group {
+  gap: 3px;
+}
+.tv-coin,
+.tv-bill {
+  display: block;
+  flex: none;
+}
+
+.tv-blocks {
+  max-width: 100%;
+}
+.tv-blocks.small {
+  max-width: 150px;
+}
+
+.tv-pairs {
+  display: grid;
+  gap: 6px 10px;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.tv-pairs.small {
+  font-size: 18px;
+  gap: 2px 4px;
+}
+.tv-pairs-svg {
+  max-width: 100%;
+}
+
+@media print {
+  .tv-coin circle,
+  .tv-bill rect {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -6,7 +6,9 @@ import { formatNumber, type MathQuestion } from '../math/generator';
 import { newSeed } from '../math/random';
 import { wordProblem } from '../practice/words';
 import type { Kid } from '../profiles/model';
-import { makeWorksheet, type EnglishItem, type Item, type MathItem } from './worksheet';
+import { FracText } from '../topics/visuals/core';
+import { VisualView } from '../topics/visuals/VisualView';
+import { makeWorksheet, type EnglishItem, type Item, type MathItem, type TopicItem } from './worksheet';
 import './worksheet.css';
 
 interface Props {
@@ -127,8 +129,45 @@ function ItemCell({ it }: { it: Item }) {
   return (
     <section className={`ws-item size-${it.size}`}>
       <span className="ws-n">{it.n}</span>
-      {it.kind === 'math' ? <MathCell it={it} /> : <EnglishCell it={it} />}
+      {it.kind === 'math' ? <MathCell it={it} /> : it.kind === 'topic' ? <TopicCell it={it} /> : <EnglishCell it={it} />}
     </section>
+  );
+}
+
+// ---------- Math topics (time, money, shapes…) ----------
+
+function TopicCell({ it }: { it: TopicItem }) {
+  const { q } = it;
+  const pictures = q.kind === 'pick' && q.options.some((o) => o.visual);
+  return (
+    <div className="ws-topic">
+      <p className="ws-q">
+        <FracText text={q.prompt.text.replace(/\bTap\b/g, 'Circle').replace(/\btap\b/g, 'circle')} />
+      </p>
+      {q.visual && (
+        <div className="ws-topic-visual">
+          <VisualView v={q.visual} />
+        </div>
+      )}
+      {q.kind === 'pick' ? (
+        <ul className={`ws-choices ws-topic-choices${pictures ? ' pictures' : ''}`}>
+          {q.options.map((o) => (
+            <li key={o.id}>
+              {o.visual && <VisualView v={o.visual} small />}
+              {o.text && (
+                <span className={pictures ? 'ws-choice-label' : 'ws-choice-big'}>
+                  <FracText text={o.text} />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="ws-eq ws-topic-answer">
+          {q.before} <Blank wide={q.answer >= 100} /> {q.after}
+        </div>
+      )}
+    </div>
   );
 }
 

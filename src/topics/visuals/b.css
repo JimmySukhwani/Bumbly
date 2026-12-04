@@ -1,0 +1,83 @@
+/* ---------- Batch B pictures: shapes, measuring, graphs (screen and paper) ---------- */
+.tv-shape {
+  width: 150px;
+}
+/* Lengths, units, ruler and bar graph keep their own width (set on the svg), shrinking to fit. */
+.tv-ruler,
+.tv-bargraph {
+  width: 100%;
+}
+.tv-ruler {
+  max-width: 640px;
+}
+.tv-bargraph {
+  max-width: 500px;
+}
+
+.tv-picgraph {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #1b2540;
+  max-width: 100%;
+}
+.tv-graph-title {
+  font-weight: 800;
+  font-size: 20px;
+}
+.tv-picgraph table {
+  border-collapse: collapse;
+  border: 2px solid #1b2540;
+  background: #fff;
+}
+.tv-picgraph th,
+.tv-picgraph td {
+  border: 2px solid #1b2540;
+  padding: 4px 8px;
+}
+.tv-picgraph th {
+  text-align: right;
+  font-weight: 800;
+  font-size: 17px;
+  white-space: nowrap;
+  background: #f1f5ff;
+}
+.tv-pg-cells {
+  display: grid;
+  justify-items: center;
+  font-size: clamp(17px, 5.4vw, 26px);
+  line-height: 1.25;
+  min-height: 1.25em;
+}
+.tv-pg-half {
+  display: inline-block;
+  width: 0.55em;
+  overflow: hidden;
+  justify-self: start;
+  margin-left: 0.15em;
+}
+.tv-pg-half span {
+  display: inline-block;
+}
+.tv-pg-key {
+  margin: 2px 0 0;
+  font-weight: 800;
+  font-size: 17px;
+  padding: 2px 10px;
+  border: 2px dashed #8a97b5;
+  border-radius: 10px;
+}
+.tv-picgraph.small .tv-pg-cells {
+  font-size: 14px;
+}
+
+@media print {
+  .tv-pg-cells {
+    font-size: 22px;
+  }
+  .tv-picgraph th {
+    background: none;
+  }
+}

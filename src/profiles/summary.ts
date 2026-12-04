@@ -1,4 +1,6 @@
-import { curriculum as defaultCurriculum, type Curriculum } from '../curriculum';
+import { curriculum as defaultCurriculum, type Curriculum, type GradeId } from '../curriculum';
+import { generateTopicSet } from '../topics/registry';
+import { answerOf } from '../topics/session';
 import { englishReady, generateEnglishSet, sayText } from '../english/generator';
 import { formatNumber, generateSet } from '../math/generator';
 import { focusList, type EnglishSettings, type MathSettings } from './model';
@@ -26,6 +28,20 @@ export function mathSummary(m: MathSettings, c: Curriculum = defaultCurriculum):
     title: `${m.count} questions of ${m.regroup === 'off' && level.digitsNoTen ? level.digitsNoTen : level.digits} ${op.name}`,
     detail: `${regroup} · Strategy: ${strategy.label} · Fits ${level.fits}`,
   };
+}
+
+/** A Phase 8 topic set: "20 questions · Time", "Hour and half hour · Grade 1". */
+export function topicSummary(m: MathSettings, grade: GradeId, c: Curriculum = defaultCurriculum): SetSummary {
+  const t = c.math.topics.find((x) => x.id === m.topic);
+  const f = t?.focus?.[grade]?.find((x) => x.id === m.focus);
+  const g = c.grades.find((x) => x.id === grade);
+  return { title: `${m.count} questions · ${t?.label ?? m.topic}`, detail: `${f?.label ?? m.focus} · ${g?.name ?? grade}` };
+}
+
+/** One real question from a topic focus, with its answer. */
+export function topicExample(focus: string, seed: number) {
+  const [q] = generateTopicSet({ focus, count: 1, seed });
+  return q ? { q, answer: answerOf(q) } : null;
 }
 
 /** One question made by the real generator, so the example matches the set. */

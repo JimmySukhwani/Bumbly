@@ -41,7 +41,12 @@ export function reducer(data: AppData, action: Action): AppData {
       return updateActive(data, (k) => ({ ...k, subject: action.subject }));
 
     case 'updateMath':
-      return updateActive(data, (k) => ({ ...k, math: normalizeMath({ ...k.math, ...action.patch }, k.grade) }));
+      return updateActive(data, (k) => {
+        const next = { ...k.math, ...action.patch };
+        // A new topic starts at the first focus of its list.
+        if (action.patch.topic && action.patch.topic !== k.math.topic && !action.patch.focus) next.focus = '';
+        return { ...k, math: normalizeMath(next, k.grade) };
+      });
 
     case 'updateEnglish':
       return updateActive(data, (k) => {

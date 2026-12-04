@@ -9,6 +9,8 @@ import { formatNumber, generateSet, type MathQuestion } from '../math/generator'
 import type { Kid } from '../profiles/model';
 import { assignStrategies, type ViewStrategy } from '../practice/session';
 import { englishTopic, mathTopic } from '../progress/labels';
+import { ADD_SUB, generateTopicSet } from '../topics/registry';
+import type { TopicQuestion, VisualKind } from '../topics/types';
 
 export type Size = 'quarter' | 'third' | 'half' | 'full';
 
@@ -33,7 +35,15 @@ export interface EnglishItem {
   size: Size;
 }
 
-export type Item = MathItem | EnglishItem;
+/** A Phase 8 math topic question (time, money, shapes…). */
+export interface TopicItem {
+  kind: 'topic';
+  n: number;
+  q: TopicQuestion;
+  size: Size;
+}
+
+export type Item = MathItem | EnglishItem | TopicItem;
 
 export interface Worksheet {
   subject: 'math' | 'english';
@@ -160,6 +170,36 @@ export function englishWorksheet(kid: Kid, seed: number): Worksheet {
   };
 }
 
+/** Pictures that need the whole width of the sheet. */
+const WIDE: VisualKind[] = ['numberline', 'sequence', 'picgraph', 'bargraph', 'ruler', 'lengths', 'units', 'tenframes', 'money'];
+
+function topicSize(q: TopicQuestion): Size {
+  if (q.visual && WIDE.includes(q.visual.kind)) return 'full';
+  if (q.visual?.kind === 'objects' && q.visual.groups.length > 1) return 'full';
+  if (q.kind === 'pick' && q.options.some((o) => o.visual)) return 'full';
+  if (q.kind === 'pick' && q.options.some((o) => (o.text ?? '').length > 14)) return 'full';
+  return 'half';
+}
+
+export function topicWorksheet(kid: Kid, seed: number): Worksheet {
+  const m = kid.math;
+  // On paper the same question twice looks like a mistake, so no repeats.
+  const qs = generateTopicSet({ focus: m.focus, count: m.count, seed, repeats: false });
+  // Same-size questions sit together, so half-width ones fill whole rows.
+  const ordered = [...qs.filter((q) => topicSize(q) === 'half'), ...qs.filter((q) => topicSize(q) === 'full')];
+  const items: TopicItem[] = ordered.map((q, i) => ({ kind: 'topic', n: i + 1, q, size: topicSize(q) }));
+  const t = mathTopic(m, kid.grade);
+  return {
+    subject: 'math',
+    title: t.label,
+    detail: gradeName(kid.grade),
+    items,
+    key: items.map((i) => i.q.summary),
+    requested: m.count,
+  };
+}
+
 export function makeWorksheet(kid: Kid, seed: number): Worksheet {
-  return kid.subject === 'math' ? mathWorksheet(kid, seed) : englishWorksheet(kid, seed);
+  if (kid.subject === 'math') return kid.math.topic && kid.math.topic !== ADD_SUB ? topicWorksheet(kid, seed) : mathWorksheet(kid, seed);
+  return englishWorksheet(kid, seed);
 }

@@ -46,6 +46,18 @@ export interface MathCurriculum {
   /** Starting choices for a kid in each grade */
   defaults: Record<GradeId, { level: LevelId; regroup: RegroupId; strategy: StrategyId }>;
   fit: Record<GradeId, GradeFit>;
+  /** What to practice, in the order shown. "addsub" is add and subtract (the settings above); the rest are Phase 8 topics. */
+  topics: MathTopic[];
+}
+
+/** A math topic (time, money…). A grade with no focus list does not see it. */
+export interface MathTopic {
+  id: string;
+  label: string;
+  /** A short line under the label */
+  note?: string;
+  /** Focus lists by grade, in the order taught. Absent for add and subtract (every grade). */
+  focus?: Partial<Record<GradeId, Focus[]>>;
 }
 
 export type SkillId = 'letters' | 'sounds' | 'phonics' | 'sight' | 'reading' | 'grammar' | 'vocab';

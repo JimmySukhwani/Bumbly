@@ -1,0 +1,175 @@
+/* ---------- Topic pictures (screen and paper) ---------- */
+.tv-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.tv-svg.small {
+  width: 100%;
+  max-width: 130px;
+}
+.tv-clock {
+  width: 210px;
+}
+.tv-clock.small {
+  max-width: 120px;
+}
+.tv-line {
+  width: 100%;
+  max-width: 620px;
+}
+.tv-todo {
+  padding: 10px 14px;
+  border: 2px dashed #b8c3dc;
+  border-radius: 12px;
+  color: #5a6a8a;
+}
+
+.tv-objects {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tv-group {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.tv-group figcaption {
+  font-weight: 800;
+  font-size: 18px;
+}
+.tv-things {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 4px 8px;
+  font-size: 40px;
+  line-height: 1.1;
+}
+.tv-things.tens {
+  grid-template-columns: repeat(10, auto);
+  font-size: 30px;
+}
+.tv-objects.many .tv-things {
+  font-size: 32px;
+}
+.tv-objects.small .tv-things {
+  font-size: 22px;
+  gap: 2px 4px;
+}
+
+.tv-scene {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 84px;
+  line-height: 1;
+}
+.tv-scene.small {
+  font-size: 44px;
+}
+.tv-scene figcaption {
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.tv-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.tv-seq-box {
+  min-width: 64px;
+  height: 64px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: #f1f5ff;
+  border: 2px solid #c9d5f2;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+}
+.tv-seq-box.num {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+}
+.tv-seq-box.blank {
+  background: #fff;
+  border: 3px dashed var(--orange, #ff9f43);
+  color: var(--orange, #ff9f43);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: 34px;
+}
+
+.tv-array {
+  display: grid;
+  gap: 4px 6px;
+  font-size: 30px;
+}
+.tv-array.small {
+  font-size: 18px;
+}
+.tv-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+.tv-eq-group {
+  border: 3px solid #2457d6;
+  border-radius: 50%;
+  min-width: 92px;
+  min-height: 92px;
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  max-width: 120px;
+  font-size: 22px;
+}
+.tv-groups.small .tv-eq-group {
+  min-width: 54px;
+  min-height: 54px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+  margin: 0 0.08em;
+  font-size: 0.85em;
+}
+.frac-n {
+  border-bottom: 0.08em solid currentColor;
+  padding: 0 0.1em 0.06em;
+}
+.frac-d {
+  padding-top: 0.06em;
+}
+
+/* The example in the dark "Your set" panel */
+.topic-example-visual {
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: center;
+  color: #1b2540;
+}
+.topic-example-visual .tv-line {
+  max-width: 100%;
+}

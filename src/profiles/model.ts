@@ -12,10 +12,15 @@ import {
   type SkillId,
   type StrategyId,
 } from '../curriculum';
+import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
 
 export type Subject = 'math' | 'english';
 
 export interface MathSettings {
+  /** What to practice: "addsub" (the settings below) or a Phase 8 topic such as "time" */
+  topic: string;
+  /** The topic's focus ("hour-half"); empty for add and subtract */
+  focus: string;
   operation: OperationId;
   level: LevelId;
   regroup: RegroupId;
@@ -95,7 +100,7 @@ export function normalizeEnglish(
 
 export function defaultMath(grade: GradeId, c: Curriculum = defaultCurriculum): MathSettings {
   const d = c.math.defaults[grade];
-  return { operation: 'add', level: d.level, regroup: d.regroup, strategy: d.strategy, count: 20 };
+  return { topic: ADD_SUB, focus: '', operation: 'add', level: d.level, regroup: d.regroup, strategy: d.strategy, count: 20 };
 }
 
 export function strategyFits(strategy: StrategyId, level: LevelId, c: Curriculum = defaultCurriculum): boolean {
@@ -133,8 +138,14 @@ export function normalizeMath(
   let strategy = isOneOf(input?.strategy, m.strategies.map((s) => s.id)) ? input!.strategy! : d.strategy;
   // A strategy that does not fit (ten frames at Hard, stacking in Pre-K) falls back to one that does.
   if (!usable(strategy)) strategy = usable(d.strategy) ? d.strategy : (fit.strategies.find(usable) ?? 'stack');
+  const topics = topicsForGrade(grade, c).map((t) => t.id);
+  const topic = isOneOf(input?.topic, topics) ? input!.topic! : ADD_SUB;
+  const focusIds = topic === ADD_SUB ? [] : topicFocusList(topic, grade, c).map((f) => f.id);
+  const focus = topic === ADD_SUB ? '' : isOneOf(input?.focus, focusIds) ? input!.focus! : focusIds[0];
   const regroup = fit.regroup && isOneOf(input?.regroup, m.regroup.map((r) => r.id)) ? input!.regroup! : fit.regroup ? d.regroup : 'off';
   return {
+    topic,
+    focus,
     operation: isOneOf(input?.operation, m.operations.map((o) => o.id)) ? input!.operation! : d.operation,
     level,
     regroup,
