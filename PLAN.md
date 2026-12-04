@@ -156,8 +156,12 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 
 - **Curriculum picker:** choose state and school district. Common Core comes next, since most states use something close to it.
 - More math topics from section 3b (time, money, multiplication, fractions).
-- A progress view for parents: what each child misses most, by standard.
+- ~~A progress view for parents~~ ✅ done (5b). Still to add: misses grouped by Georgia standard.
 - Writing practice (sentences, then paragraphs) and cursive (3rd grade).
+
+### Nice to have
+
+- **Daily ring (Apple Watch style):** a ring on each kid's card on the setup screen that fills as they practice toward a daily goal (for example 20 questions; a smaller goal for Pre-K), closes with a small celebration, and shows the streak next to it. Uses the practice history already saved. About 45 minutes.
 
 ---
 
