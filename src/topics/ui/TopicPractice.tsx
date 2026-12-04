@@ -5,6 +5,7 @@ import { EndScreen } from '../../practice/ui/EndScreen';
 import { NumberPad } from '../../practice/ui/NumberPad';
 import { PracticeTop } from '../../practice/ui/PracticeTop';
 import { primeSpeech, speak, stopSpeaking } from '../../practice/ui/speech';
+import { HINT_INTRO, NEXT_ONE, SHOWN_INTRO, praise, tryAgain } from '../../practice/ui/cheer';
 import '../../practice/ui/practice.css';
 import type { Face } from '../../feedback/feedback';
 import type { SetOutcome } from '../../progress/history';
@@ -26,7 +27,7 @@ import { FracText } from '../visuals/core';
 import { VisualView } from '../visuals/VisualView';
 import './topics.css';
 
-const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Super!', 'Nice work!', 'Way to go!'];
+
 
 interface Props {
   focus: string;
@@ -117,10 +118,10 @@ function Run({
     const prev = last.current;
     last.current = { key: q.key, index: s.index, checks };
     if (!autoRead || prev.index !== s.index || prev.checks === checks) return;
-    if (it.status === 'right') speak(PRAISE[s.index % PRAISE.length]);
-    else if (it.status === 'shown') speak(`The answer is ${answerOf(q)}`);
-    else if (hint) speak(`Here is a hint. ${sayOf(q.hint)}`);
-    else speak('Not yet. Try again!');
+    if (it.status === 'right') speak(praise(s.index));
+    else if (it.status === 'shown') speak(`${SHOWN_INTRO} ${answerOf(q)}`);
+    else if (hint) speak(`${HINT_INTRO} ${sayOf(q.hint)}`);
+    else speak(tryAgain(it.misses));
   }, [checks, it.status, hint, q, s.index, autoRead]);
 
   // Keyboard on a computer: digits type, 1–4 pick, Backspace, Enter checks.
@@ -158,10 +159,10 @@ function Run({
   }
 
   let feedback: { kind: string; text: string };
-  if (it.status === 'right') feedback = { kind: 'right', text: `${PRAISE[s.index % PRAISE.length]} ${q.summary}` };
-  else if (it.status === 'shown') feedback = { kind: 'shown', text: `The answer is ${answerOf(q)}. Let’s try the next one!` };
+  if (it.status === 'right') feedback = { kind: 'right', text: `${praise(s.index)} ${q.summary}` };
+  else if (it.status === 'shown') feedback = { kind: 'shown', text: `${SHOWN_INTRO} ${answerOf(q)}. ${NEXT_ONE}` };
   else if (hint) feedback = { kind: 'hint', text: q.hint.text };
-  else if (s.lastWrong) feedback = { kind: 'wrong', text: 'Not yet. Try again!' };
+  else if (s.lastWrong) feedback = { kind: 'wrong', text: tryAgain(it.misses) };
   else feedback = { kind: 'idle', text: q.kind === 'pick' ? 'Tap your answer, then tap Check.' : 'Type your answer, then tap Check.' };
 
   return (

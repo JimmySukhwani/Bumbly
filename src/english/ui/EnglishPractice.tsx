@@ -21,12 +21,13 @@ import {
 import { sayText, speakable } from '../helpers';
 import type { BuildQuestion, Option, Passage, PickQuestion, SayPart } from '../types';
 import { preloadSounds, say, soundIds, stopAudio, unlockAudio } from './audio';
+import { HINT_INTRO, NEXT_ONE, SHOWN_INTRO, praise, tryAgain } from '../../practice/ui/cheer';
 import type { SetOutcome } from '../../progress/history';
 import type { Face } from '../../feedback/feedback';
 import { useSetReport } from '../../progress/useSetReport';
 import './english.css';
 
-const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Super!', 'Nice work!', 'Way to go!'];
+
 
 interface Props {
   settings: EnglishSettings;
@@ -137,10 +138,10 @@ function Run({
     const prev = lastChecks.current;
     lastChecks.current = { key: q.key, checks };
     if (prev.key !== q.key || prev.checks === checks) return;
-    if (it.status === 'right') void say([PRAISE[s.index % PRAISE.length]]);
-    else if (it.status === 'shown') void say(['The answer is', ...answerSay(it)]);
-    else if (hint) void say(['Here is a hint.', ...q.hint.say]);
-    else void say(['Not yet. Try again!']);
+    if (it.status === 'right') void say([praise(s.index)]);
+    else if (it.status === 'shown') void say([SHOWN_INTRO, ...answerSay(it)]);
+    else if (hint) void say([HINT_INTRO, ...q.hint.say]);
+    else void say([tryAgain(it.misses)]);
   }, [checks, it, hint, q, s.index]);
 
   // Keyboard on a computer: 1-9 picks, Backspace takes a tile out, Enter checks.
@@ -180,10 +181,10 @@ function Run({
 
   let feedback: { kind: string; text: string };
   const stop = /[.?!]$/.test(q.summary) ? '' : '.';
-  if (it.status === 'right') feedback = { kind: 'right', text: `${PRAISE[s.index % PRAISE.length]} ${q.summary}${stop}` };
-  else if (it.status === 'shown') feedback = { kind: 'shown', text: `The answer is ${answerText(it)}. Let’s try the next one!` };
+  if (it.status === 'right') feedback = { kind: 'right', text: `${praise(s.index)} ${q.summary}${stop}` };
+  else if (it.status === 'shown') feedback = { kind: 'shown', text: `${SHOWN_INTRO} ${answerText(it)}. ${NEXT_ONE}` };
   else if (hint) feedback = { kind: 'hint', text: q.hint.text };
-  else if (s.lastWrong) feedback = { kind: 'wrong', text: 'Not yet. Try again!' };
+  else if (s.lastWrong) feedback = { kind: 'wrong', text: tryAgain(it.misses) };
   else feedback = { kind: 'idle', text: q.kind === 'build' ? 'Tap the tiles to fill the boxes. Tap a box to take a tile out.' : 'Tap your answer, then tap Check.' };
 
   return (

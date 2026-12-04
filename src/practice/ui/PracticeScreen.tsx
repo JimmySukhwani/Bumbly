@@ -12,13 +12,14 @@ import { PracticeTop } from './PracticeTop';
 import { NumberPad } from './NumberPad';
 import { ScratchCanvas, ScratchModes, ScratchPaper, ScratchProvider, ScratchTools, useScratch } from './scratch';
 import { canSpeak, speak, stopSpeaking } from './speech';
+import { NEXT_ONE, SHOWN_INTRO, praise, tryAgain } from './cheer';
 import { BlocksView, BondView, FrameView, LineView, StackView, WordView, type AnswerState, type ViewProps } from './views';
 import type { SetOutcome } from '../../progress/history';
 import type { Face } from '../../feedback/feedback';
 import { useSetReport } from '../../progress/useSetReport';
 import './practice.css';
 
-const PRAISE = ['Yes!', 'Great job!', 'You got it!', 'Super!', 'Nice work!', 'Way to go!'];
+
 const WIDE = '(min-width: 900px)';
 
 function useWide() {
@@ -147,10 +148,10 @@ function Run({
   const sentence = `${formatNumber(q.a)} ${q.op === '+' ? '+' : '−'} ${formatNumber(q.b)} = ${formatNumber(q.answer)}`;
 
   let feedback: { kind: 'idle' | 'right' | 'wrong' | 'hint' | 'shown'; text: string };
-  if (item.status === 'right') feedback = { kind: 'right', text: `${PRAISE[s.index % PRAISE.length]} ${sentence}.` };
-  else if (item.status === 'shown') feedback = { kind: 'shown', text: `The answer is ${formatNumber(q.answer)}. ${sentence}. Let’s try the next one!` };
+  if (item.status === 'right') feedback = { kind: 'right', text: `${praise(s.index)} ${sentence}.` };
+  else if (item.status === 'shown') feedback = { kind: 'shown', text: `${SHOWN_INTRO} ${formatNumber(q.answer)}. ${sentence}. ${NEXT_ONE}` };
   else if (item.misses >= HINT_AFTER) feedback = { kind: 'hint', text: hintFor(q, item.strategy) };
-  else if (s.lastWrong) feedback = { kind: 'wrong', text: 'Not yet. Try again!' };
+  else if (s.lastWrong) feedback = { kind: 'wrong', text: tryAgain(item.misses) };
   else feedback = { kind: 'idle', text: item.strategy === 'word' ? 'Read the story, then type the answer.' : 'Type the answer, then tap Check.' };
 
   const readAloud = () => speak(item.strategy === 'word' ? wordText(wordProblem(q)) : spokenProblem(q));
