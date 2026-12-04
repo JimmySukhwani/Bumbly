@@ -1,8 +1,9 @@
-// The math games, as the game picker lists them and the Progress page records them.
+// The games, as the game picker lists them and the Progress page records them.
 
 import type { GradeId } from '../curriculum';
+import type { Subject } from '../profiles/model';
 
-export type GameId = 'bubbles' | 'shop' | 'clock';
+export type GameId = 'bubbles' | 'shop' | 'clock' | 'letters';
 
 export interface GameInfo {
   id: GameId;
@@ -10,6 +11,7 @@ export interface GameInfo {
   name: string;
   /** One line on the picker card, for this grade */
   blurb: (grade: GradeId) => string;
+  subject: Subject;
   /** Progress page topic and label */
   topic: string;
   label: string;
@@ -23,6 +25,7 @@ export const MATH_GAMES: GameInfo[] = [
     emoji: '🫧',
     name: 'Bubble Pop',
     blurb: () => 'Pop the bubbles that fit the rule.',
+    subject: 'math',
     topic: 'game:bubbles',
     label: 'Game · Bubble Pop',
   },
@@ -31,6 +34,7 @@ export const MATH_GAMES: GameInfo[] = [
     emoji: '🐝',
     name: 'Bee Shop',
     blurb: (g) => (young(g) ? 'Count fruit into the basket for bug customers.' : g === 'g3' ? 'Pay with bills and coins, and give the change.' : 'Help bug customers pay with coins.'),
+    subject: 'math',
     topic: 'game:shop',
     label: 'Game · Bee Shop',
   },
@@ -39,9 +43,31 @@ export const MATH_GAMES: GameInfo[] = [
     emoji: '⏰',
     name: 'Clock Catch',
     blurb: (g) => (g === 'prek' ? 'Catch the morning and night pictures.' : g === 'k' ? 'Catch the morning, afternoon and night pictures.' : 'Catch the falling card with the right time.'),
+    subject: 'math',
     topic: 'game:clock',
     label: 'Game · Clock Catch',
   },
 ];
 
-export const gameInfo = (id: GameId) => MATH_GAMES.find((g) => g.id === id)!;
+export const ENGLISH_GAMES: GameInfo[] = [
+  {
+    id: 'letters',
+    emoji: '🫧',
+    name: 'Letter Bubbles',
+    blurb: (g) =>
+      g === 'prek'
+        ? 'Pop the letter, or the pictures that start with its sound.'
+        : g === 'k'
+          ? 'Pop letters, first sounds, rhymes and sight words.'
+          : g === 'g1'
+            ? 'Pop sight words, rhymes and short vowel words.'
+            : 'Pop sight words, vowel sounds and word parts.',
+    subject: 'english',
+    topic: 'game:letters',
+    label: 'Game · Letter Bubbles',
+  },
+];
+
+export const gamesFor = (subject: Subject) => (subject === 'math' ? MATH_GAMES : ENGLISH_GAMES);
+
+export const gameInfo = (id: GameId) => [...MATH_GAMES, ...ENGLISH_GAMES].find((g) => g.id === id)!;

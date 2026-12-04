@@ -85,12 +85,18 @@ export default function App() {
     const props = {
       grade: kid.grade,
       onSetDone: (o: SetOutcome) =>
-        record(buildRecord({ ...o, grade: kid.grade, topic: info.topic, label: info.label, kidId: kid.id, subject: 'math', endedAt: Date.now() })),
+        record(buildRecord({ ...o, grade: kid.grade, topic: info.topic, label: info.label, kidId: kid.id, subject: info.subject, endedAt: Date.now() })),
       onExit: () => setScreen('setup'),
     };
     return (
-      <div className="app theme-math practice-app">
-        {game === 'shop' ? <BeeShop {...props} /> : game === 'clock' ? <ClockCatch {...props} /> : <BubblePop {...props} />}
+      <div className={`app theme-${info.subject} practice-app`}>
+        {game === 'shop' ? (
+          <BeeShop {...props} />
+        ) : game === 'clock' ? (
+          <ClockCatch {...props} />
+        ) : (
+          <BubblePop {...props} mode={game === 'letters' ? 'letters' : 'math'} />
+        )}
       </div>
     );
   }
@@ -175,15 +181,16 @@ export default function App() {
             if (subject === 'english') unlockAudio();
             else if (kid.math.topic !== ADD_SUB) primeSpeech();
             setScreen('practice');
-          }} onWorksheet={() => setScreen('worksheet')} onGame={subject === 'math' ? () => {
+          }} onWorksheet={() => setScreen('worksheet')} onGame={() => {
             primeSpeech();
             setPickingGame(true);
-          } : undefined} />
+          }} />
       </main>
 
       {pickingGame && (
         <GameDialog
           grade={kid.grade}
+          subject={subject}
           onPick={(id) => {
             setPickingGame(false);
             setGame(id);

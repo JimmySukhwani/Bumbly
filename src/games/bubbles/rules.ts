@@ -9,6 +9,8 @@ export interface Bubble {
   label: string;
   /** Dots instead of a number (Pre-K counting) */
   dots?: number;
+  /** A picture (Letter Bubbles: "Pop pictures that start with M") */
+  emoji?: string;
   /** Read when popped, for the youngest */
   say: string;
   right: boolean;
@@ -26,7 +28,7 @@ export interface Rule {
   no: (rng: Rng) => Bubble;
 }
 
-type RuleMaker = (rng: Rng) => Rule;
+export type RuleMaker = (rng: Rng) => Rule;
 
 const num = (n: number, right: boolean): Bubble => ({ label: String(n), say: String(n), right });
 const dots = (n: number, right: boolean): Bubble => ({ label: '', dots: n, say: n === 1 ? '1 dot' : `${n} dots`, right });
@@ -207,14 +209,14 @@ const RULES: Record<GradeId, RuleMaker[]> = {
   g3: [timesEquals, skipCount([3, 4, 6], 60), roundsTo, even(100, 999), makes(100, 100, 5)],
 };
 
-/** Three different rules for one game. */
-export function gameRules(grade: GradeId, rng: Rng): Rule[] {
+/** Three different rules for one game (math rules unless another set is given, such as Letter Bubbles). */
+export function gameRules(grade: GradeId, rng: Rng, set: Record<GradeId, RuleMaker[]> = RULES): Rule[] {
   const out: Rule[] = [];
   const kindOf = (r: Rule) => r.id.split('-')[0];
   // Different kinds of rule first; then, for Pre-K's short list, new numbers.
   for (let pass = 0; pass < 2 && out.length < 3; pass++) {
     for (let tries = 0; tries < 40 && out.length < 3; tries++) {
-      const rule = shuffle(rng, RULES[grade])[0](rng);
+      const rule = shuffle(rng, set[grade])[0](rng);
       if (out.some((r) => r.id === rule.id)) continue;
       if (pass === 0 && out.some((r) => kindOf(r) === kindOf(rule))) continue;
       out.push(rule);

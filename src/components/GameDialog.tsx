@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { GradeId } from '../curriculum';
-import { MATH_GAMES, type GameId } from '../games/games';
+import { gamesFor, type GameId } from '../games/games';
+import type { Subject } from '../profiles/model';
 import { unlockGameSound } from '../games/sound';
 import { primeSpeech } from '../practice/ui/speech';
 
 /** "Play a game": three big cards, one per game. */
-export function GameDialog({ grade, onPick, onClose }: { grade: GradeId; onPick: (id: GameId) => void; onClose: () => void }) {
+export function GameDialog({ grade, subject, onPick, onClose }: { grade: GradeId; subject: Subject; onPick: (id: GameId) => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -14,7 +15,7 @@ export function GameDialog({ grade, onPick, onClose }: { grade: GradeId; onPick:
   }, []);
 
   return (
-    <dialog ref={ref} className="dialog theme-math" aria-labelledby="game-title" onClose={onClose}>
+    <dialog ref={ref} className={`dialog theme-${subject}`} aria-labelledby="game-title" onClose={onClose}>
       <div className="dialog-body">
         <div className="dialog-head">
           <h2 id="game-title" className="dialog-title">
@@ -25,7 +26,7 @@ export function GameDialog({ grade, onPick, onClose }: { grade: GradeId; onPick:
           </button>
         </div>
         <ul className="game-list">
-          {MATH_GAMES.map((g) => (
+          {gamesFor(subject).map((g) => (
             <li key={g.id}>
               <button
                 type="button"
