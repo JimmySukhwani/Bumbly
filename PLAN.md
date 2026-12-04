@@ -159,7 +159,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 - More math topics from section 3b (time, money, multiplication, fractions).
 - ~~A progress view for parents~~ ✅ done (5b). Still to add: misses grouped by Georgia standard.
 - Writing practice (sentences, then paragraphs) and cursive (3rd grade).
-- **More reading and grammar content.** Some skills have few different questions (Reading · Main idea and Main topic have 4, several reading skills 6–9), so a 20-question set repeats them. Worksheets drop the repeats and print a shorter sheet; more stories would fix both.
+- ~~More reading stories~~ ✅ done: every reading skill now has 16 or more different questions (41 new stories and articles). Still thin: some grammar and vocabulary skills have 12–16 (list commas, context clues, r-controlled and diphthong spelling), so a 20-question set repeats a few.
 
 ### Nice to have
 
