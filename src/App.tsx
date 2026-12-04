@@ -3,6 +3,7 @@ import { ComingSoon } from './components/ComingSoon';
 import { EnglishSetup } from './components/EnglishSetup';
 import { Header } from './components/Header';
 import { VoiceDialog } from './components/VoiceDialog';
+import { BubblePop } from './games/bubbles/BubblePop';
 import { KidsDialog } from './components/KidsDialog';
 import { MathSetup } from './components/MathSetup';
 import { SetPanel } from './components/SetPanel';
@@ -24,7 +25,7 @@ import { WorksheetScreen } from './worksheet/WorksheetScreen';
 import { activeKid } from './profiles/reducer';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'bubbles';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
@@ -68,6 +69,20 @@ export default function App() {
           history={history}
           onClear={clear}
           onBack={() => setScreen('setup')}
+        />
+      </div>
+    );
+  }
+
+  if (screen === 'bubbles') {
+    return (
+      <div className="app theme-math practice-app">
+        <BubblePop
+          grade={kid.grade}
+          onSetDone={(o) =>
+            record(buildRecord({ ...o, grade: kid.grade, topic: 'game:bubbles', label: 'Game · Bubble Pop', kidId: kid.id, subject: 'math', endedAt: Date.now() }))
+          }
+          onExit={() => setScreen('setup')}
         />
       </div>
     );
@@ -153,7 +168,10 @@ export default function App() {
             if (subject === 'english') unlockAudio();
             else if (kid.math.topic !== ADD_SUB) primeSpeech();
             setScreen('practice');
-          }} onWorksheet={() => setScreen('worksheet')} />
+          }} onWorksheet={() => setScreen('worksheet')} onGame={subject === 'math' ? () => {
+            primeSpeech();
+            setScreen('bubbles');
+          } : undefined} />
       </main>
 
       {pickingVoice && <VoiceDialog onClose={() => setPickingVoice(false)} />}

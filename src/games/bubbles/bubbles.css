@@ -1,0 +1,308 @@
+/* Bubble Pop */
+.bp {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.bp-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bp-rule {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  text-align: left;
+  box-shadow: 0 2px 0 rgba(27, 37, 64, 0.08);
+}
+.bp-rule svg {
+  flex: none;
+  color: var(--math);
+}
+.bp-goal {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.bp-goal span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffc27a;
+  background: #fff;
+  transition: background 0.2s, transform 0.2s;
+}
+.bp-goal span.full {
+  background: #ff9f43;
+  border-color: #ff9f43;
+  transform: scale(1.15);
+}
+
+.bp-field {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #dff1ff 0%, #eaf6ff 55%, #fef6e4 100%);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bubble {
+  --size: 112px;
+  position: absolute;
+  bottom: calc(-1 * var(--size));
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: bubble-rise var(--rise) linear forwards;
+  -webkit-tap-highlight-color: transparent;
+}
+.bubble.big {
+  --size: 124px;
+}
+@keyframes bubble-rise {
+  to {
+    transform: translateY(calc(-1 * var(--field-h, 700px) - var(--size) - 10px));
+  }
+}
+.bubble-in {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0.35) 10% 22%, transparent 23%),
+    radial-gradient(circle at 50% 55%, hsl(var(--hue) 90% 92% / 0.92), hsl(var(--hue) 75% 78% / 0.85) 70%, hsl(var(--hue) 70% 65% / 0.9));
+  box-shadow: inset 0 -6px 14px hsl(var(--hue) 60% 50% / 0.25), 0 4px 10px rgba(27, 37, 64, 0.12);
+  border: 3px solid hsl(var(--hue) 70% 70%);
+  color: var(--ink);
+  animation: bubble-sway 2.6s ease-in-out infinite alternate;
+}
+@keyframes bubble-sway {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+.bubble-label {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bubble-label.len3 {
+  font-size: 34px;
+}
+.bubble-label.len4,
+.bubble-label.len5 {
+  font-size: 27px;
+}
+.bubble-label.len6,
+.bubble-label.len7,
+.bubble-label.len8 {
+  font-size: 21px;
+}
+.bubble-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: 64px;
+}
+.bubble-dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.bubble-dots.n1 i {
+  width: 22px;
+  height: 22px;
+}
+
+/* Right: a quick pop. Wrong: a wobble, then it floats away faded. */
+.bubble.pop .bubble-in {
+  animation: bubble-pop 0.32s ease-out forwards;
+}
+@keyframes bubble-pop {
+  60% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.bubble.wrong .bubble-in {
+  animation: bubble-wobble 0.65s ease-in-out forwards;
+}
+@keyframes bubble-wobble {
+  20% {
+    transform: translateX(-8px) rotate(-6deg);
+  }
+  40% {
+    transform: translateX(8px) rotate(6deg);
+  }
+  60% {
+    transform: translateX(-4px);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+.bp-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(520px, 86%);
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 24px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(27, 37, 64, 0.15);
+  text-align: center;
+}
+.bp-card.cheer {
+  animation: bp-cheer 0.4s ease-out;
+}
+@keyframes bp-cheer {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.bp-card-round {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.bp-card-rule {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.2;
+}
+.bp-btn {
+  min-height: 60px;
+  min-width: 200px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--action, #ff9f43);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 22px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.bp-btn.ghost {
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid var(--line);
+  font-size: 18px;
+  min-height: 52px;
+}
+
+.bp-end {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.bp-end-card {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 24px;
+  border-radius: 28px;
+  background: var(--surface);
+  text-align: center;
+}
+.bp-end-title {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 34px;
+}
+.bp-end-stars {
+  display: flex;
+  gap: 8px;
+}
+.bp-end-stars svg {
+  animation: bp-star 0.5s ease-out backwards;
+}
+@keyframes bp-star {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .bp-rule {
+    font-size: 19px;
+  }
+  .bp-goal span {
+    width: 12px;
+    height: 12px;
+  }
+  .bubble {
+    --size: 96px;
+  }
+  .bubble.big {
+    --size: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-in {
+    animation: none;
+  }
+  .bubble.pop .bubble-in,
+  .bubble.wrong .bubble-in {
+    animation: none;
+    opacity: 0;
+  }
+  .bp-end-stars svg,
+  .bp-card.cheer {
+    animation: none;
+  }
+}

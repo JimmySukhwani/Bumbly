@@ -10,10 +10,12 @@ interface Props {
   kid: Kid;
   onPractice: () => void;
   onWorksheet: () => void;
+  /** Math: play Bubble Pop */
+  onGame?: () => void;
 }
 
 /** The dark "Your set" panel: a summary, an example and the two start buttons. */
-export function SetPanel({ kid, onPractice, onWorksheet }: Props) {
+export function SetPanel({ kid, onPractice, onWorksheet, onGame }: Props) {
   const isMath = kid.subject === 'math';
   const isTopic = isMath && kid.math.topic !== ADD_SUB;
   const summary = isTopic ? topicSummary(kid.math, kid.grade) : isMath ? mathSummary(kid.math) : englishSummary(kid.english);
@@ -46,6 +48,12 @@ export function SetPanel({ kid, onPractice, onWorksheet }: Props) {
         <PrintIcon />
         Make worksheet (PDF)
       </button>
+      {onGame && (
+        <button type="button" className="btn-outline btn-game" onClick={onGame}>
+          <span aria-hidden="true">🫧</span>
+          Play Bubble Pop
+        </button>
+      )}
     </aside>
   );
 }

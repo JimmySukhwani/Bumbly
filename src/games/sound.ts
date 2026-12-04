@@ -1,0 +1,48 @@
+// Tiny game sounds made in the browser (no files): a pop, a soft boop, a little cheer.
+
+let ctx: AudioContext | null = null;
+
+function audio(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!ctx) {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+/** Call inside a tap so sounds can play on iPad. */
+export const unlockGameSound = () => void audio();
+
+function tone(freq: number, toFreq: number, ms: number, type: OscillatorType, volume: number, delay = 0) {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime + delay / 1000;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(toFreq, t + ms / 1000);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + ms / 1000 + 0.02);
+}
+
+/** A bright bubble pop; a little higher each pop in a round. */
+export function popSound(step = 0) {
+  const base = 520 * Math.pow(2, Math.min(step, 12) / 24);
+  tone(base, base * 2.2, 110, 'sine', 0.35);
+}
+
+/** A soft, friendly "boop" for a wrong bubble (not a buzzer). */
+export const boopSound = () => tone(330, 250, 180, 'triangle', 0.18);
+
+/** Three rising notes at the end of a round. */
+export function cheerSound() {
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 180, 'triangle', 0.22, i * 110));
+}
