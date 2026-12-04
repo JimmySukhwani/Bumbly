@@ -1,0 +1,66 @@
+// Shapes of a curriculum. A new state or school district is a new data folder
+// with these same shapes, not new code.
+
+export type GradeId = 'prek' | 'k' | 'g1' | 'g2' | 'g3';
+
+export interface Grade {
+  id: GradeId;
+  /** Short label for buttons: "Pre-K", "K", "1st" */
+  short: string;
+  /** Full label: "Pre-K", "Kindergarten", "Grade 1" */
+  name: string;
+}
+
+export type OperationId = 'add' | 'sub' | 'mix';
+export type LevelId = 'easy' | 'medium' | 'hard' | 'impossible';
+export type RegroupId = 'off' | 'on' | 'mix';
+export type StrategyId = 'frame' | 'bond' | 'line' | 'blocks' | 'stack' | 'word' | 'mix';
+export type QuestionCount = 10 | 20 | 30 | 40;
+
+export interface MathLevel {
+  id: LevelId;
+  label: string;
+  /** "2-digit · within 100" */
+  digits: string;
+  /** "Grades 1 to 2" */
+  fits: string;
+}
+
+export interface MathCurriculum {
+  operations: { id: OperationId; label: string; name: string }[];
+  levels: MathLevel[];
+  regroup: { id: RegroupId; label: string }[];
+  /** levels: where a strategy works (ten frames only fit numbers to 20). note: shown when it is greyed out. */
+  strategies: { id: StrategyId; label: string; levels: LevelId[]; note?: string }[];
+  counts: QuestionCount[];
+  /** Starting choices for a kid in each grade */
+  defaults: Record<GradeId, { level: LevelId; regroup: RegroupId; strategy: StrategyId }>;
+}
+
+export type SkillId = 'letters' | 'sounds' | 'phonics' | 'sight' | 'reading' | 'grammar' | 'vocab';
+
+export interface Focus {
+  id: string;
+  label: string;
+}
+
+export interface EnglishSkill {
+  id: SkillId;
+  label: string;
+  /** Focus lists by grade, in the order taught. A grade with no list does not cover the skill. */
+  focus: Partial<Record<GradeId, Focus[]>>;
+  example: { question: string; answer: string };
+}
+
+export interface EnglishCurriculum {
+  skills: EnglishSkill[];
+}
+
+export interface Curriculum {
+  id: string;
+  /** Shown in the header chip */
+  label: string;
+  grades: Grade[];
+  math: MathCurriculum;
+  english: EnglishCurriculum;
+}

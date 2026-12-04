@@ -1,0 +1,212 @@
+import {
+  curriculum as defaultCurriculum,
+  type Curriculum,
+  type EnglishSkill,
+  type Focus,
+  type GradeId,
+  type LevelId,
+  type OperationId,
+  type QuestionCount,
+  type RegroupId,
+  type SkillId,
+  type StrategyId,
+} from '../curriculum';
+
+export type Subject = 'math' | 'english';
+
+export interface MathSettings {
+  operation: OperationId;
+  level: LevelId;
+  regroup: RegroupId;
+  strategy: StrategyId;
+  count: QuestionCount;
+}
+
+export interface EnglishSettings {
+  grade: GradeId;
+  skill: SkillId;
+  focus: string;
+  count: QuestionCount;
+}
+
+export interface Kid {
+  id: string;
+  name: string;
+  grade: GradeId;
+  color: KidColorId;
+  subject: Subject;
+  math: MathSettings;
+  english: EnglishSettings;
+}
+
+export interface AppData {
+  version: 1;
+  kids: Kid[];
+  activeKidId: string;
+}
+
+export const MAX_KIDS = 6;
+export const MAX_NAME_LENGTH = 20;
+
+/** Avatar colors. Each pair passes 4.5:1 contrast for the initial letter. */
+export const KID_COLORS = {
+  orange: { bg: '#FF9F43', fg: '#1B2540', label: 'Orange' },
+  blue: { bg: '#2457D6', fg: '#FFFFFF', label: 'Blue' },
+  purple: { bg: '#7A3DD1', fg: '#FFFFFF', label: 'Purple' },
+  green: { bg: '#11643A', fg: '#FFFFFF', label: 'Green' },
+  pink: { bg: '#C92F6E', fg: '#FFFFFF', label: 'Pink' },
+  yellow: { bg: '#FFC43D', fg: '#1B2540', label: 'Yellow' },
+} as const;
+export type KidColorId = keyof typeof KID_COLORS;
+const COLOR_IDS = Object.keys(KID_COLORS) as KidColorId[];
+
+const isOneOf = <T extends string | number>(value: unknown, options: readonly T[]): value is T =>
+  options.includes(value as T);
+
+// ---------- English helpers ----------
+
+/** Skills a grade covers, in curriculum order. */
+export function skillsForGrade(grade: GradeId, c: Curriculum = defaultCurriculum): EnglishSkill[] {
+  return c.english.skills.filter((s) => (s.focus[grade]?.length ?? 0) > 0);
+}
+
+export function focusList(grade: GradeId, skill: SkillId, c: Curriculum = defaultCurriculum): Focus[] {
+  return c.english.skills.find((s) => s.id === skill)?.focus[grade] ?? [];
+}
+
+/** Keeps English settings valid: a skill the grade covers and a focus from its list. */
+export function normalizeEnglish(
+  input: Partial<EnglishSettings> | undefined,
+  fallbackGrade: GradeId,
+  c: Curriculum = defaultCurriculum,
+): EnglishSettings {
+  const gradeIds = c.grades.map((g) => g.id);
+  const grade = isOneOf(input?.grade, gradeIds) ? input!.grade! : fallbackGrade;
+  const skills = skillsForGrade(grade, c);
+  const skill = skills.find((s) => s.id === input?.skill)?.id ?? skills[0].id;
+  const list = focusList(grade, skill, c);
+  const focus = list.find((f) => f.id === input?.focus)?.id ?? list[0].id;
+  const count = isOneOf(input?.count, c.math.counts) ? input!.count! : 20;
+  return { grade, skill, focus, count };
+}
+
+// ---------- Math helpers ----------
+
+export function defaultMath(grade: GradeId, c: Curriculum = defaultCurriculum): MathSettings {
+  const d = c.math.defaults[grade];
+  return { operation: 'add', level: d.level, regroup: d.regroup, strategy: d.strategy, count: 20 };
+}
+
+export function strategyFits(strategy: StrategyId, level: LevelId, c: Curriculum = defaultCurriculum): boolean {
+  return c.math.strategies.find((s) => s.id === strategy)?.levels.includes(level) ?? false;
+}
+
+export function normalizeMath(
+  input: Partial<MathSettings> | undefined,
+  grade: GradeId,
+  c: Curriculum = defaultCurriculum,
+): MathSettings {
+  const d = defaultMath(grade, c);
+  const m = c.math;
+  const level = isOneOf(input?.level, m.levels.map((l) => l.id)) ? input!.level! : d.level;
+  let strategy = isOneOf(input?.strategy, m.strategies.map((s) => s.id)) ? input!.strategy! : d.strategy;
+  // A strategy that does not fit the level (ten frames at Hard) falls back to one that does.
+  if (!strategyFits(strategy, level, c)) strategy = strategyFits(d.strategy, level, c) ? d.strategy : 'stack';
+  return {
+    operation: isOneOf(input?.operation, m.operations.map((o) => o.id)) ? input!.operation! : d.operation,
+    level,
+    regroup: isOneOf(input?.regroup, m.regroup.map((r) => r.id)) ? input!.regroup! : d.regroup,
+    strategy,
+    count: isOneOf(input?.count, m.counts) ? input!.count! : d.count,
+  };
+}
+
+// ---------- Kids ----------
+
+export function newId(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+export function cleanName(name: unknown, fallback: string): string {
+  const s = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH) : '';
+  return s || fallback;
+}
+
+export function makeKid(
+  name: string,
+  grade: GradeId,
+  color: KidColorId,
+  c: Curriculum = defaultCurriculum,
+  id: string = newId(),
+): Kid {
+  return {
+    id,
+    name: cleanName(name, 'Kid'),
+    grade,
+    color,
+    subject: 'math',
+    math: defaultMath(grade, c),
+    english: normalizeEnglish(undefined, grade, c),
+  };
+}
+
+/** Repairs one kid read from storage. Returns null if it cannot be used. */
+export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaultCurriculum): Kid | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const k = raw as Partial<Kid>;
+  const gradeIds = c.grades.map((g) => g.id);
+  const grade = isOneOf(k.grade, gradeIds) ? k.grade! : 'k';
+  return {
+    id: typeof k.id === 'string' && k.id ? k.id : newId(),
+    name: cleanName(k.name, `Kid ${index + 1}`),
+    grade,
+    color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
+    subject: k.subject === 'english' ? 'english' : 'math',
+    math: normalizeMath(k.math, grade, c),
+    english: normalizeEnglish(k.english, grade, c),
+  };
+}
+
+/** First run: two profiles, as in PLAN.md section 8 (names can be changed). */
+export function defaultData(c: Curriculum = defaultCurriculum): AppData {
+  const kids = [makeKid('Kid 1', 'prek', 'orange', c, 'kid-1'), makeKid('Kid 2', 'g2', 'blue', c, 'kid-2')];
+  return { version: 1, kids, activeKidId: kids[1].id };
+}
+
+export function normalizeData(raw: unknown, c: Curriculum = defaultCurriculum): AppData {
+  if (!raw || typeof raw !== 'object') return defaultData(c);
+  const d = raw as Partial<AppData>;
+  const seen = new Set<string>();
+  const kids = (Array.isArray(d.kids) ? d.kids : [])
+    .slice(0, MAX_KIDS)
+    .map((k, i) => normalizeKid(k, i, c))
+    .filter((k): k is Kid => {
+      if (!k || seen.has(k.id)) return false;
+      seen.add(k.id);
+      return true;
+    });
+  if (kids.length === 0) return defaultData(c);
+  const activeKidId = kids.some((k) => k.id === d.activeKidId) ? d.activeKidId! : kids[0].id;
+  return { version: 1, kids, activeKidId };
+}
+
+/** Changing a kid's grade resets choices that depend on grade. */
+export function changeGrade(kid: Kid, grade: GradeId, c: Curriculum = defaultCurriculum): Kid {
+  if (kid.grade === grade) return kid;
+  const d = c.math.defaults[grade];
+  return {
+    ...kid,
+    grade,
+    math: normalizeMath({ ...kid.math, level: d.level, regroup: d.regroup, strategy: d.strategy }, grade, c),
+    english: normalizeEnglish({ ...kid.english, grade }, grade, c),
+  };
+}
+
+export function initialOf(name: string): string {
+  const ch = name.trim().charAt(0);
+  return ch ? ch.toLocaleUpperCase() : '?';
+}
+
+export function nextColor(kids: Kid[]): KidColorId {
+  return COLOR_IDS.find((id) => !kids.some((k) => k.color === id)) ?? COLOR_IDS[kids.length % COLOR_IDS.length];
+}

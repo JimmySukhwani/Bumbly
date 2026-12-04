@@ -1,0 +1,159 @@
+{
+  "skills": [
+    {
+      "id": "letters",
+      "label": "Letters & sounds",
+      "focus": {
+        "prek": [
+          { "id": "letter-names", "label": "Letter names" },
+          { "id": "letter-sounds", "label": "Letter sounds" },
+          { "id": "upper-lower", "label": "Big and small letters" }
+        ],
+        "k": [
+          { "id": "letter-names", "label": "Letter names" },
+          { "id": "letter-sounds", "label": "Letter sounds" },
+          { "id": "long-short-vowels", "label": "Long and short vowels" }
+        ]
+      },
+      "example": { "question": "Which letter says /m/?", "answer": "m · s · t" }
+    },
+    {
+      "id": "sounds",
+      "label": "Sound play",
+      "focus": {
+        "prek": [
+          { "id": "rhyme", "label": "Rhyming" },
+          { "id": "syllables", "label": "Clap syllables" },
+          { "id": "first-sound", "label": "First sound" }
+        ],
+        "k": [
+          { "id": "rhyme", "label": "Rhyming" },
+          { "id": "syllables", "label": "Syllables" },
+          { "id": "blend-3", "label": "Blend 3 sounds" },
+          { "id": "sound-position", "label": "First, middle, last sound" }
+        ],
+        "g1": [
+          { "id": "blend-5", "label": "Blend up to 5 sounds" },
+          { "id": "change-sound", "label": "Add, take away, swap a sound" }
+        ]
+      },
+      "example": { "question": "/sh/ … /i/ … /p/. What word?", "answer": "ship" }
+    },
+    {
+      "id": "phonics",
+      "label": "Phonics & spelling",
+      "focus": {
+        "k": [
+          { "id": "cvc", "label": "CVC words" },
+          { "id": "short-vowels", "label": "Short vowels" }
+        ],
+        "g1": [
+          { "id": "blends-digraphs", "label": "Blends & digraphs" },
+          { "id": "silent-e", "label": "Silent e" },
+          { "id": "vowel-teams", "label": "Vowel teams" },
+          { "id": "two-syllable", "label": "Two-syllable words" }
+        ],
+        "g2": [
+          { "id": "r-controlled", "label": "R-controlled vowels" },
+          { "id": "diphthongs", "label": "Diphthongs" },
+          { "id": "syllable-types", "label": "Syllable types" }
+        ],
+        "g3": [
+          { "id": "prefix-suffix", "label": "Prefixes & suffixes" },
+          { "id": "multisyllable", "label": "Multisyllable words" }
+        ]
+      },
+      "example": { "question": "Build the word: bird", "answer": "b + ir + d" }
+    },
+    {
+      "id": "sight",
+      "label": "Sight words",
+      "focus": {
+        "prek": [{ "id": "first-words", "label": "My name and first words" }],
+        "k": [{ "id": "k-words", "label": "Kindergarten words" }],
+        "g1": [{ "id": "g1-words", "label": "Grade 1 words" }],
+        "g2": [{ "id": "g2-words", "label": "Grade 2 words" }],
+        "g3": [{ "id": "tricky", "label": "Tricky spellings" }]
+      },
+      "example": { "question": "Tap the word: said", "answer": "said · sad · side" }
+    },
+    {
+      "id": "reading",
+      "label": "Reading",
+      "focus": {
+        "prek": [{ "id": "listen", "label": "Listen and answer" }],
+        "k": [
+          { "id": "characters-setting", "label": "Characters & setting" },
+          { "id": "retell", "label": "Retell in order" },
+          { "id": "main-topic", "label": "Main topic" }
+        ],
+        "g1": [
+          { "id": "problem-solution", "label": "Problem & solution" },
+          { "id": "topic-details", "label": "Main topic & details" }
+        ],
+        "g2": [
+          { "id": "main-idea", "label": "Main idea" },
+          { "id": "sequence", "label": "Sequence" },
+          { "id": "text-features", "label": "Text features" }
+        ],
+        "g3": [
+          { "id": "idea-details", "label": "Main idea & details" },
+          { "id": "character-traits", "label": "Character traits" },
+          { "id": "cause-effect", "label": "Cause & effect" }
+        ]
+      },
+      "example": { "question": "Why did Ben go back to the park?", "answer": "3 answer choices" }
+    },
+    {
+      "id": "grammar",
+      "label": "Grammar",
+      "focus": {
+        "k": [
+          { "id": "capitals", "label": "Capital letters" },
+          { "id": "end-marks", "label": "End marks . ! ?" }
+        ],
+        "g1": [
+          { "id": "sentence-types", "label": "Sentence types" },
+          { "id": "plurals", "label": "Plurals -s, -es" },
+          { "id": "endings", "label": "Endings -ed, -ing" }
+        ],
+        "g2": [
+          { "id": "adjectives-adverbs", "label": "Adjectives & adverbs" },
+          { "id": "list-commas", "label": "Commas in a list" },
+          { "id": "compound", "label": "Compound sentences" }
+        ],
+        "g3": [
+          { "id": "there-their", "label": "there, their, they’re" },
+          { "id": "verb-tense", "label": "Verb tense" },
+          { "id": "complex", "label": "Complex sentences" }
+        ]
+      },
+      "example": { "question": "Fix it: my dog is big", "answer": "My dog is big." }
+    },
+    {
+      "id": "vocab",
+      "label": "Vocabulary",
+      "focus": {
+        "prek": [{ "id": "sort", "label": "Sort into groups" }],
+        "k": [
+          { "id": "sort", "label": "Sort into groups" },
+          { "id": "two-meanings", "label": "Words with two meanings" }
+        ],
+        "g1": [
+          { "id": "synonyms-antonyms", "label": "Synonyms & antonyms" },
+          { "id": "shades", "label": "Shades of meaning" }
+        ],
+        "g2": [
+          { "id": "prefix-suffix", "label": "Prefixes & suffixes" },
+          { "id": "context", "label": "Context clues" }
+        ],
+        "g3": [
+          { "id": "homophones", "label": "Homophones" },
+          { "id": "shades", "label": "Shades of meaning" },
+          { "id": "context", "label": "Context clues" }
+        ]
+      },
+      "example": { "question": "What does unhappy mean?", "answer": "not happy" }
+    }
+  ]
+}

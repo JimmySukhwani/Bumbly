@@ -1,0 +1,228 @@
+# Bumbly: Plan (v2 draft for review)
+
+A web app for practicing **Math and English** at home, from Pre-K through 3rd grade.
+It works on a computer, a phone and an iPad.
+v1 follows the curriculum of **Johns Creek Elementary (Forsyth County Schools, Georgia)**.
+A curriculum picker for other schools and states comes later (section 9).
+
+Mockups: https://claude.ai/artifact/AK9HwBp9y7L7TgZKNqm6nU (two pages: Math and English)
+
+---
+
+## 1. What the curriculum is (what we're matching)
+
+| | Standards (what kids must learn) | What Forsyth County teaches with (K–5) |
+|---|---|---|
+| Pre-K | Georgia Early Learning and Development Standards (GELDS) | Georgia Pre-K |
+| Math, K–3 | Georgia's K-12 Mathematics Standards (in classrooms since 2023-24) | Eureka Math² (Great Minds); Beast Academy for advanced math, grades 3–5 |
+| ELA, K–3 | Georgia's K-12 ELA Standards (fully in place since 2025-26). Four parts: Foundations, Language, Texts, Practices | Heggerty (sounds in words), UFLI Foundations (phonics), Benchmark Reader's Workshop and Writer's Workshop, i-Ready |
+
+The app uses Georgia's own words in hints. For example: "make a ten" and "break apart a ten", not "carry" and "borrow".
+All questions, stories and pictures are written fresh for the app. Nothing is copied from Eureka, UFLI, Heggerty or Benchmark.
+
+---
+
+## 2. App structure
+
+1. Pick a **kid**. Each child has a profile with her grade and saved settings.
+2. Pick a **subject**: Math or English.
+3. Pick the settings for that subject (sections 3 and 4).
+4. Pick **how many questions**: 10, 20, 30 or 40.
+5. Then **Practice on screen** or **Make worksheet (PDF)**.
+
+Shared across both subjects:
+- "Read to me" on every question, so pre-readers can play alone.
+- Stars, a progress bar, and "Practice the ones I missed" at the end.
+- Worksheets with Name / Date / Score and an answer key on page 2.
+- A **Scratch pad** for working things out (section 2a).
+
+### 2a. Scratch pad
+
+A place to scribble while solving, with a finger, an Apple Pencil, a stylus or a mouse.
+
+| Device | Where it goes |
+|---|---|
+| iPad, touch-screen laptop, computer | Next to the question, always open |
+| iPhone | A "Scratch" button opens it as a sheet from the bottom |
+
+- **Two modes:** "Blank paper" (an empty area) and "Draw on the question" (a see-through layer over the problem, so a child can write the made ten above a column, like on paper).
+- **Tools:** pen, eraser, undo, clear. Three colors at most.
+- It clears on the next question. It is not graded or saved. Answers are still entered with the number pad or answer buttons; handwriting is never read.
+- **Apple Pencil:** while a pen is drawing, finger and palm touches on the pad are ignored, so a resting hand leaves no marks. Pressure makes the line a little thicker.
+- Printed worksheets already leave blank space for working.
+
+---
+
+## 3. Math
+
+### 3a. Addition and subtraction (v1)
+
+| Level | Numbers | Georgia grade | Fluency target |
+|---|---|---|---|
+| Easy | 1-digit, within 10 or 20 | Pre-K to 1st | K: within 5. 1st: within 10 |
+| Medium | 2-digit, within 100 | 1st to 2nd | 2nd: within 20 and within 100 |
+| Hard | 3-digit, within 1,000 | 2nd to 3rd | 3rd: within 1,000 |
+| Impossible | 4-digit, to 10,000 | 3rd | This is real 3rd-grade work in Georgia |
+
+- **Make or break a ten** (carrying or borrowing): Off / On / Mixed.
+- **Strategies:** Ten frames, Number bonds, Number line, Number blocks, Stacking, Word problems, Mix.
+  - Ten frames and number bonds are added because Georgia K–1 teaches "making 10".
+  - Georgia does not require the standard column method (Stacking) in K–3. The app keeps it, as one strategy among several.
+
+### 3b. More math, in Georgia's teaching order (later phases)
+
+| Grade | Topics |
+|---|---|
+| K | Count to 100. Numbers 0–20. Compare groups. Teen numbers (10 and some more). Coins (penny, nickel, dime). Shapes. Patterns. |
+| 1st | Count to 120. Tens and ones. Compare with < = >. Add or subtract 10. Time to the half hour. Quarters. Picture graphs. Halves and fourths. |
+| 2nd | Place value to 1,000. Skip count by 5, 10, 25, 100. Odd and even. Arrays up to 5×5. Time to 5 minutes. Coins under $1. Inches, feet, yards. Halves, thirds, fourths. |
+| 3rd | Multiplication and division within 100. Fractions (halves to eighths). Rounding to 10 and 100. Time to the minute. Area and perimeter. Bar graphs and dot plots. |
+
+---
+
+## 4. English (ELA)
+
+English settings: **Grade** (Pre-K, K, 1st, 2nd, 3rd), then **Skill**, then **Focus**.
+Focus lists follow Georgia's standards for that grade. Skills that a grade doesn't cover are greyed out.
+
+| Skill | Pre-K | K | 1st | 2nd | 3rd |
+|---|---|---|---|---|---|
+| Letters & sounds | Letter names, letter sounds | All letters, upper and lower; long and short vowels | – | – | – |
+| Sound play (Heggerty style, all by listening) | Rhyme, clap syllables, first sound | Rhyme, syllables, blend and split 3 sounds, first/middle/last sound | Blend up to 5 sounds; add, take away, swap a sound | – (ends in 1st) | – |
+| Phonics & spelling (UFLI style) | – | CVC words, short vowels | Blends, digraphs (sh, ch, th), silent e, vowel teams, two-syllable words | R-controlled vowels (ar, or, er, ir, ur), diphthongs, syllable types | Prefixes and suffixes, long words |
+| Sight words | Own name, first words | K words | Grade 1 words | Grade 2 words | Tricky spellings |
+| Reading | Listen and answer | Characters, setting, retell, main topic | Problem and solution, main topic and details | Main idea, sequence, text features | Main idea and details, character traits, cause and effect |
+| Grammar | – | Capital letters, end marks . ! ? | Sentence types, plurals -s/-es, endings -ed/-ing | Adjectives and adverbs, commas in a list, compound sentences | there/their/they're, verb tense, complex sentences |
+| Vocabulary | Sort into groups | Sort, words with two meanings | Synonyms and antonyms, shades of meaning | Prefixes and suffixes, context clues | Homophones, shades of meaning, context clues |
+
+**English question types** (each in the mockups):
+- **Picture choice by sound** (Pre-K/K): "Which one starts with /b/?" The app speaks it. No reading needed.
+- **Build the word** (K–3): sound boxes and letter tiles, one box per sound (b + ir + d).
+- **Read and answer** (K–3): a short story written for the app, then a multiple-choice question.
+- **Pick the word** (1–3): fill the blank (their / there / they're), fix the capital letter or end mark.
+- **Worksheets:** fill in the missing letters, circle the right spelling, read the story and answer.
+
+Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry or Dolch lists by grade until the school's list is known.
+
+---
+
+## 5. Worksheet and PDF export
+
+- The browser's print window with "Save as PDF". It works on Windows, Mac, iPhone and iPad with nothing to install.
+- Layouts are made for each question type. Stacking fits about 20 problems on a page. Pictures and stories fit fewer.
+- An answer key on page 2 (can be turned off).
+- A "New set" button makes fresh questions with the same settings.
+
+---
+
+## 6. Tech (recommended)
+
+**Vite + React + TypeScript, set up as an installable web app (PWA), hosted free on Netlify.**
+
+- No accounts in v1. Settings and scores are saved on each device.
+- Question generators are plain functions with unit tests.
+- "Read to me" uses the browser's built-in speech. Letter sounds (/b/) use short recorded clips, because built-in speech says letter names, not sounds.
+- Curriculum is stored as data files (`curriculum/georgia-forsyth/*.json`): grades → skills → focus lists → question generators. A new state or school becomes a new data folder, not new code.
+
+---
+
+## 7. Build phases
+
+| Phase | What works at the end | Time (approx.) |
+|---|---|---|
+| 1. Setup + profiles + Math/English switch ✅ done | Pick a kid, subject and settings on any device | 1 session |
+| 2. Math generator + tests ✅ done | All 4 levels, make or break a ten, no negatives, no repeats | 1 session |
+| 3. Math strategies + Scratch pad ✅ done | Ten frames, number bonds, number line, blocks, stacking, word problems; scratch pad with pen and Apple Pencil | 2.5 sessions |
+| 4. English: sound play + letters + phonics ✅ done | Pre-K to 1st grade practice, with read aloud and letter-sound clips | 2 sessions |
+| 5. English: sight words, reading, grammar, vocabulary ✅ done | Every English focus, Pre-K to 3rd grade: stories and articles, grammar, vocabulary, sight words, 2nd–3rd phonics | 2 sessions |
+| 5b. Parent progress page ✅ done | Progress button: streak, questions and minutes per week, questions per day, skills with "how it's going", missed most often, recent sets; each set is saved on the device (`bumbly:history:v1`) | 1 session |
+| 6. Worksheets + PDF + answer keys | Print any set, math or English | 1 session |
+| 7. Install on iPad + deploy | A link both kids can use | 1 session |
+
+---
+
+## 8. Open decisions (my defaults in brackets)
+
+1. Kid names on the profiles ["Kid 1", "Kid 2"]. A real name turns on "Find your name" in Pre-K sight words.
+2. Sight-word list [Dolch grade bands (src/english/data/sight.ts), until the school’s list is known].
+3. Voice for letter sounds [42 clips made with Windows speech by `node scripts/make-sounds.mjs`; swap in your own recordings by dropping <id>.wav files into public/sounds/].
+4. Hosting [Netlify, free]. **Decided 2026-12-04: not yet.** Test at home on the local network first; plan hosting after that, aiming to share with a small group of families for testing.
+5. Progress across devices. **Decided 2026-12-04: local only for now.** Each device keeps its own history; sign-in and sync come with hosting.
+6. Progress page is open to the kids on purpose (no grown-up lock), so they can see their own progress and keep their streak going.
+
+---
+
+## 9. Later
+
+- **Curriculum picker:** choose state and school district. Common Core comes next, since most states use something close to it.
+- More math topics from section 3b (time, money, multiplication, fractions).
+- A progress view for parents: what each child misses most, by standard.
+- Writing practice (sentences, then paragraphs) and cursive (3rd grade).
+
+---
+
+## 10. Sources
+
+- Georgia K-12 ELA Standards, K–2 and 3–5 (Cobb County copies of the state documents, approved May 2023): https://media.cobbk12.org/media/WWWCobb/medialib/k-2-ela-standards-2025-2026.a2bc94114216.pdf and https://media.cobbk12.org/media/WWWCobb/medialib/3-5-ela-standards-2025-2026.1b3c56114217.pdf
+- Georgia K-12 Mathematics Standards: GaDOE grade-level overviews and curriculum maps (2023), and Cobb County grade-level math frameworks.
+- Forsyth County Schools, Instructional Resources (ELA and Math K–5 resource lists, FY27): https://www.forsyth.k12.ga.us/district-services/teaching-learning/list-of-instructional-resources
+- GELDS (Pre-K): https://gelds.decal.ga.gov/
+- Georgia Public Broadcasting, ELA standards overview: https://www.gpb.org/education/learn/lets-learn-ga/instructional-support/english-language-arts
+
+---
+
+## 11. Build prompt (paste this to start building)
+
+```
+Build "Bumbly", a web app for kids from Pre-K to 3rd grade to practice
+Math and English, using Vite + React + TypeScript, set up as an installable PWA
+that works offline. It must work well on a computer, a phone and an iPad (touch
+targets at least 44px, an on-screen number pad instead of the phone keyboard).
+
+Curriculum: Georgia (Forsyth County Schools). Store it as data in
+src/curriculum/georgia-forsyth/ (grades -> skills -> focus lists -> generator ids)
+so other curricula can be added later as data. Use Georgia's wording in hints
+("make a ten", "break apart a ten"). Write all questions and stories fresh; do
+not copy any publisher's material.
+
+Setup: kid profile (name, grade), subject switch (Math / English), question
+count (10, 20, 30, 40), then "Practice on screen" or "Make worksheet".
+
+Math settings: operation (Addition, Subtraction, Mixed); level Easy (within
+10/20), Medium (2-digit, within 100), Hard (3-digit, within 1,000), Impossible
+(4-digit, to 10,000); make or break a ten (Off, On, Mixed); strategy (Ten frames,
+Number bonds, Number line, Number blocks, Stacking, Word problems, Mix).
+Generators in src/math/ are pure, seeded and unit-tested with Vitest: no
+negative answers, no repeats, "On" guarantees at least one make/break a ten,
+"Off" guarantees none, Hard and Impossible include breaking across zeros.
+
+English settings: grade (Pre-K, K, 1, 2, 3) -> skill (Letters & sounds, Sound
+play, Phonics & spelling, Sight words, Reading, Grammar, Vocabulary) -> focus,
+following the table in PLAN.md section 4. Question types: picture choice by
+sound (spoken prompt, no reading needed), build the word (sound boxes + letter
+tiles), read and answer (short original passage + multiple choice), pick the
+word (fill the blank / fix the sentence). "Read to me" via the Web Speech API;
+letter sounds via short audio clips in public/sounds/.
+
+Practice mode: one question at a time, a star when right, a hint after two
+misses, an end screen with the score and "Practice the ones I missed".
+
+Scratch pad in practice mode: a drawing area for working things out, with a
+finger, Apple Pencil, stylus or mouse. Next to the question on iPad and
+computer; a "Scratch" button opens it as a bottom sheet on phones. Two modes:
+"Blank paper" and "Draw on the question" (a see-through layer over the
+problem). Tools: pen, eraser, undo, clear, up to three colors. Use Pointer
+Events on a <canvas> with touch-action: none; when pointerType is "pen", ignore
+touch pointers on the pad (palm rejection) and use pressure for line width.
+It clears on the next question, is never saved and never graded.
+Worksheet mode: US Letter print pages with Name / Date / Score and an answer
+key on page 2; export with window.print() and a print stylesheet.
+
+Look ("Bright Primary" scheme): bright and friendly; Math in blue (#2457D6),
+English in purple (#7A3DD1), orange (#FF9F43) for main actions, background
+#EEF3FB, text #1B2540; green (#11643A on #E3F5EA) for right answers and soft
+orange (#8A3B00 on #FFF1E3) for "not yet", never red; Fredoka for headings,
+Nunito for body.
+Build in this order: setup + profiles, math generator + tests, math
+strategies, English Pre-K to 1st, English 1st to 3rd, worksheets, PWA + deploy.
+```

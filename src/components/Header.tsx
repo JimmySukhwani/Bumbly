@@ -1,0 +1,74 @@
+import { curriculum } from '../curriculum';
+import { KID_COLORS, initialOf, type Kid, type Subject } from '../profiles/model';
+import { BeeLogo, ChartIcon, PencilIcon } from './Icons';
+
+interface HeaderProps {
+  kids: Kid[];
+  activeKid: Kid;
+  onSelectKid: (id: string) => void;
+  onSubject: (s: Subject) => void;
+  onEditKids: () => void;
+  onProgress: () => void;
+}
+
+export function Avatar({ kid, size = 36 }: { kid: Pick<Kid, 'name' | 'color'>; size?: number }) {
+  const c = KID_COLORS[kid.color];
+  return (
+    <span className="avatar" style={{ background: c.bg, color: c.fg, width: size, height: size, fontSize: size * 0.47 }}>
+      {initialOf(kid.name)}
+    </span>
+  );
+}
+
+export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, onProgress }: HeaderProps) {
+  const gradeName = (k: Kid) => curriculum.grades.find((g) => g.id === k.grade)?.name ?? '';
+  return (
+    <header className="header">
+      <div className="header-left">
+        <div className="brand">
+          <BeeLogo />
+          <h1 className="brand-name">Bumbly</h1>
+        </div>
+        <div className="subject-switch" role="group" aria-label="Subject">
+          {(['math', 'english'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`subject-btn subject-${s}`}
+              aria-pressed={activeKid.subject === s}
+              onClick={() => onSubject(s)}
+            >
+              {s === 'math' ? 'Math' : 'English'}
+            </button>
+          ))}
+        </div>
+        <span className="curriculum-chip">{curriculum.label}</span>
+      </div>
+
+      <div className="kids" role="group" aria-label="Who is practicing">
+        {kids.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            className="kid-pill"
+            aria-pressed={k.id === activeKid.id}
+            onClick={() => onSelectKid(k.id)}
+          >
+            <Avatar kid={k} />
+            <span className="kid-text">
+              <span className="kid-name">{k.name}</span>
+              <span className="kid-grade">{gradeName(k)}</span>
+            </span>
+          </button>
+        ))}
+        <button type="button" className="icon-btn" aria-label="Edit kids" onClick={onEditKids}>
+          <PencilIcon />
+        </button>
+        <button type="button" className="progress-btn" onClick={onProgress}>
+          <ChartIcon />
+          <span>Progress</span>
+        </button>
+      </div>
+    </header>
+  );
+}

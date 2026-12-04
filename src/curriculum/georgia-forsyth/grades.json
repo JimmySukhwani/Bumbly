@@ -1,0 +1,7 @@
+[
+  { "id": "prek", "short": "Pre-K", "name": "Pre-K" },
+  { "id": "k", "short": "K", "name": "Kindergarten" },
+  { "id": "g1", "short": "1st", "name": "Grade 1" },
+  { "id": "g2", "short": "2nd", "name": "Grade 2" },
+  { "id": "g3", "short": "3rd", "name": "Grade 3" }
+]
