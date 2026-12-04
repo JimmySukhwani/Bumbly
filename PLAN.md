@@ -69,14 +69,32 @@ A place to scribble while solving, with a finger, an Apple Pencil, a stylus or a
   - Ten frames and number bonds are added because Georgia K–1 teaches "making 10".
   - Georgia does not require the standard column method (Stacking) in K–3. The app keeps it, as one strategy among several.
 
-### 3b. More math, in Georgia's teaching order (later phases)
+### 3b. More math, by grade (Phase 8)
 
-| Grade | Topics |
-|---|---|
-| K | Count to 100. Numbers 0–20. Compare groups. Teen numbers (10 and some more). Coins (penny, nickel, dime). Shapes. Patterns. |
-| 1st | Count to 120. Tens and ones. Compare with < = >. Add or subtract 10. Time to the half hour. Quarters. Picture graphs. Halves and fourths. |
-| 2nd | Place value to 1,000. Skip count by 5, 10, 25, 100. Odd and even. Arrays up to 5×5. Time to 5 minutes. Coins under $1. Inches, feet, yards. Halves, thirds, fourths. |
-| 3rd | Multiplication and division within 100. Fractions (halves to eighths). Rounding to 10 and 100. Time to the minute. Area and perimeter. Bar graphs and dot plots. |
+Checked 2026-12-04 against Georgia's K-12 Mathematics Standards (K–3) and GELDS (Pre-K; only the topic headings could be read, not the 4-year-old details). Today Bumbly has only add and subtract; everything else here is new.
+
+| Topic | Pre-K (GELDS) | K | 1st | 2nd | 3rd |
+|---|---|---|---|---|---|
+| Counting & numbers | Count, how many | To 100; numbers 0–20; teen numbers as 10 and some more (K.NR) | To 120; tens and ones (1.NR.1) | Place value to 1,000; skip count by 5, 10, 25, 100 (2.NR.1) | To 10,000; round to 10 and 100 (3.NR.1) |
+| Compare | More / fewer | Groups up to 10 (K.NR.4.2) | < = > to 100 (1.NR.1.3) | < = > to 1,000 (2.NR.1.3) | To 10,000 |
+| Time | Words: before, after, morning, night | Event words (K.PAR.6.2) | Hour and half hour (1.MDR.6.2) | Nearest 5 minutes; elapsed to the half hour (2.MDR.6.1) | Nearest minute; elapsed time (3.MDR.5.2–5.3) |
+| Money | – | Penny, nickel, dime (K.NR.1.4) | + Quarter; compare coins (1.MDR.6.3) | Coins under $1; $ and ¢; bills (2.MDR.6.2) | – |
+| Fractions | – | – | Halves and fourths of circles and rectangles (1.GSR.4.3) | Halves, thirds, fourths of shapes (2.GSR.7.3) | Fractions with 2, 3, 4, 6, 8; number line; compare; equivalent (3.NR.4) |
+| Multiply & divide | – | – | – | Odd and even; arrays up to 5×5 (2.NR.3) | Facts within 100; properties; word problems (3.PAR.3) |
+| Measurement | Longer, taller, heavier | Compare length, height, weight (K.MDR.7.1) | Measure with non-standard units (1.MDR.6.1) | Inches, feet, yards; how much longer (2.MDR.5) | Rulers to ½ and ¼ inch; liquid volume and mass (3.MDR.5.4–5.5) |
+| Graphs & data | Sort and group | Sort up to 10; count each group (K.MDR.7.2–7.3) | Picture graphs (1.MDR.6.4) | Picture and bar graphs (2.MDR.5.4) | Scaled graphs (3.MDR.5.1) |
+| Shapes | Shapes; positions (above, next to) | 2-D and 3-D; positions; put shapes together (K.GSR.8) | Build new shapes (1.GSR.4) | Sort shapes; symmetry (2.GSR.7) | Right angles; quadrilaterals; **area and perimeter** (3.GSR.6–8) |
+| Patterns | Repeating | Repeating, up to 4 parts (K.PAR.6.1) | Growing and shrinking (1.PAR.3) | Number patterns from adding (2.PAR.4) | Multiplication patterns (3.PAR.3.1) |
+
+### 3c. Settings fit the grade (before Phase 8)
+
+Only choices that fit the kid's grade are shown; the rest are hidden, not greyed out. Applies to every grade.
+
+- **Math, Pre-K:** Easy level only, numbers to 5 and then to 10; no "Make or break a ten"; strategies Ten frames and Blocks only.
+- **Math, K–3:** levels and strategies far outside the grade are hidden (for example, no Impossible in K). The level a grade normally uses stays the default.
+- **English:** skills not taught in a grade are hidden (Pre-K: no Phonics & spelling or Grammar; 1st and up: no Letters & sounds; 2nd and up: no Sound play).
+- A saved setting that no longer fits (for example, a Pre-K kid saved on Hard) moves to the grade's default.
+- About 1 hour.
 
 ---
 
@@ -138,7 +156,11 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 5b. Parent progress page ✅ done | Progress button: streak, questions and minutes per week, questions per day, skills with "how it's going", missed most often, recent sets; each set is saved on the device (`bumbly:history:v1`) | 1 session |
 | 5c. Feedback ✅ done | Feedback button: kids or a grown-up type or speak a note (I like it / Idea / Something's wrong / Other); one-tap faces at the end of every set (Loved it / OK / Too easy / Too hard); "Copy for review" makes a summary to paste into Claude; saved on the device (`bumbly:feedback:v1`) | 1 session |
 | 6. Worksheets + PDF + answer keys ✅ done | "Make worksheet" prints any set, math or English, through the browser's print window (Save as PDF works too). Math: stacking, ten frames, number bonds, number line, blocks, word problems; English: circle-the-answer, write-the-word boxes, stories printed once with their questions, a "Grown-up reads" line for spoken questions. Answer key on its own page (can be turned off); "New set" makes fresh questions | 1 session |
-| 7. Install on iPad + deploy | A link both kids can use | 1 session |
+| 6b. Settings fit the grade (section 3c) | Each kid sees only the levels, strategies and skills for their grade; Pre-K math is Easy, numbers to 10, ten frames and blocks | 1 hour |
+| 8a. Math topics, batch 1: both kids now | Time (clock), Money (coins), Counting and compare, Odd/even and skip counting, Place value. "What to practice" becomes a topic picker listing only the kid's grade topics (section 3b). Each topic: practice screen, worksheet, tests | About 1 session per topic |
+| 8b. Math topics, batch 2 | Shapes and fractions of shapes, Measuring with a ruler, Graphs, Patterns | About 1 session per topic |
+| 8c. Math topics, batch 3: 3rd grade | Multiply and divide, Fractions on a number line, Area and perimeter, Rounding | About 1 session per topic |
+| 7. Install on iPad + deploy (deferred) | A link both kids can use. Waits until home testing is done (section 8, decision 4) | 1 session |
 
 ---
 
@@ -156,7 +178,6 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 ## 9. Later
 
 - **Curriculum picker:** choose state and school district. Common Core comes next, since most states use something close to it.
-- More math topics from section 3b (time, money, multiplication, fractions).
 - ~~A progress view for parents~~ ✅ done (5b). Still to add: misses grouped by Georgia standard.
 - Writing practice (sentences, then paragraphs) and cursive (3rd grade).
 - ~~More reading stories~~ ✅ done: every reading skill now has 16 or more different questions (39 new stories and articles). Still thin: some grammar and vocabulary skills have 12–16 (list commas, context clues, r-controlled and diphthong spelling), so a 20-question set repeats a few.
@@ -170,7 +191,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 ## 10. Sources
 
 - Georgia K-12 ELA Standards, K–2 and 3–5 (Cobb County copies of the state documents, approved May 2023): https://media.cobbk12.org/media/WWWCobb/medialib/k-2-ela-standards-2025-2026.a2bc94114216.pdf and https://media.cobbk12.org/media/WWWCobb/medialib/3-5-ela-standards-2025-2026.1b3c56114217.pdf
-- Georgia K-12 Mathematics Standards: GaDOE grade-level overviews and curriculum maps (2023), and Cobb County grade-level math frameworks.
+- Georgia K-12 Mathematics Standards: GaDOE grade-level overviews and curriculum maps (2023), and Cobb County grade-level math frameworks. Section 3b checked against the standards text, K–3 (Common Planner copies of "Georgia's K-12 Mathematics Standards, implementation SY2023-2024"): https://www.commonplanner.com/standards/georgia-172f1305/mathematics/grade-k-9edcb4e4 , .../grade-1-f89a81bc , .../grade-2-49cdbf62 , .../grade-3-a1fa7abe
 - Forsyth County Schools, Instructional Resources (ELA and Math K–5 resource lists, FY27): https://www.forsyth.k12.ga.us/district-services/teaching-learning/list-of-instructional-resources
 - GELDS (Pre-K): https://gelds.decal.ga.gov/
 - Georgia Public Broadcasting, ELA standards overview: https://www.gpb.org/education/learn/lets-learn-ga/instructional-support/english-language-arts
