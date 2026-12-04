@@ -1,0 +1,176 @@
+/* Clock Catch (the top bar, field, cards and end card come from Bubble Pop's bp- styles) */
+.cc-field {
+  background: linear-gradient(180deg, #e9efff 0%, #f1f5ff 55%, #fef6e4 100%);
+}
+
+.cc-target.with-clock {
+  min-height: 146px;
+  padding-right: 10px;
+}
+.cc-target span:first-of-type {
+  flex: 1;
+}
+.cc-target-clock {
+  flex: none;
+  width: 136px;
+  animation: cc-new 0.35s ease-out;
+}
+.cc-target-clock .tv-svg.small,
+.cc-intro-clock .tv-svg.small,
+.cc-clock .tv-svg.small {
+  width: 100%;
+  max-width: none;
+}
+.cc-intro-clock {
+  width: 170px;
+}
+@keyframes cc-new {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* A falling card. Its lane sets `left`; the card is centered on it. */
+.cc-card {
+  --cw: 156px;
+  --ch: 190px;
+  position: absolute;
+  top: calc(-1 * var(--ch));
+  width: var(--cw);
+  margin-left: calc(var(--cw) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: cc-fall var(--fall) linear forwards;
+  -webkit-tap-highlight-color: transparent;
+}
+.cc-card.analog {
+  --cw: 140px;
+}
+.cc-card.digital {
+  --cw: 160px;
+}
+.cc-card.ampm {
+  --cw: 168px;
+}
+.cc-card.scene.big {
+  --cw: 184px;
+}
+.cc-card.scene.big .cc-emoji {
+  font-size: 76px;
+}
+.cc-card.scene.big .cc-caption {
+  font-size: 21px;
+}
+@keyframes cc-fall {
+  to {
+    transform: translateY(calc(var(--field-h, 700px) + var(--ch) + 10px));
+  }
+}
+.cc-card-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 96px;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 3px solid #b9cbf5;
+  box-shadow: 0 6px 14px rgba(27, 37, 64, 0.14);
+  color: var(--ink);
+  animation: cc-sway 3s ease-in-out infinite alternate;
+}
+@keyframes cc-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.cc-emoji {
+  font-size: 60px;
+  line-height: 1.05;
+}
+.cc-card.ampm .cc-emoji {
+  font-size: 40px;
+}
+.cc-caption {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.15;
+  text-align: center;
+}
+.cc-card.ampm .cc-caption {
+  font-size: 16px;
+}
+.cc-time {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 46px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.cc-card.ampm .cc-time {
+  font-size: 30px;
+  color: var(--math);
+}
+.cc-clock {
+  display: block;
+  width: 116px;
+}
+
+/* Caught: a quick glow and away. Wrong: a wobble and fade. The rest: fade away. */
+.cc-card.caught .cc-card-in {
+  animation: cc-caught 0.5s ease-out forwards;
+  border-color: #ff9f43;
+}
+@keyframes cc-caught {
+  40% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 10px rgba(255, 159, 67, 0.35);
+  }
+  to {
+    transform: scale(0.6) translateY(-40px);
+    opacity: 0;
+  }
+}
+.cc-card.wrong .cc-card-in {
+  animation: bubble-wobble 0.65s ease-in-out forwards;
+}
+.cc-card.gone .cc-card-in {
+  animation: cc-gone 0.5s ease-out forwards;
+}
+@keyframes cc-gone {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (max-width: 900px) {
+  .cc-card.scene.big {
+    --cw: 168px;
+  }
+  .cc-card.ampm {
+    --cw: 156px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-card-in,
+  .cc-target-clock {
+    animation: none;
+  }
+  .cc-card.caught .cc-card-in,
+  .cc-card.wrong .cc-card-in,
+  .cc-card.gone .cc-card-in {
+    animation: none;
+    opacity: 0;
+  }
+}

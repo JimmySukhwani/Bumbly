@@ -2,7 +2,7 @@
 
 import type { GradeId } from '../curriculum';
 
-export type GameId = 'bubbles' | 'shop';
+export type GameId = 'bubbles' | 'shop' | 'clock';
 
 export interface GameInfo {
   id: GameId;
@@ -33,6 +33,14 @@ export const MATH_GAMES: GameInfo[] = [
     blurb: (g) => (young(g) ? 'Count fruit into the basket for bug customers.' : g === 'g3' ? 'Pay with bills and coins, and give the change.' : 'Help bug customers pay with coins.'),
     topic: 'game:shop',
     label: 'Game · Bee Shop',
+  },
+  {
+    id: 'clock',
+    emoji: '⏰',
+    name: 'Clock Catch',
+    blurb: (g) => (g === 'prek' ? 'Catch the morning and night pictures.' : g === 'k' ? 'Catch the morning, afternoon and night pictures.' : 'Catch the falling card with the right time.'),
+    topic: 'game:clock',
+    label: 'Game · Clock Catch',
   },
 ];
 

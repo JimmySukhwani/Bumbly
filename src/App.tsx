@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { VoiceDialog } from './components/VoiceDialog';
 import { GameDialog } from './components/GameDialog';
 import { BubblePop } from './games/bubbles/BubblePop';
+import { ClockCatch } from './games/clock/ClockCatch';
 import { gameInfo, type GameId } from './games/games';
 import { BeeShop } from './games/shop/BeeShop';
 import { KidsDialog } from './components/KidsDialog';
@@ -89,7 +90,7 @@ export default function App() {
     };
     return (
       <div className="app theme-math practice-app">
-        {game === 'shop' ? <BeeShop {...props} /> : <BubblePop {...props} />}
+        {game === 'shop' ? <BeeShop {...props} /> : game === 'clock' ? <ClockCatch {...props} /> : <BubblePop {...props} />}
       </div>
     );
   }

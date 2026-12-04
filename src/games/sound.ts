@@ -1,5 +1,5 @@
-// Tiny game sounds made in the browser (no files): a pop, a soft boop, a tick, a coin clink
-// and a little cheer.
+// Tiny game sounds made in the browser (no files): a pop, a soft boop, a tick, a coin clink,
+// a catch and a little cheer.
 
 let ctx: AudioContext | null = null;
 
@@ -51,6 +51,13 @@ export function clinkSound() {
   tone(2100, 1900, 90, 'sine', 0.2);
   tone(2700, 2500, 120, 'sine', 0.16, 70);
   tone(3300, 3100, 160, 'sine', 0.1, 150);
+}
+
+/** A card caught: a quick rising "ding-ding", a little higher each catch in a round. */
+export function catchSound(step = 0) {
+  const base = 660 * Math.pow(2, Math.min(step, 8) / 24);
+  tone(base, base, 90, 'triangle', 0.25);
+  tone(base * 1.5, base * 1.5, 140, 'triangle', 0.22, 80);
 }
 
 /** Three rising notes at the end of a round. */
