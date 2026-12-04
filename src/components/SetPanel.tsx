@@ -10,7 +10,7 @@ interface Props {
   kid: Kid;
   onPractice: () => void;
   onWorksheet: () => void;
-  /** Math: play Bubble Pop */
+  /** Math: open the game picker */
   onGame?: () => void;
 }
 
@@ -50,8 +50,8 @@ export function SetPanel({ kid, onPractice, onWorksheet, onGame }: Props) {
       </button>
       {onGame && (
         <button type="button" className="btn-outline btn-game" onClick={onGame}>
-          <span aria-hidden="true">🫧</span>
-          Play Bubble Pop
+          <span aria-hidden="true">🎮</span>
+          Play a game
         </button>
       )}
     </aside>

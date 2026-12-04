@@ -3,7 +3,10 @@ import { ComingSoon } from './components/ComingSoon';
 import { EnglishSetup } from './components/EnglishSetup';
 import { Header } from './components/Header';
 import { VoiceDialog } from './components/VoiceDialog';
+import { GameDialog } from './components/GameDialog';
 import { BubblePop } from './games/bubbles/BubblePop';
+import { gameInfo, type GameId } from './games/games';
+import { BeeShop } from './games/shop/BeeShop';
 import { KidsDialog } from './components/KidsDialog';
 import { MathSetup } from './components/MathSetup';
 import { SetPanel } from './components/SetPanel';
@@ -25,13 +28,15 @@ import { WorksheetScreen } from './worksheet/WorksheetScreen';
 import { activeKid } from './profiles/reducer';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'bubbles';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
   const [screen, setScreen] = useState<Screen>('setup');
+  const [game, setGame] = useState<GameId>('bubbles');
   const [editingKids, setEditingKids] = useState(false);
   const [pickingVoice, setPickingVoice] = useState(false);
+  const [pickingGame, setPickingGame] = useState(false);
   const kid = activeKid(data);
   const subject = kid.subject;
   const { history, record, clear } = useHistory();
@@ -74,16 +79,17 @@ export default function App() {
     );
   }
 
-  if (screen === 'bubbles') {
+  if (screen === 'game') {
+    const info = gameInfo(game);
+    const props = {
+      grade: kid.grade,
+      onSetDone: (o: SetOutcome) =>
+        record(buildRecord({ ...o, grade: kid.grade, topic: info.topic, label: info.label, kidId: kid.id, subject: 'math', endedAt: Date.now() })),
+      onExit: () => setScreen('setup'),
+    };
     return (
       <div className="app theme-math practice-app">
-        <BubblePop
-          grade={kid.grade}
-          onSetDone={(o) =>
-            record(buildRecord({ ...o, grade: kid.grade, topic: 'game:bubbles', label: 'Game · Bubble Pop', kidId: kid.id, subject: 'math', endedAt: Date.now() }))
-          }
-          onExit={() => setScreen('setup')}
-        />
+        {game === 'shop' ? <BeeShop {...props} /> : <BubblePop {...props} />}
       </div>
     );
   }
@@ -170,10 +176,21 @@ export default function App() {
             setScreen('practice');
           }} onWorksheet={() => setScreen('worksheet')} onGame={subject === 'math' ? () => {
             primeSpeech();
-            setScreen('bubbles');
+            setPickingGame(true);
           } : undefined} />
       </main>
 
+      {pickingGame && (
+        <GameDialog
+          grade={kid.grade}
+          onPick={(id) => {
+            setPickingGame(false);
+            setGame(id);
+            setScreen('game');
+          }}
+          onClose={() => setPickingGame(false)}
+        />
+      )}
       {pickingVoice && <VoiceDialog onClose={() => setPickingVoice(false)} />}
       {editingKids && <KidsDialog kids={data.kids} dispatch={dispatch} onClose={() => setEditingKids(false)} />}
     </div>

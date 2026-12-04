@@ -1,4 +1,5 @@
-// Tiny game sounds made in the browser (no files): a pop, a soft boop, a little cheer.
+// Tiny game sounds made in the browser (no files): a pop, a soft boop, a tick, a coin clink
+// and a little cheer.
 
 let ctx: AudioContext | null = null;
 
@@ -41,6 +42,16 @@ export function popSound(step = 0) {
 
 /** A soft, friendly "boop" for a wrong bubble (not a buzzer). */
 export const boopSound = () => tone(330, 250, 180, 'triangle', 0.18);
+
+/** A coin set down on the counter (or fruit dropped in the basket): a short, soft tick. */
+export const tapSound = (high = true) => tone(high ? 1500 : 420, high ? 1300 : 300, 70, high ? 'sine' : 'triangle', 0.16);
+
+/** Coins into the till: quick bright metal clinks. */
+export function clinkSound() {
+  tone(2100, 1900, 90, 'sine', 0.2);
+  tone(2700, 2500, 120, 'sine', 0.16, 70);
+  tone(3300, 3100, 160, 'sine', 0.1, 150);
+}
 
 /** Three rising notes at the end of a round. */
 export function cheerSound() {
