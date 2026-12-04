@@ -16,6 +16,7 @@ import { buildRecord, type SetOutcome } from './progress/history';
 import { englishTopic, mathTopic } from './progress/labels';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { useHistory } from './progress/useHistory';
+import { WorksheetScreen } from './worksheet/WorksheetScreen';
 import { activeKid } from './profiles/reducer';
 import { useAppData } from './profiles/useAppData';
 
@@ -79,6 +80,14 @@ export default function App() {
     return (
       <div className="app theme-english practice-app">
         <EnglishPractice settings={kid.english} kidName={kid.name} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
+      </div>
+    );
+  }
+
+  if (screen === 'worksheet' && (subject === 'math' || englishReady(kid.english))) {
+    return (
+      <div className={`app theme-${subject} theme-worksheet`}>
+        <WorksheetScreen kid={kid} onBack={() => setScreen('setup')} />
       </div>
     );
   }

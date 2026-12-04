@@ -1,0 +1,165 @@
+// A printable worksheet: the same questions as on-screen practice, worded for paper,
+// laid out by question type, with an answer key.
+
+import { curriculum } from '../curriculum';
+import { generateEnglishSet } from '../english/generator';
+import { sayText } from '../english/helpers';
+import type { EnglishQuestion, Passage } from '../english/types';
+import { formatNumber, generateSet, type MathQuestion } from '../math/generator';
+import type { Kid } from '../profiles/model';
+import { assignStrategies, type ViewStrategy } from '../practice/session';
+import { englishTopic, mathTopic } from '../progress/labels';
+
+export type Size = 'quarter' | 'third' | 'half' | 'full';
+
+export interface MathItem {
+  kind: 'math';
+  n: number;
+  q: MathQuestion;
+  strategy: ViewStrategy;
+  size: Size;
+}
+
+export interface EnglishItem {
+  kind: 'english';
+  n: number;
+  q: EnglishQuestion;
+  /** The instruction, worded for paper ("circle", "write") */
+  text: string;
+  /** What a grown-up reads out, when the question is only spoken on screen */
+  readAloud?: string;
+  /** Print this story or article before the question (first question about it) */
+  passage?: Passage;
+  size: Size;
+}
+
+export type Item = MathItem | EnglishItem;
+
+export interface Worksheet {
+  subject: 'math' | 'english';
+  /** "Addition · Medium" */
+  title: string;
+  /** "Grade 2 · Stacking" */
+  detail: string;
+  items: Item[];
+  /** One line per question, in order: "47 + 38 = 85" */
+  key: string[];
+  /** How many questions the settings asked for (a sheet drops exact repeats, so it can be shorter) */
+  requested: number;
+}
+
+const MATH_SIZE: Record<ViewStrategy, Size> = {
+  stack: 'quarter',
+  bond: 'third',
+  frame: 'half',
+  blocks: 'half',
+  line: 'full',
+  word: 'full',
+};
+
+const MIX_ORDER: ViewStrategy[] = ['stack', 'bond', 'frame', 'blocks', 'line', 'word'];
+
+export function mathKey(q: MathQuestion): string {
+  return `${formatNumber(q.a)} ${q.op === '+' ? '+' : '−'} ${formatNumber(q.b)} = ${formatNumber(q.answer)}`;
+}
+
+/** On-screen words, made right for paper: tap → circle, build → write. */
+export function paperText(text: string): string {
+  return text
+    .replace(/\btap\b/g, 'circle')
+    .replace(/\bTap\b/g, 'Circle')
+    .replace(/^Build the word/, 'Write the word');
+}
+
+/** The question is only spoken on screen ("Listen, then tap the letter"), so a grown-up reads it. */
+function needsReading(q: EnglishQuestion): boolean {
+  return /^Listen\b|you hear/i.test(q.prompt.text);
+}
+
+function readAloudFor(q: EnglishQuestion): string | undefined {
+  if (!needsReading(q)) return undefined;
+  return paperText(sayText(q.prompt.say).replace(/\s*…\s*/g, ' ').trim());
+}
+
+function englishSize(q: EnglishQuestion): Size {
+  if (q.kind === 'build') return q.chunks && q.slots.length > 2 ? 'full' : 'half';
+  if (q.layout === 'sentences' || q.passage || (q.sentence && q.sentence.length > 40)) return 'full';
+  if (q.layout === 'pictures' && q.options.length > 3) return 'full';
+  return 'half';
+}
+
+/** Questions about the same story sit together, so each story prints once. */
+function groupByPassage(qs: EnglishQuestion[]): EnglishQuestion[] {
+  const order: string[] = [];
+  const groups = new Map<string, EnglishQuestion[]>();
+  for (const q of qs) {
+    const id = q.kind === 'pick' && q.passage ? q.passage.title : `\u0000${q.key}`;
+    if (!groups.has(id)) {
+      groups.set(id, []);
+      order.push(id);
+    }
+    groups.get(id)!.push(q);
+  }
+  return order.flatMap((id) => groups.get(id)!);
+}
+
+const gradeName = (id: string) => curriculum.grades.find((g) => g.id === id)?.name ?? id;
+
+export function mathWorksheet(kid: Kid, seed: number): Worksheet {
+  const m = kid.math;
+  const qs = generateSet({ ...m, seed });
+  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed);
+  let list = qs.map((q, i) => ({ q, strategy: strategies[i] }));
+  // A mixed sheet groups each kind together, so same-size problems fill whole rows.
+  if (m.strategy === 'mix') list = [...list].sort((x, y) => MIX_ORDER.indexOf(x.strategy) - MIX_ORDER.indexOf(y.strategy));
+  const items: MathItem[] = list.map(({ q, strategy }, i) => ({ kind: 'math', n: i + 1, q, strategy, size: strategy === 'blocks' && Math.max(q.a, q.b) >= 100 ? 'full' : MATH_SIZE[strategy] }));
+  const strategy = curriculum.math.strategies.find((s) => s.id === m.strategy)?.label ?? '';
+  return {
+    subject: 'math',
+    title: mathTopic(m, kid.grade).label,
+    detail: [gradeName(kid.grade), strategy].filter(Boolean).join(' · '),
+    items,
+    key: items.map((i) => mathKey(i.q)),
+    requested: m.count,
+  };
+}
+
+export function englishWorksheet(kid: Kid, seed: number): Worksheet {
+  const e = kid.english;
+  // On screen a repeat is fine practice; on paper the same question twice looks like a mistake.
+  const seen = new Set<string>();
+  const unique = generateEnglishSet({ ...e, seed, kidName: kid.name }).filter((q) => {
+    const id = `${q.kind === 'pick' ? (q.passage?.title ?? '') : ''}|${q.prompt.text}|${q.summary}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  const qs = groupByPassage(unique);
+  let lastPassage = '';
+  const items: EnglishItem[] = qs.map((q, i) => {
+    const passage = q.kind === 'pick' ? q.passage : undefined;
+    const first = !!passage && passage.title !== lastPassage;
+    if (passage) lastPassage = passage.title;
+    return {
+      kind: 'english',
+      n: i + 1,
+      q,
+      text: paperText(q.prompt.text),
+      readAloud: readAloudFor(q),
+      passage: first ? passage : undefined,
+      size: englishSize(q),
+    };
+  });
+  return {
+    subject: 'english',
+    title: englishTopic(e).label,
+    detail: gradeName(e.grade),
+    items,
+    key: qs.map((q) => q.summary),
+    requested: e.count,
+  };
+}
+
+export function makeWorksheet(kid: Kid, seed: number): Worksheet {
+  return kid.subject === 'math' ? mathWorksheet(kid, seed) : englishWorksheet(kid, seed);
+}

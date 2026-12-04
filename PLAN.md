@@ -137,7 +137,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 5. English: sight words, reading, grammar, vocabulary ✅ done | Every English focus, Pre-K to 3rd grade: stories and articles, grammar, vocabulary, sight words, 2nd–3rd phonics | 2 sessions |
 | 5b. Parent progress page ✅ done | Progress button: streak, questions and minutes per week, questions per day, skills with "how it's going", missed most often, recent sets; each set is saved on the device (`bumbly:history:v1`) | 1 session |
 | 5c. Feedback ✅ done | Feedback button: kids or a grown-up type or speak a note (I like it / Idea / Something's wrong / Other); one-tap faces at the end of every set (Loved it / OK / Too easy / Too hard); "Copy for review" makes a summary to paste into Claude; saved on the device (`bumbly:feedback:v1`) | 1 session |
-| 6. Worksheets + PDF + answer keys | Print any set, math or English | 1 session |
+| 6. Worksheets + PDF + answer keys ✅ done | "Make worksheet" prints any set, math or English, through the browser's print window (Save as PDF works too). Math: stacking, ten frames, number bonds, number line, blocks, word problems; English: circle-the-answer, write-the-word boxes, stories printed once with their questions, a "Grown-up reads" line for spoken questions. Answer key on its own page (can be turned off); "New set" makes fresh questions | 1 session |
 | 7. Install on iPad + deploy | A link both kids can use | 1 session |
 
 ---
@@ -159,6 +159,7 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 - More math topics from section 3b (time, money, multiplication, fractions).
 - ~~A progress view for parents~~ ✅ done (5b). Still to add: misses grouped by Georgia standard.
 - Writing practice (sentences, then paragraphs) and cursive (3rd grade).
+- **More reading and grammar content.** Some skills have few different questions (Reading · Main idea and Main topic have 4, several reading skills 6–9), so a 20-question set repeats them. Worksheets drop the repeats and print a shorter sheet; more stories would fix both.
 
 ### Nice to have
 
