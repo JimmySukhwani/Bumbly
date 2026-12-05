@@ -60,6 +60,34 @@ export function catchSound(step = 0) {
   tone(base * 1.5, base * 1.5, 140, 'triangle', 0.22, 80);
 }
 
+/** A soft music-box note (Bee Beats): a sine with a quiet octave on top, ringing out. */
+export function noteSound(freq: number, beats = 1) {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  const len = Math.min(1.4, Math.max(0.45, beats * 0.55));
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.34, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  g.connect(c.destination);
+  const parts: [number, OscillatorType, number][] = [
+    [1, 'sine', 1],
+    [2, 'sine', 0.22],
+    [3, 'triangle', 0.06],
+  ];
+  for (const [mult, type, vol] of parts) {
+    const o = c.createOscillator();
+    const og = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq * mult, t);
+    og.gain.value = vol;
+    o.connect(og).connect(g);
+    o.start(t);
+    o.stop(t + len + 0.05);
+  }
+}
+
 /** Three rising notes at the end of a round. */
 export function cheerSound() {
   [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 180, 'triangle', 0.22, i * 110));

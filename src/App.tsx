@@ -4,6 +4,7 @@ import { EnglishSetup } from './components/EnglishSetup';
 import { Header } from './components/Header';
 import { VoiceDialog } from './components/VoiceDialog';
 import { GameDialog } from './components/GameDialog';
+import { BeeBeats } from './games/beats/BeeBeats';
 import { BubblePop } from './games/bubbles/BubblePop';
 import { ClockCatch } from './games/clock/ClockCatch';
 import { gameInfo, type GameId } from './games/games';
@@ -94,6 +95,8 @@ export default function App() {
           <BeeShop {...props} />
         ) : game === 'clock' ? (
           <ClockCatch {...props} />
+        ) : game === 'beats' || game === 'wordbeats' ? (
+          <BeeBeats {...props} mode={game === 'wordbeats' ? 'letters' : 'math'} />
         ) : (
           <BubblePop {...props} mode={game === 'letters' ? 'letters' : 'math'} />
         )}

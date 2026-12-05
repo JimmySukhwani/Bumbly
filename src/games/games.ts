@@ -3,7 +3,7 @@
 import type { GradeId } from '../curriculum';
 import type { Subject } from '../profiles/model';
 
-export type GameId = 'bubbles' | 'shop' | 'clock' | 'letters';
+export type GameId = 'bubbles' | 'shop' | 'clock' | 'letters' | 'beats' | 'wordbeats';
 
 export interface GameInfo {
   id: GameId;
@@ -47,6 +47,16 @@ export const MATH_GAMES: GameInfo[] = [
     topic: 'game:clock',
     label: 'Game · Clock Catch',
   },
+  {
+    id: 'beats',
+    emoji: '🎵',
+    name: 'Bee Beats',
+    blurb: (g) =>
+      g === 'prek' ? 'Tap the numbers in order to play a song.' : g === 'g3' ? 'Count by 3s, 4s, 6s… and play a song.' : 'Count and skip count to play a song.',
+    subject: 'math',
+    topic: 'game:beats',
+    label: 'Game · Bee Beats',
+  },
 ];
 
 export const ENGLISH_GAMES: GameInfo[] = [
@@ -65,6 +75,16 @@ export const ENGLISH_GAMES: GameInfo[] = [
     subject: 'english',
     topic: 'game:letters',
     label: 'Game · Letter Bubbles',
+  },
+  {
+    id: 'wordbeats',
+    emoji: '🎵',
+    name: 'Bee Beats',
+    blurb: (g) =>
+      g === 'prek' ? 'Tap the ABCs in order to play the ABC song.' : g === 'k' ? 'Tap the ABCs and spell words to play a song.' : 'Spell words and build sentences to play a song.',
+    subject: 'english',
+    topic: 'game:wordbeats',
+    label: 'Game · Bee Beats',
   },
 ];
 

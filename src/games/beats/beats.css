@@ -1,0 +1,234 @@
+/* Bee Beats: honey tiles come down the lanes; tap the next one to play the song. */
+.bb {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.bb-progress {
+  width: 140px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px #ffd88a;
+}
+.bb-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffc94d, #ff9f43);
+  transition: width 0.25s ease-out;
+}
+
+/* The word or sentence being built */
+.bb-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  box-shadow: 0 2px 0 rgba(27, 37, 64, 0.08);
+}
+.bb-banner svg {
+  flex: none;
+  color: var(--muted);
+}
+.bb-banner-emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+.bb-banner-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 34px;
+}
+.bb-banner.sentence .bb-banner-parts {
+  gap: 4px 10px;
+  font-size: 26px;
+}
+.bb-banner-parts .got {
+  color: var(--ink);
+}
+.bb-banner-parts .now {
+  min-width: 0.7em;
+  border-bottom: 4px solid #ff9f43;
+  color: transparent;
+}
+.bb-banner-parts .ghost {
+  color: #c8cfdc;
+}
+.bb-banner-parts .blank {
+  color: var(--muted);
+}
+
+.bb-field {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff8e6;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bb-lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed rgba(240, 170, 60, 0.25);
+}
+.bb-lane:nth-child(even) {
+  background: rgba(255, 214, 120, 0.16);
+}
+.bb-lane:first-child {
+  border-left: 0;
+}
+.bb-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  margin-bottom: -2px;
+  background: #ffb347;
+  box-shadow: 0 0 14px 4px rgba(255, 179, 71, 0.55);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bb-stack {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  z-index: 2;
+}
+.bb-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--row-h);
+}
+.bb-tile {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 5px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bb-tile-in {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffd66b 0%, #ffb22e 100%);
+  box-shadow: inset 0 -7px 0 rgba(160, 90, 0, 0.18), 0 3px 8px rgba(27, 37, 64, 0.15);
+  color: var(--ink);
+  transition: transform 0.15s ease-out, opacity 0.25s ease-out, background 0.2s;
+}
+.bb-label {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bb-tile .bubble-dots i {
+  background: var(--ink);
+}
+
+/* Right tile tapped: a soft flash, then pale. The others fade away. */
+.bb-tile.hit .bb-tile-in {
+  background: #fffbe9;
+  box-shadow: 0 0 0 3px #ffd66b;
+  animation: bb-hit 0.3s ease-out;
+}
+@keyframes bb-hit {
+  from {
+    transform: scale(1.12);
+    background: #fff;
+  }
+}
+.bb-tile.gone .bb-tile-in {
+  opacity: 0;
+  transform: scale(0.85);
+}
+.bb-tile.wrong .bb-tile-in {
+  background: linear-gradient(180deg, #ffd2c8 0%, #ffb3a3 100%);
+  animation: bb-shake 0.4s ease-in-out;
+}
+@keyframes bb-shake {
+  25% {
+    transform: translateX(-7px) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(7px) rotate(3deg);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.bb-tile.missed .bb-tile-in {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #ffb22e;
+  opacity: 0.8;
+}
+/* Pre-K and K: after a wait, the right tile glows */
+.bb-tile.hint .bb-tile-in {
+  animation: bb-glow 1s ease-in-out infinite alternate;
+}
+@keyframes bb-glow {
+  to {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 159, 67, 0.8);
+  }
+}
+
+.bb-card-song {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.bb-field .bp-card {
+  z-index: 3;
+}
+
+@media (max-width: 700px) {
+  .bb-progress {
+    width: 80px;
+  }
+  .bb-banner-parts {
+    font-size: 28px;
+  }
+  .bb-banner.sentence .bb-banner-parts {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-tile.wrong .bb-tile-in,
+  .bb-tile.hit .bb-tile-in,
+  .bb-tile.hint .bb-tile-in {
+    animation: none;
+  }
+  .bb-tile.hint .bb-tile-in {
+    box-shadow: 0 0 0 5px #ff9f43;
+  }
+}
