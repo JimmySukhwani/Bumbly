@@ -171,7 +171,69 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 9e. Games: Letter Bubbles (English) ✅ done | "Play a game" now shows on the English set panel too. Bubble Pop with letters and words, same play. Pre-K: "Pop the letter B" (capitals), "Pop pictures that start with M" (pictures only); K: small letters with b/d/p look-alikes, first sounds, rhymes (pictures), Pre-K sight words; 1st: K sight words, rhymes, short vowels; 2nd: 1st-grade sight words, long and short vowels, plurals; 3rd: 2nd-grade sight words, prefixes and suffixes, plurals, long vowels. Words come from Bumbly's English word bank | Half a session |
 | 9f. Games: Bee Beats (Math and English) ✅ done | A tap-the-tiles music game (the kids love this kind of game). Rows of honey tiles come down the lanes; one tile in each row is the next item in a sequence, and tapping it plays the next note of a public-domain nursery tune (Twinkle, Mary Had a Little Lamb, Row Your Boat, London Bridge, Old MacDonald, Ode to Joy, Hot Cross Buns), made by the app, no audio files. 3 songs a game, no game over. Pre-K and K: the row waits at the line and the right tile glows after 4 seconds; 1st and up: rows keep moving, a missed row is counted and the song goes on, a little faster with each streak. Math: Pre-K count to 10, dots to 5, count down from 5; K count to 20, by 10s, count on, count down from 10; 1st by 2s, 5s, 10s to 120, count on to 120; 2nd by 5s, 10s and 100s within 1000, even numbers; 3rd counts by 3s–9s (times tables). English: Pre-K the ABC song (A–M, N–Z, A–Z); K small-letter ABCs, spelling picture words and Pre-K sight words (letters shown faintly to copy); 1st spells K sight words and short vowel words, builds sentences; 2nd spells silent-e, vowel team and 1st-grade sight words, builds sentences; 3rd spells 2nd-grade sight words, words with prefixes and suffixes, and vowel teams | 1 session |
 | 9g. Python path (a third subject) ✅ done | A **Python** tab next to Math and English, taught the way Duolingo teaches languages. A **map** of 36 lesson buttons in 9 coloured **levels**; each button opens when the one before is done, and each level ends with a 🏆 review. Levels: 1 Bee Moves (`bee.forward()`, `bee.left()`, `bee.right()` steer a bee to a flower on a 5×5 grid, with arrows so a Pre-K child can play by pictures), 2 Say hello (`print`, quotes), 3 Number magic (+ − ×, math vs. text), 4 Word play (join, repeat, `len`, `.upper()`), 5 Boxes (variables, `+=`), 6 Repeat (`for` loops, also moving the bee), 7 Yes or no (comparisons, `if`/`else`), 8 Lists, 9 My own commands (`def`, inputs, `return`). A lesson is a new-idea card with a ▶ Run button, then 8 quick exercises (a review: 10) made fresh each time: what does it print, which code works, put tiles in order, fill the gap, match pairs. No typing, everything read aloud (automatically for Pre-K and K). Check → a green "Great job!" or soft orange "Not quite" with the answer; missed exercises come back at the end (up to 3 tries). XP (10 a lesson, 20 a review, half for practicing again), a 🔥 daily streak, stars, and a Progress record per lesson. Code runs in a small Python written for Bumbly (`src/python/interp/`), no download; every right answer is worked out by running the code, and tests check every lesson over many seeds. Progress is kept per kid in `bumbly:python:v1` | 1 session |
+| 9h. Spelling Bee path (planned, not built) | A **Spelling Bee** tab: a map of 12 spelling-rule levels, from first sounds to tricky words, where each level moves from recognising words to spelling them from memory. Full plan in section 7a | 2 sessions |
 | 7. Install on iPad + deploy (deferred) | A link both kids can use. Waits until home testing is done (section 8, decision 4) | 1 session |
+
+### 7a. Spelling Bee path (planned, not built)
+
+Agreed with the parent on 2026-12-06. Nothing is built yet.
+
+**The idea:** a fourth tab, **Spelling Bee**, with a map like the Python path. Each level teaches one spelling rule. Inside every level the child moves from recognising words to spelling them from memory.
+
+**The four steps inside every level:**
+
+| Step | What the child does | Help given |
+|---|---|---|
+| 1. Meet the rule | A "New idea" card, such as magic e turning *cap* into *cape*, read aloud | Everything |
+| 2. Spot it | Pick the right spelling (*rain / rane / rayn*), or sort words by pattern (*ai* or *ay*) | Choices shown |
+| 3. Finish it | Fill the gap (*r _ _ n*), or fix a misspelled word | Most letters shown |
+| 4. Spell it | Hear the word and build it from letter tiles; from level 5, on an A–Z keyboard with no hints | None |
+
+Each level ends with a 🏆 **Spelling Bee round**: 10 spoken words, spelled with no help.
+
+**The levels:**
+
+| Level | Rule | Example |
+|---|---|---|
+| 1 | First sounds | 🐱 starts with **c** |
+| 2 | Short-vowel words | cat, sun, pig |
+| 3 | sh, ch, th and blends | ship, frog |
+| 4 | Double letters and ck | hill, duck |
+| 5 | Magic e | cape, bike |
+| 6 | Vowel teams | rain / play, boat / snow |
+| 7 | Bossy r | car, bird, corn |
+| 8 | oi / oy, ou / ow | coin, toy, cloud |
+| 9 | Adding -s and -es | cats, boxes |
+| 10 | Adding -ing and -ed | hopping, baking, cried |
+| 11 | Prefixes and suffixes | unhappy, careful |
+| 12 | Tricky words | said, because, friend |
+
+**Levelling up:**
+- XP and a 🔥 streak, the same as Python.
+- A **honeycomb of mastered words**: a word fills a cell once it has been spelled right 3 times on different days.
+- Missed words come back in later lessons until they stick.
+- **Bee ranks** as the honeycomb fills: Egg → Worker Bee → Queen Bee.
+
+**Decisions:**
+- It gets its own tab, not a place inside English, because it has a map.
+- Letter tiles first; the A–Z keyboard starts at level 5, so early levels stay tap-only.
+- No timer and no lives.
+- A short **"skip ahead" quiz** lets an older child start past the easy levels. The Pre-K child plays levels 1–2 by picture and sound.
+- No "this week's words" lesson: school does not send a weekly spelling list.
+
+**What it would take:**
+- Reused: the Python map and lesson screens (`src/python/ui/`), the 42 letter-sound clips, read-aloud, and the word lists already tagged by pattern (`WORDS`, `SIGHT`, `TRICKY`, `PICTURE_WORDS` in `src/english/`).
+- New: about 300 more words (20–30 per rule, written fresh), the keyboard, and the mastered-words tracking.
+
+**Build in two parts:**
+
+| Part | What's in it | Size |
+|---|---|---|
+| 1 | Map, lesson screens, levels 1–6, honeycomb, skip-ahead quiz | 1 session |
+| 2 | Levels 7–12, the keyboard, bee ranks | 1 session |
+
+Part 1 alone is playable for both kids.
+
 
 ---
 
