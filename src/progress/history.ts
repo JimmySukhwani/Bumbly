@@ -46,7 +46,7 @@ export interface History {
 
 export const emptyHistory = (): History => ({ version: 1, sets: [] });
 
-const SUBJECTS = ['math', 'english'];
+const SUBJECTS = ['math', 'english', 'python'];
 const GRADES = ['prek', 'k', 'g1', 'g2', 'g3'];
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null);
 

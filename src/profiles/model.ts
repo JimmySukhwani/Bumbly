@@ -14,7 +14,7 @@ import {
 } from '../curriculum';
 import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
 
-export type Subject = 'math' | 'english';
+export type Subject = 'math' | 'english' | 'python';
 
 export interface MathSettings {
   /** What to practice: "addsub" (the settings below) or a Phase 8 topic such as "time" */
@@ -194,7 +194,7 @@ export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaul
     name: cleanName(k.name, `Kid ${index + 1}`),
     grade,
     color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
-    subject: k.subject === 'english' ? 'english' : 'math',
+    subject: k.subject === 'english' || k.subject === 'python' ? k.subject : 'math',
     math: normalizeMath(k.math, grade, c),
     english: normalizeEnglish(k.english, grade, c),
   };

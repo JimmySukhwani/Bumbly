@@ -32,7 +32,7 @@ export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, on
           <h1 className="brand-name">Bumbly</h1>
         </div>
         <div className="subject-switch" role="group" aria-label="Subject">
-          {(['math', 'english'] as const).map((s) => (
+          {(['math', 'english', 'python'] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -40,7 +40,7 @@ export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, on
               aria-pressed={activeKid.subject === s}
               onClick={() => onSubject(s)}
             >
-              {s === 'math' ? 'Math' : 'English'}
+              {s === 'math' ? 'Math' : s === 'english' ? 'English' : 'Python'}
             </button>
           ))}
         </div>

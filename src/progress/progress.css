@@ -79,6 +79,10 @@
   background: var(--english);
   border-color: var(--english);
 }
+.pg-filter.pg-python[aria-pressed='true'] {
+  background: var(--python);
+  border-color: var(--python);
+}
 .pg-device-note {
   margin-left: auto;
   font-size: 13px;
@@ -176,6 +180,9 @@
 }
 .pg-english {
   --series: var(--english);
+}
+.pg-python {
+  --series: var(--python);
 }
 .pg-all {
   --series: var(--all);

@@ -8,6 +8,7 @@
   --chip-line: #c9d3e6;
   --math: #2457d6;
   --english: #7a3dd1;
+  --python: #0e7c86;
   --action: #ff9f43;
   --focus: #ff9f43;
   --radius-card: 28px;
@@ -29,6 +30,12 @@
   --panel: #2a1a4a;
   --panel-label: #cdb8f2;
   --panel-text: #e2d8f5;
+}
+.theme-python {
+  --accent: var(--python);
+  --panel: #10333a;
+  --panel-label: #9fd8de;
+  --panel-text: #d2eef1;
 }
 
 * {
@@ -127,6 +134,9 @@ p {
 }
 .subject-english[aria-pressed='true'] {
   background: var(--english);
+}
+.subject-python[aria-pressed='true'] {
+  background: var(--python);
 }
 .curriculum-chip {
   font-size: 13px;

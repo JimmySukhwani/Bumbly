@@ -28,9 +28,15 @@ import { ProgressScreen } from './progress/ProgressScreen';
 import { useHistory } from './progress/useHistory';
 import { WorksheetScreen } from './worksheet/WorksheetScreen';
 import { activeKid } from './profiles/reducer';
+import { nodeById } from './python/course';
+import { kidPython } from './python/progress';
+import { LessonScreen } from './python/ui/LessonScreen';
+import { PythonMap } from './python/ui/PythonMap';
+import { usePython } from './python/usePython';
+import { unlockGameSound } from './games/sound';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game' | 'lesson';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
@@ -43,6 +49,8 @@ export default function App() {
   const subject = kid.subject;
   const { history, record, clear } = useHistory();
   const fb = useFeedback();
+  const py = usePython();
+  const [lessonId, setLessonId] = useState('bee-1');
   const topicNow = () => (subject === 'math' ? mathTopic(kid.math, kid.grade) : englishTopic(kid.english));
   const onSetDone = (o: SetOutcome) => {
     record(buildRecord({ ...o, ...topicNow(), kidId: kid.id, subject, endedAt: Date.now() }));
@@ -100,6 +108,25 @@ export default function App() {
         ) : (
           <BubblePop {...props} mode={game === 'letters' ? 'letters' : 'math'} />
         )}
+      </div>
+    );
+  }
+
+  if (screen === 'lesson') {
+    const node = nodeById(lessonId)!;
+    const label = `Python · ${node.unit.title} · ${node.review ? 'Review' : node.lesson!.title}`;
+    return (
+      <div className="app theme-python practice-app">
+        <LessonScreen
+          key={lessonId}
+          nodeId={lessonId}
+          autoRead={kid.grade === 'prek' || kid.grade === 'k'}
+          onFinished={() => py.finish(kid.id, lessonId)}
+          onSetDone={(o: SetOutcome) =>
+            record(buildRecord({ ...o, grade: kid.grade, topic: `python:${lessonId}`, label, kidId: kid.id, subject: 'python', endedAt: Date.now() }))
+          }
+          onExit={() => setScreen('setup')}
+        />
       </div>
     );
   }
@@ -173,6 +200,21 @@ export default function App() {
         </p>
       )}
 
+      {subject === 'python' ? (
+        <main className="main main-python">
+          <PythonMap
+            kidName={kid.name}
+            progress={kidPython(py.data, kid.id)}
+            onStart={(id) => {
+              // Inside the tap, so sound and speech can play on iPad.
+              primeSpeech();
+              unlockGameSound();
+              setLessonId(id);
+              setScreen('lesson');
+            }}
+          />
+        </main>
+      ) : (
       <main className="main">
         {subject === 'math' ? (
           <MathSetup settings={kid.math} grade={kid.grade} onChange={(patch) => dispatch({ type: 'updateMath', patch })} />
@@ -189,6 +231,7 @@ export default function App() {
             setPickingGame(true);
           }} />
       </main>
+      )}
 
       {pickingGame && (
         <GameDialog

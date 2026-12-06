@@ -7,6 +7,8 @@ import type { History, SetRecord } from './history';
 import { ago, kidStats, nextStep, type DayStats, type SubjectFilter, type TopicStats, type WeekStats } from './stats';
 import './progress.css';
 
+const SUBJECT_NAME = { math: 'Math', english: 'English', python: 'Python' } as const;
+
 interface Props {
   kids: Kid[];
   initialKidId: string;
@@ -46,9 +48,9 @@ export function ProgressScreen({ kids, initialKidId, history, onClear, onBack }:
       </header>
 
       <div className="pg-filters" role="group" aria-label="Subject">
-        {(['all', 'math', 'english'] as const).map((s) => (
+        {(['all', 'math', 'english', 'python'] as const).map((s) => (
           <button key={s} type="button" className={`pg-filter pg-${s}`} aria-pressed={subject === s} onClick={() => setSubject(s)}>
-            {s === 'all' ? 'All' : s === 'math' ? 'Math' : 'English'}
+            {s === 'all' ? 'All' : SUBJECT_NAME[s]}
           </button>
         ))}
         <span className="pg-device-note">Saved on this device only</span>
@@ -57,7 +59,7 @@ export function ProgressScreen({ kids, initialKidId, history, onClear, onBack }:
       {empty ? (
         <section className="pg-card pg-empty">
           <span aria-hidden="true">🐝</span>
-          <h2>No practice yet{subject === 'all' ? '' : ` in ${subject === 'math' ? 'Math' : 'English'}`}</h2>
+          <h2>No practice yet{subject === 'all' ? '' : ` in ${SUBJECT_NAME[subject]}`}</h2>
           <p>When {kid.name} finishes a set, it shows up here: how much, how it went, and what to practice next.</p>
         </section>
       ) : (
