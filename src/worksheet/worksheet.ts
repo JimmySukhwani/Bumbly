@@ -6,7 +6,7 @@ import { generateEnglishSet } from '../english/generator';
 import { sayText } from '../english/helpers';
 import type { EnglishQuestion, Passage } from '../english/types';
 import { formatNumber, generateSet, type MathQuestion } from '../math/generator';
-import type { Kid } from '../profiles/model';
+import { strategyLabel, type Kid } from '../profiles/model';
 import { assignStrategies, type ViewStrategy } from '../practice/session';
 import { englishTopic, mathTopic } from '../progress/labels';
 import { ADD_SUB, generateTopicSet } from '../topics/registry';
@@ -118,12 +118,12 @@ const gradeName = (id: string) => curriculum.grades.find((g) => g.id === id)?.na
 export function mathWorksheet(kid: Kid, seed: number): Worksheet {
   const m = kid.math;
   const qs = generateSet({ ...m, seed });
-  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, kid.grade);
+  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, kid.grade, m.mixOf);
   let list = qs.map((q, i) => ({ q, strategy: strategies[i] }));
   // A mixed sheet groups each kind together, so same-size problems fill whole rows.
   if (m.strategy === 'mix') list = [...list].sort((x, y) => MIX_ORDER.indexOf(x.strategy) - MIX_ORDER.indexOf(y.strategy));
   const items: MathItem[] = list.map(({ q, strategy }, i) => ({ kind: 'math', n: i + 1, q, strategy, size: strategy === 'blocks' && Math.max(q.a, q.b) >= 100 ? 'full' : MATH_SIZE[strategy] }));
-  const strategy = curriculum.math.strategies.find((s) => s.id === m.strategy)?.label ?? '';
+  const strategy = strategyLabel(m);
   return {
     subject: 'math',
     title: mathTopic(m, kid.grade).label,

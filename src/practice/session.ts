@@ -47,20 +47,24 @@ export function strategiesFor(level: LevelId, grade?: GradeId): ViewStrategy[] {
     .map((s) => s.id as ViewStrategy);
 }
 
-/** Picks the strategy for each question. "Mix" rotates through every strategy that fits the level. */
-export function assignStrategies(strategy: StrategyId, level: LevelId, count: number, seed: number, grade?: GradeId): ViewStrategy[] {
+/**
+ * Picks the strategy for each question. "Mix" spreads the questions evenly over the strategies picked
+ * (mixOf), or over every strategy that fits the level when none are picked ("Mixed").
+ */
+export function assignStrategies(strategy: StrategyId, level: LevelId, count: number, seed: number, grade?: GradeId, mixOf: StrategyId[] = []): ViewStrategy[] {
   const fits = strategiesFor(level, grade);
   if (strategy !== 'mix') {
     const s = fits.includes(strategy) ? strategy : (fits[0] ?? 'stack');
     return Array(count).fill(s);
   }
-  const order = shuffle(seededRng(seed ^ 0x5bd1e995), fits);
+  const chosen = fits.filter((s) => mixOf.includes(s));
+  const order = shuffle(seededRng(seed ^ 0x5bd1e995), chosen.length > 0 ? chosen : fits);
   return Array.from({ length: count }, (_, i) => order[i % order.length]);
 }
 
 export function startSession(m: MathSettings, seed: number, grade?: GradeId): Session {
   const qs = generateSet({ ...m, seed });
-  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, grade);
+  const strategies = assignStrategies(m.strategy, m.level, qs.length, seed, grade, m.mixOf);
   return fromQuestions(qs.map((q, i) => ({ q, strategy: strategies[i] })));
 }
 

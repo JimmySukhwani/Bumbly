@@ -3,7 +3,7 @@ import { generateTopicSet } from '../topics/registry';
 import { answerOf } from '../topics/session';
 import { englishReady, generateEnglishSet, sayText } from '../english/generator';
 import { formatNumber, generateSet } from '../math/generator';
-import { focusList, type EnglishSettings, type MathSettings } from './model';
+import { focusList, pickedStrategies, strategyLabel, type EnglishSettings, type MathSettings } from './model';
 
 export interface SetSummary {
   title: string;
@@ -13,7 +13,7 @@ export interface SetSummary {
 export function mathSummary(m: MathSettings, c: Curriculum = defaultCurriculum): SetSummary {
   const level = c.math.levels.find((l) => l.id === m.level)!;
   const op = c.math.operations.find((o) => o.id === m.operation)!;
-  const strategy = c.math.strategies.find((s) => s.id === m.strategy)!;
+  const strategy = strategyLabel(m, c);
   const regroup = {
     off: 'No making or breaking a ten',
     on:
@@ -26,7 +26,7 @@ export function mathSummary(m: MathSettings, c: Curriculum = defaultCurriculum):
   }[m.regroup];
   return {
     title: `${m.count} questions of ${m.regroup === 'off' && level.digitsNoTen ? level.digitsNoTen : level.digits} ${op.name}`,
-    detail: `${regroup} · Strategy: ${strategy.label} · Fits ${level.fits}`,
+    detail: `${regroup} · Strateg${pickedStrategies(m) === 'all' || pickedStrategies(m).length > 1 ? 'ies' : 'y'}: ${strategy} · Fits ${level.fits}`,
   };
 }
 

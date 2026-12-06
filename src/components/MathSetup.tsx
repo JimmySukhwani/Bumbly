@@ -1,5 +1,5 @@
 import { curriculum, type GradeId } from '../curriculum';
-import { levelsForGrade, regroupForGrade, strategiesForGrade, type MathSettings } from '../profiles/model';
+import { levelsForGrade, pickedStrategies, regroupForGrade, strategiesForGrade, toggleStrategy, type MathSettings } from '../profiles/model';
 import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
 import { Choice, ChoiceGroup } from './Choice';
 import { StrategyIcon } from './Icons';
@@ -74,6 +74,7 @@ function AddSubSettings({ m, grade, onChange }: { m: MathSettings; grade: GradeI
   const levels = levelsForGrade(grade);
   const strategies = strategiesForGrade(grade);
   const showRegroup = regroupForGrade(grade);
+  const picked = pickedStrategies(m);
   // "Easy only", "Easy and Medium", "Up to Hard", from the levels this grade sees.
   const fitNote = (fitsLevels: string[]) => {
     const names = levels.filter((l) => fitsLevels.includes(l.id)).map((l) => l.label);
@@ -118,12 +119,13 @@ function AddSubSettings({ m, grade, onChange }: { m: MathSettings; grade: GradeI
         )}
       </ChoiceGroup>
 
-      <ChoiceGroup id="m-strategy" title="4. Strategy">
+      <ChoiceGroup id="m-strategy" title={<>4. Strategy <span className="group-hint">tap one or more</span></>}>
         <div className="grid grid-4">
           {strategies.map((s) => {
             const fits = s.levels.includes(m.level);
+            const on = s.id === 'mix' ? picked === 'all' : picked !== 'all' && picked.includes(s.id);
             return (
-              <Choice key={s.id} className="strategy" selected={m.strategy === s.id} disabled={!fits} onSelect={() => onChange({ strategy: s.id })}>
+              <Choice key={s.id} className="strategy" selected={on} disabled={!fits} onSelect={() => onChange(toggleStrategy(m, s.id))}>
                 <StrategyIcon id={s.id} />
                 <span className="strategy-text">
                   <span>{s.label}</span>

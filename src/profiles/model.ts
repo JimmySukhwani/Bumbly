@@ -25,6 +25,8 @@ export interface MathSettings {
   level: LevelId;
   regroup: RegroupId;
   strategy: StrategyId;
+  /** With strategy "mix": the strategies picked (2 or more). Empty or missing: every strategy that fits ("Mixed"). */
+  mixOf?: StrategyId[];
   count: QuestionCount;
 }
 
@@ -100,7 +102,7 @@ export function normalizeEnglish(
 
 export function defaultMath(grade: GradeId, c: Curriculum = defaultCurriculum): MathSettings {
   const d = c.math.defaults[grade];
-  return { topic: ADD_SUB, focus: '', operation: 'add', level: d.level, regroup: d.regroup, strategy: d.strategy, count: 20 };
+  return { topic: ADD_SUB, focus: '', operation: 'add', level: d.level, regroup: d.regroup, strategy: d.strategy, mixOf: [], count: 20 };
 }
 
 export function strategyFits(strategy: StrategyId, level: LevelId, c: Curriculum = defaultCurriculum): boolean {
@@ -138,6 +140,17 @@ export function normalizeMath(
   let strategy = isOneOf(input?.strategy, m.strategies.map((s) => s.id)) ? input!.strategy! : d.strategy;
   // A strategy that does not fit (ten frames at Hard, stacking in Pre-K) falls back to one that does.
   if (!usable(strategy)) strategy = usable(d.strategy) ? d.strategy : (fit.strategies.find(usable) ?? 'stack');
+  // Several strategies picked: keep the ones that still fit, in curriculum order.
+  let mixOf: StrategyId[] = [];
+  if (strategy === 'mix' && Array.isArray(input?.mixOf) && input!.mixOf!.length > 0) {
+    mixOf = m.strategies.map((s) => s.id).filter((id) => id !== 'mix' && input!.mixOf!.includes(id) && usable(id));
+    if (mixOf.length === 1) {
+      strategy = mixOf[0];
+      mixOf = [];
+    } else if (mixOf.length === 0) {
+      strategy = usable(d.strategy) && d.strategy !== 'mix' ? d.strategy : (fit.strategies.find((s) => s !== 'mix' && usable(s)) ?? 'stack');
+    }
+  }
   const topics = topicsForGrade(grade, c).map((t) => t.id);
   const topic = isOneOf(input?.topic, topics) ? input!.topic! : ADD_SUB;
   const focusIds = topic === ADD_SUB ? [] : topicFocusList(topic, grade, c).map((f) => f.id);
@@ -150,8 +163,35 @@ export function normalizeMath(
     level,
     regroup,
     strategy,
+    mixOf,
     count: isOneOf(input?.count, m.counts) ? input!.count! : d.count,
   };
+}
+
+/** The strategies picked, for labels: ['frame', 'line'], or 'all' for Mixed. */
+export function pickedStrategies(m: Pick<MathSettings, 'strategy' | 'mixOf'>): StrategyId[] | 'all' {
+  if (m.strategy !== 'mix') return [m.strategy];
+  return m.mixOf && m.mixOf.length > 0 ? m.mixOf : 'all';
+}
+
+/**
+ * Tapping a strategy chip: "Mixed" picks every strategy; any other chip is added or taken away,
+ * so a parent can pick a few. The last one picked cannot be taken away.
+ */
+export function toggleStrategy(m: Pick<MathSettings, 'strategy' | 'mixOf'>, id: StrategyId): Pick<MathSettings, 'strategy' | 'mixOf'> {
+  if (id === 'mix') return { strategy: 'mix', mixOf: [] };
+  const now = pickedStrategies(m);
+  const list = now === 'all' ? [] : now;
+  const next = list.includes(id) ? list.filter((s) => s !== id) : [...list, id];
+  if (next.length === 0) return { strategy: m.strategy, mixOf: m.mixOf ?? [] };
+  return next.length === 1 ? { strategy: next[0], mixOf: [] } : { strategy: 'mix', mixOf: next };
+}
+
+/** "Ten frames", "Ten frames + Number line", or "Mixed". */
+export function strategyLabel(m: Pick<MathSettings, 'strategy' | 'mixOf'>, c: Curriculum = defaultCurriculum): string {
+  const p = pickedStrategies(m);
+  if (p === 'all') return 'Mixed';
+  return p.map((id) => c.math.strategies.find((s) => s.id === id)?.label ?? id).join(' + ');
 }
 
 // ---------- Kids ----------

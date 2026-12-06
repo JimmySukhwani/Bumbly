@@ -67,6 +67,7 @@ A place to scribble while solving, with a finger, an Apple Pencil, a stylus or a
 
 - **Make or break a ten** (carrying or borrowing): Off / On / Mixed.
 - **Strategies:** Ten frames, Number bonds, Number line, Number blocks, Stacking, Word problems, Mix.
+  - **Pick one or more** (✅ done): tap several strategies (for example Number bonds + Stacking + Word problems) and the questions are shared evenly among them, on screen and on the worksheet. "Mixed (all)" uses every strategy that fits the level. Strategies that do not fit a new level are dropped.
   - Ten frames and number bonds are added because Georgia K–1 teaches "making 10".
   - Georgia does not require the standard column method (Stacking) in K–3. The app keeps it, as one strategy among several.
 
