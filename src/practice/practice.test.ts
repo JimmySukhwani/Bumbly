@@ -215,14 +215,14 @@ test('make-a-ten hints split the number to reach 10', () => {
   );
   assert.equal(
     hintFor(makeQuestion(13, 5, '-'), 'frame'),
-    'Get to 10 first: 13 − 3 = 10. Then take away 2 more: 10 − 2 = 8.',
+    'Take from ten: 13 is 10 and 3. 10 − 5 = 5, then 5 + 3 = 8. Or get to 10 first: 13 − 3 = 10, then 10 − 2 = 8.',
   );
   assert.equal(hintFor(makeQuestion(6, 4, '+'), 'frame'), '6 and 4 make 10!');
 });
 
 test('stacking hints work ones first and name breaking across a zero', () => {
-  assert.match(hintFor(makeQuestion(47, 38, '+'), 'stack'), /^Ones first: 7 \+ 8 = 15\. That makes a ten!/);
-  assert.match(hintFor(makeQuestion(52, 17, '-'), 'stack'), /2 is less than 7, so break a ten\. 12 − 7 = 5/);
+  assert.match(hintFor(makeQuestion(47, 38, '+'), 'stack'), /^Ones first: 7 \+ 8 = 15\. That makes a new ten \(compose a ten\)!/);
+  assert.match(hintFor(makeQuestion(52, 17, '-'), 'stack'), /2 is less than 7, so break a ten \(decompose a ten into 10 ones\)\. 12 − 7 = 5/);
   assert.equal(
     hintFor(makeQuestion(503, 186, '-'), 'stack'),
     'The ones need more, but there are 0 tens. Break 1 hundred into 10 tens first. Then break 1 ten into 10 ones.',

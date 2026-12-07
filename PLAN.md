@@ -100,6 +100,35 @@ Only choices that fit the kid's grade are shown; the rest are hidden, not greyed
 - A saved setting that no longer fits (for example, a Pre-K kid saved on Hard) moves to the grade's default.
 - About 1 hour.
 
+### 3d. Eureka Math² alignment (grades 1–3, checked 2026-12-06)
+
+Forsyth County teaches math with **Eureka Math²**. Bumbly follows Georgia's standards, which Eureka also has to cover, so the topics match grade for grade. Great Minds' "Georgia's K–12 Mathematics Standards Correlation to Eureka Math² (2027)" guides for grades 1–3 were compared with Bumbly, standard by standard. Gaps found and closed (Part 0 of the grade 4–5 plan):
+
+| Gap | Grade | Now in Bumbly |
+|---|---|---|
+| Only "a + b = ?"; never the missing part or start | 1–3 | **Number sentences**: Find the missing number (8 + ? = 13, ? − 4 = 9, ? + 100 = 523); a letter for the unknown in grade 3 (345 + n = 812, 24 ÷ n = 6) |
+| True or false, the meaning of = | 1–3 | True or false? (7 + 2 = 10 − 1; 3 × 4 = 6 + 6; (2 × 3) × 4 = 2 × (3 × 4)) |
+| Three addends, related facts, fact families | 1, 3 | Add three numbers (make ten first); Related facts; Fact families |
+| Break apart and distribute | 3 | 7 × 6 = 5 × 6 + 2 × 6 |
+| Adding tens, up to four 2-digit numbers | 1–2 | Add and take away tens; Add up to four numbers |
+| Story types: change, start, part unknown; compare (difference, bigger, smaller); two-step | 1–3 | **Story problems**, each with a tape diagram; two-step (grade 3 with all four operations) |
+| Count across a hundred, order 3 numbers, unit form, word form | 2–3 | Count across a hundred; Order three numbers; Unit form; Standard, expanded, unit and word form |
+| Centimeters and meters, feet and yards, lengths on a measuring tape | 2 | Centimeters, meters, feet and yards |
+| Customary relative size | 3 | Cups, quarts, feet and pounds |
+| Elapsed hours on a time line; start time unknown | 1, 3 | How many hours?; When did it start? |
+| Tally charts; line plots with halves and quarters | 1, 3 | Tally charts; Line plots |
+| Solid shapes, putting shapes together | 1 | Solid shapes; Put shapes together |
+| Right angles and parallel sides; equal shares that look different | 2 | Right angles and parallel sides; Equal shares |
+| Perpendicular, faces of solids, L-shape area, same perimeter with different area | 3 | Parallel, perpendicular and faces; Area of L shapes; Same perimeter, different area |
+| Fractions of a group, wholes as fractions | 3 | Fractions of a group; Wholes as fractions |
+| Fewest coins | 2 | Fewest coins |
+| Repeating (core of 3) and shrinking patterns | 1 | Repeating patterns; Shrinking patterns |
+
+- Counting back to 120 (1.NR.1.1) was already in "Count to 120" (40% of its questions count back).
+- **Eureka's words in hints**, next to Georgia's: take from ten, make the next ten, compensation, compose and decompose a ten, Read–Draw–Write, tape diagram, break apart and distribute.
+- Not added: timed fact sprints (2.NR.2.1 fluency) and a digital clock face. Bubble Pop and Bee Beats already practice quick facts.
+- No Eureka lessons, problems or pictures were copied; every question and picture is made fresh.
+
 ---
 
 ## 4. English (ELA)
@@ -279,6 +308,8 @@ Part 1 alone is playable for both kids.
 
 - Georgia K-12 ELA Standards, K–2 and 3–5 (Cobb County copies of the state documents, approved May 2023): https://media.cobbk12.org/media/WWWCobb/medialib/k-2-ela-standards-2025-2026.a2bc94114216.pdf and https://media.cobbk12.org/media/WWWCobb/medialib/3-5-ela-standards-2025-2026.1b3c56114217.pdf
 - Georgia K-12 Mathematics Standards: GaDOE grade-level overviews and curriculum maps (2023), and Cobb County grade-level math frameworks. Section 3b checked against the standards text, K–3 (Common Planner copies of "Georgia's K-12 Mathematics Standards, implementation SY2023-2024"): https://www.commonplanner.com/standards/georgia-172f1305/mathematics/grade-k-9edcb4e4 , .../grade-1-f89a81bc , .../grade-2-49cdbf62 , .../grade-3-a1fa7abe
+- Great Minds, "Georgia's K–12 Mathematics Standards Correlation to Eureka Math² (2027)", grades 1–3 (section 3d): https://greatminds.org/hubfs/Alignment_Studies/EM2/2027/Georgia/EM2_2027_GA_G1_Alignment_Guide.pdf (and the same path with G2 and G3)
+- Georgia Math standards, grades 4 and 5 (Common Planner copies): https://www.commonplanner.com/standards/georgia-172f1305/mathematics/grade-4-c36e34bf and .../grade-5-ef084e0b. Georgia ELA standards, grades 4 and 5: https://www.commonplanner.com/standards/georgia-172f1305/english-language-arts/grade-4-db1c87e2 and .../grade-5-fc4a7ab8
 - Forsyth County Schools, Instructional Resources (ELA and Math K–5 resource lists, FY27): https://www.forsyth.k12.ga.us/district-services/teaching-learning/list-of-instructional-resources
 - GELDS (Pre-K): https://gelds.decal.ga.gov/
 - Georgia Public Broadcasting, ELA standards overview: https://www.gpb.org/education/learn/lets-learn-ga/instructional-support/english-language-arts

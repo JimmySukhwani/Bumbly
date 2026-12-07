@@ -8,3 +8,24 @@
 .ws-topic-visual .tv-tape {
   max-width: 300px;
 }
+.tv-tally {
+  max-width: 420px;
+}
+.tv-lineplot {
+  max-width: 560px;
+}
+.tv-lshape {
+  max-width: 380px;
+}
+.tv-tally.small,
+.tv-lineplot.small,
+.tv-lshape.small {
+  max-width: 170px;
+}
+.ws-topic-visual .tv-tally,
+.ws-topic-visual .tv-lshape {
+  max-width: 280px;
+}
+.ws-topic-visual .tv-lineplot {
+  max-width: 420px;
+}

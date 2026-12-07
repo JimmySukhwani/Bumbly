@@ -89,7 +89,16 @@ export type Visual =
    * text is its label ("?" for the unknown). total: a bracket over the first bar.
    * Two rows compare: the shorter row shows the difference as a dashed "?" part.
    */
-  | { kind: 'tape'; rows: { label?: string; parts: { n: number; text: string; gap?: boolean }[] }[]; total?: string };
+  | { kind: 'tape'; rows: { label?: string; parts: { n: number; text: string; gap?: boolean }[] }[]; total?: string }
+  /** A tally chart: each row shows n as tally marks (groups of five). */
+  | { kind: 'tally'; title: string; rows: { label: string; emoji?: string; n: number }[] }
+  /**
+   * A line plot from min to max with a tick every 1/denom; X marks stacked above.
+   * marks: each X's value, in units of 1/denom (so with denom 4, 9 means 2 1/4).
+   */
+  | { kind: 'lineplot'; title: string; unit: string; min: number; max: number; denom: 1 | 2 | 4; marks: number[] }
+  /** An L shape: a w × h rectangle with a cw × ch corner cut from the top right. Sides labelled, not to scale. */
+  | { kind: 'lshape'; w: number; h: number; cw: number; ch: number; unit: string };
 
 export type VisualKind = Visual['kind'];
 

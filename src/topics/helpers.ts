@@ -139,3 +139,12 @@ export function near(rng: Rng, right: number, count: number, spread = 3, min = 0
   }
   return [...out];
 }
+
+/** 9 quarters -> "2 1/4"; 4 halves -> "2". */
+export function mixedLabel(units: number, denom: number): string {
+  const whole = Math.floor(units / denom);
+  const rest = units % denom;
+  if (rest === 0) return String(whole);
+  const [n, d] = denom === 4 && rest === 2 ? [1, 2] : [rest, denom];
+  return whole ? `${whole} ${n}/${d}` : `${n}/${d}`;
+}

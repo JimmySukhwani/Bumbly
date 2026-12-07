@@ -3,7 +3,7 @@ import type { Visual } from '../types';
 import { BlocksView, MoneyView, PairsView } from './a';
 import { BarGraphView, LengthsView, PicGraphView, RulerView, ShapeView, SymmetryView, UnitsView } from './b';
 import { GridView, PolygonView, RectView } from './c';
-import { TapeView } from './d';
+import { LinePlotView, LShapeView, TallyView, TapeView } from './d';
 import { ArrayView, ClockView, EqualGroupsView, NumberLineView, ObjectsView, PartsView, SceneView, SequenceView, TenFramesView } from './core';
 import './visuals.css';
 
@@ -56,5 +56,11 @@ export function VisualView({ v, small }: { v: Visual; small?: boolean }) {
       return <PolygonView v={v} small={small} />;
     case 'tape':
       return <TapeView v={v} small={small} />;
+    case 'tally':
+      return <TallyView v={v} small={small} />;
+    case 'lineplot':
+      return <LinePlotView v={v} small={small} />;
+    case 'lshape':
+      return <LShapeView v={v} small={small} />;
   }
 }

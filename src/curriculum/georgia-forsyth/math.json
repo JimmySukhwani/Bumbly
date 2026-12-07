@@ -392,6 +392,12 @@
             "id": "next-120",
             "label": "Count to 120"
           }
+        ],
+        "g2": [
+          {
+            "id": "count-across",
+            "label": "Count across a hundred"
+          }
         ]
       }
     },
@@ -421,6 +427,10 @@
           {
             "id": "compare-1000",
             "label": "< = > to 1,000"
+          },
+          {
+            "id": "order-3",
+            "label": "Order three numbers"
           }
         ],
         "g3": [
@@ -457,12 +467,20 @@
           {
             "id": "hundred-more",
             "label": "10 or 100 more or less"
+          },
+          {
+            "id": "unit-form",
+            "label": "Unit form"
           }
         ],
         "g3": [
           {
             "id": "thousands",
             "label": "Value of a digit"
+          },
+          {
+            "id": "forms-4",
+            "label": "Standard, expanded, unit and word form"
           }
         ]
       }
@@ -549,6 +567,14 @@
           {
             "id": "equivalent",
             "label": "Equivalent fractions"
+          },
+          {
+            "id": "fraction-set",
+            "label": "Fractions of a group"
+          },
+          {
+            "id": "whole-fractions",
+            "label": "Wholes as fractions"
           }
         ]
       }
@@ -573,6 +599,10 @@
           {
             "id": "hour-half",
             "label": "Hour and half hour"
+          },
+          {
+            "id": "elapsed-hours",
+            "label": "How many hours?"
           }
         ],
         "g2": [
@@ -597,6 +627,10 @@
           {
             "id": "elapsed",
             "label": "Elapsed time"
+          },
+          {
+            "id": "start-time",
+            "label": "When did it start?"
           }
         ]
       }
@@ -637,6 +671,10 @@
           {
             "id": "money-story",
             "label": "Money word problems"
+          },
+          {
+            "id": "fewest-coins",
+            "label": "Fewest coins"
           }
         ]
       }
@@ -675,6 +713,10 @@
           {
             "id": "unit-choice",
             "label": "Inches, feet or yards?"
+          },
+          {
+            "id": "metric",
+            "label": "Centimeters, meters, feet and yards"
           }
         ],
         "g3": [
@@ -685,6 +727,10 @@
           {
             "id": "volume-mass",
             "label": "Liquid volume and mass"
+          },
+          {
+            "id": "customary",
+            "label": "Cups, quarts, feet and pounds"
           }
         ]
       }
@@ -717,6 +763,14 @@
           {
             "id": "halves-fourths",
             "label": "Halves and fourths"
+          },
+          {
+            "id": "solid-shapes",
+            "label": "Solid shapes"
+          },
+          {
+            "id": "compose",
+            "label": "Put shapes together"
           }
         ],
         "g2": [
@@ -731,6 +785,14 @@
           {
             "id": "symmetry",
             "label": "Line of symmetry"
+          },
+          {
+            "id": "attributes-2",
+            "label": "Right angles and parallel sides"
+          },
+          {
+            "id": "equal-shares-2",
+            "label": "Equal shares"
           }
         ],
         "g3": [
@@ -741,6 +803,10 @@
           {
             "id": "symmetry-3",
             "label": "Lines of symmetry"
+          },
+          {
+            "id": "lines-3",
+            "label": "Parallel, perpendicular and faces"
           }
         ]
       }
@@ -765,6 +831,10 @@
           {
             "id": "picture-graph",
             "label": "Picture graphs"
+          },
+          {
+            "id": "tally",
+            "label": "Tally charts"
           }
         ],
         "g2": [
@@ -781,6 +851,10 @@
           {
             "id": "scaled",
             "label": "Scaled graphs"
+          },
+          {
+            "id": "line-plot",
+            "label": "Line plots"
           }
         ]
       }
@@ -805,6 +879,14 @@
           {
             "id": "grow",
             "label": "Growing patterns"
+          },
+          {
+            "id": "repeat-4",
+            "label": "Repeating patterns"
+          },
+          {
+            "id": "shrink",
+            "label": "Shrinking patterns"
           }
         ],
         "g2": [
@@ -841,6 +923,14 @@
           {
             "id": "missing-side",
             "label": "Missing side"
+          },
+          {
+            "id": "same-perimeter",
+            "label": "Same perimeter, different area"
+          },
+          {
+            "id": "composite-area",
+            "label": "Area of L shapes"
           }
         ]
       }

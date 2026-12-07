@@ -8,6 +8,7 @@ import { makers as area } from './makers/area';
 import { makers as compare } from './makers/compare';
 import { makers as count } from './makers/count';
 import { makers as fractions } from './makers/fractions';
+import { makers as gaps } from './makers/gaps';
 import { makers as graphs } from './makers/graphs';
 import { makers as measure } from './makers/measure';
 import { makers as money } from './makers/money';
@@ -44,6 +45,7 @@ export const MAKERS: Record<string, Maker> = {
   ...round,
   ...sentences,
   ...stories,
+  ...gaps,
 };
 
 /** Focus list for a topic in a grade, keeping only focuses that have a maker. */

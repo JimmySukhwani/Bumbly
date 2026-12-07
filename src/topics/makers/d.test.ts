@@ -141,3 +141,120 @@ test('two-step stories: each step is right and the last one is the answer', () =
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0);
   }
 });
+
+// ---------- the smaller gaps (gaps.ts) ----------
+import { makers as gaps, numberWords } from './gaps';
+const G = (id: string, n = 300, seed = 11) => {
+  const rng = seededRng(seed);
+  return Array.from({ length: n }, () => gaps[id](rng));
+};
+const rightText = (q: TopicQuestion) => (q.kind === 'pick' ? q.options[q.answer].text ?? q.options[q.answer].id : String(q.answer));
+
+test('gaps: counting across a hundred, ordering, unit form and the four forms', () => {
+  for (const q of G('count-across')) {
+    if (q.visual?.kind !== 'sequence' || q.kind !== 'number') continue;
+    const items = q.visual.items;
+    const i = items.indexOf('?');
+    const known = items.map((x, k) => [k, Number(x)] as const).filter(([, v]) => !Number.isNaN(v));
+    const [[k0, v0], [k1, v1]] = known;
+    const step = (v1 - v0) / (k1 - k0);
+    assert.equal(Math.abs(step), 1);
+    assert.equal(q.answer, v0 + (i - k0) * step);
+  }
+  for (const q of G('order-3')) {
+    const ns = rightText(q).split(', ').map((x) => Number(x.replace(/,/g, '')));
+    assert.deepEqual(ns, [...ns].sort((a, b) => a - b));
+  }
+  for (const q of G('unit-form')) {
+    if (q.kind !== 'number') continue;
+    const m = /^(\d+) hundreds? (?:(\d+) tens? )?(?:(\d+) ones?)? ?=/.exec(q.prompt.text)!;
+    assert.equal(q.answer, Number(m[1]) * 100 + Number(m[2] ?? 0) * 10 + Number(m[3] ?? 0), q.prompt.text);
+  }
+  assert.equal(numberWords(4305), 'four thousand, three hundred five');
+  assert.equal(numberWords(7016), 'seven thousand sixteen');
+  assert.equal(numberWords(2990), 'two thousand, nine hundred ninety');
+});
+
+test('gaps: units, hours and start times are right', () => {
+  for (const q of G('customary')) {
+    if (q.kind !== 'number') continue;
+    const each: Record<string, number> = { 'foot inches': 12, 'yard feet': 3, 'pint cups': 2, 'quart pints': 2, 'quart cups': 4, 'gallon quarts': 4, 'pound ounces': 16 };
+    const m = /^(\d+) (\w+) = \? (\w+)$/.exec(q.prompt.text)!;
+    const big = { feet: 'foot', yards: 'yard', pints: 'pint', quarts: 'quart', gallons: 'gallon', pounds: 'pound' }[m[2]] ?? m[2];
+    assert.equal(q.answer, Number(m[1]) * each[`${big} ${m[3]}`], q.prompt.text);
+  }
+  for (const q of G('elapsed-hours')) {
+    const [s, e] = [...q.prompt.text.matchAll(/(\d+):00/g)].map((x) => Number(x[1]));
+    if (q.kind === 'number') assert.equal(q.answer, e - s);
+  }
+  for (const q of G('start-time')) {
+    const m = /ended at (\d+):(\d+)\. It lasted (\d+) minutes/.exec(q.prompt.text)!;
+    const at = (h: number, mm: number) => (h <= 6 ? h + 12 : h) * 60 + mm;
+    const end = at(Number(m[1]), Number(m[2]));
+    const [h, mm] = rightText(q).split(':').map(Number);
+    assert.equal(end - at(h, mm), Number(m[3]), q.prompt.text);
+  }
+});
+
+test('gaps: tally charts, line plots, area and perimeter are right', () => {
+  for (const q of G('tally')) {
+    if (q.visual?.kind !== 'tally' || q.kind !== 'number') continue;
+    const rows = q.visual.rows;
+    const t = q.prompt.text;
+    if (t === 'How many in all?') assert.equal(q.answer, rows.reduce((s, r) => s + r.n, 0));
+    else if (t.startsWith('How many more')) {
+      const [, a, b] = /chose (\w+) than (\w+)\?/.exec(t)!;
+      assert.equal(q.answer, rows.find((r) => r.label === a)!.n - rows.find((r) => r.label === b)!.n);
+    } else assert.equal(q.answer, rows.find((r) => t.includes(r.label))!.n);
+  }
+  for (const q of G('line-plot')) {
+    if (q.visual?.kind !== 'lineplot' || q.kind !== 'number') continue;
+    if (q.prompt.text.startsWith('How many things')) assert.equal(q.answer, q.visual.marks.length);
+  }
+  for (const q of G('composite-area')) {
+    if (q.visual?.kind !== 'lshape' || q.kind !== 'number') continue;
+    const { w, h, cw, ch } = q.visual;
+    assert.equal(q.answer, w * h - cw * ch);
+    assert.ok(cw < w && ch < h);
+  }
+  for (const q of G('same-perimeter')) {
+    if (q.kind === 'number') continue;
+    const [w1, h1, w2, h2] = q.prompt.text.match(/\d+/g)!.map(Number);
+    assert.equal(w1 + h1, w2 + h2, 'same perimeter');
+    assert.equal(rightText(q), `Rectangle ${w1 * h1 > w2 * h2 ? 'A' : 'B'}`);
+    assert.notEqual(w1 * h1, w2 * h2);
+  }
+});
+
+test('gaps: fractions, fewest coins and shrinking patterns are right', () => {
+  for (const q of G('fraction-set')) {
+    if (q.visual?.kind !== 'objects') continue;
+    const [a, b] = q.visual.groups;
+    assert.equal(rightText(q), `${a.n}/${a.n + b.n}`);
+  }
+  for (const q of G('whole-fractions')) {
+    if (q.kind !== 'number') continue;
+    const t = q.prompt.text;
+    let m = /^(\d+) = \?\/1$/.exec(t);
+    if (m) assert.equal(q.answer, Number(m[1]));
+    m = /^(\d+)\/(\d+) = \?$/.exec(t);
+    if (m) assert.equal(q.answer, Number(m[1]) / Number(m[2]));
+  }
+  const cents: Record<string, number> = { penny: 1, nickel: 5, dime: 10, quarter: 25 };
+  for (const q of G('fewest-coins')) {
+    if (q.kind !== 'pick') continue;
+    const target = Number(/(\d+)¢/.exec(q.prompt.text)![1]);
+    const sets = q.options.map((o) => (o.visual?.kind === 'money' ? o.visual.coins : []));
+    for (const s of sets) assert.equal(s.reduce((t, c) => t + cents[c], 0), target, 'every choice makes the amount');
+    const fewest = Math.min(...sets.map((s) => s.length));
+    assert.equal(sets[q.answer].length, fewest);
+    assert.equal(sets.filter((s) => s.length === fewest).length, 1, 'only one choice has the fewest');
+  }
+  for (const q of G('shrink')) {
+    if (q.visual?.kind !== 'sequence' || q.kind !== 'number') continue;
+    const items = q.visual.items.map((x) => (x === '?' ? q.answer : Number(x)));
+    const d = items[0] - items[1];
+    assert.ok(d > 0);
+    for (let i = 1; i < items.length; i++) assert.equal(items[i - 1] - items[i], d);
+  }
+});
