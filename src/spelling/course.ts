@@ -1,0 +1,562 @@
+// The Spelling Bee path. Each level teaches one spelling rule in four steps:
+// meet the rule, spot it, finish it, spell it. Each level ends with a Spelling Bee round.
+// Exercises are made fresh each time from the level's words.
+
+import { LETTER_SOUND } from '../english/bank';
+import { ALL_PICTURES } from '../english/helpers';
+import { shuffle, type Rng } from '../math/random';
+import { BAD, BLEND, BLOCK, CK, CVC, DIGRAPH, DOUBLE, MAGIC_E, TEAM_A, TEAM_E, TEAM_O, type SpellWord } from './words';
+
+// ---------- exercises ----------
+
+interface Base {
+  prompt: string;
+  /** Read aloud when the exercise opens, and on the speaker button */
+  say: string;
+  /** Short text for Progress when missed */
+  text: string;
+}
+
+/** A new rule, with example words to tap and hear. */
+export interface Rule extends Base {
+  kind: 'rule';
+  title: string;
+  examples: { w: string; parts: string[]; hi: number[]; emoji?: string }[];
+  /** Before and after, for magic e: cap → cape */
+  pairs?: { from: string; to: string }[];
+}
+
+export interface Option {
+  text?: string;
+  emoji?: string;
+  /** Spoken when tapped (picture choices) */
+  say?: string;
+}
+
+/** Pick one: a letter, a picture, a spelling, or the chunk that fills a gap. */
+export interface Choice extends Base {
+  kind: 'choice';
+  word: string;
+  emoji?: string;
+  /** A big letter shown as the question ("Which one starts with b?") */
+  letter?: string;
+  /** The word with a gap to fill: parts and the index of the gap */
+  gap?: { parts: string[]; at: number };
+  options: Option[];
+  right: number;
+  style: 'letters' | 'pictures' | 'words' | 'chunks';
+}
+
+/** Hear the word, then build it from tiles. */
+export interface Build extends Base {
+  kind: 'build';
+  word: string;
+  emoji?: string;
+  tiles: string[];
+  /** The tiles of the right answer, in order */
+  answer: string[];
+  /** A wrong spelling to fix, shown crossed out */
+  fix?: string;
+  /** Spelled letter by letter with no help: counts toward the honeycomb */
+  counts: boolean;
+}
+
+export type Exercise = Rule | Choice | Build;
+type WordMaker = (rng: Rng, word: SpellWord, unit: SpellUnit) => Exercise;
+
+const VOWELS = ['a', 'e', 'i', 'o', 'u'];
+const isVowel = (s: string) => VOWELS.includes(s);
+const uniq = <T,>(items: T[]) => [...new Set(items)];
+const join = (parts: string[], at: number, chunk: string) => parts.map((p, i) => (i === at ? chunk : p)).join('');
+
+// ---------- level 1: first sounds ----------
+
+/** Letters whose sound is easy to mix up with another letter's: never offered together. */
+const SOUND_ALIKE: Record<string, string> = { c: 'kqs', k: 'cq', q: 'ck', s: 'cz', z: 's', g: 'j', j: 'g', f: 'v', v: 'f', b: 'pd', p: 'b', d: 'bt', t: 'd', m: 'n', n: 'm' };
+const clash = (a: string, b: string) => a === b || (SOUND_ALIKE[a] ?? '').includes(b);
+
+/** Pictures whose first letter makes its usual sound (no "sh", no soft c). */
+export const FIRST_SOUND: SpellWord[] = ALL_PICTURES.filter((p) => p.first === LETTER_SOUND[p.w[0]] && p.w[0] !== 'x').map((p) => ({ w: p.w, parts: [p.w[0], p.w.slice(1)], emoji: p.emoji }));
+
+const firstLetter =
+  (n: number): WordMaker =>
+  (rng, word) => {
+    const l = word.w[0];
+    const others = shuffle(rng, 'bcdfghjklmnprstvwaeiou'.split('').filter((x) => !clash(l, x))).slice(0, n - 1);
+    const options = shuffle(rng, [l, ...others]);
+    return {
+      kind: 'choice',
+      prompt: 'What letter does it start with?',
+      say: `${word.w}. What letter does ${word.w} start with?`,
+      text: `${word.w} starts with ${l}`,
+      word: word.w,
+      emoji: word.emoji,
+      options: options.map((text) => ({ text })),
+      right: options.indexOf(l),
+      style: 'letters',
+    };
+  };
+
+const findPicture =
+  (n: number): WordMaker =>
+  (rng, word) => {
+    const l = word.w[0];
+    const others: SpellWord[] = [];
+    for (const p of shuffle(rng, FIRST_SOUND)) {
+      if (others.length >= n - 1) break;
+      if (!clash(l, p.w[0]) && !others.some((o) => o.w[0] === p.w[0])) others.push(p);
+    }
+    const options = shuffle(rng, [word, ...others]);
+    return {
+      kind: 'choice',
+      prompt: 'Which one starts with this letter?',
+      say: `Which picture starts with the letter ${l}?`,
+      text: `${l} is for ${word.w}`,
+      word: word.w,
+      letter: l,
+      options: options.map((o) => ({ emoji: o.emoji, say: o.w })),
+      right: options.indexOf(word),
+      style: 'pictures',
+    };
+  };
+
+// ---------- wrong spellings ----------
+
+const MAGIC_TEAM: Record<string, string[]> = { a: ['ai', 'ay'], i: ['ie', 'y_e'], o: ['oa', 'oe'], u: ['ue', 'oo'] };
+const TEAM_ALT: Record<string, string[]> = { ai: ['ay', 'ei'], ay: ['ai', 'ey', 'ae'], ee: ['ea', 'ie'], ea: ['ee', 'ie'], oa: ['ow', 'oe'], ow: ['oa', 'oe', 'o'] };
+const TEAM_VOWEL: Record<string, string> = { ai: 'a', ay: 'a', ee: 'e', ea: 'e', oa: 'o', ow: 'o' };
+const END_ALT: Record<string, string[]> = { ll: ['l', 'le', 'lle'], ss: ['s', 'se', 'sse'], ff: ['f', 'fe', 'ph'], zz: ['z', 'ze', 's'], ck: ['k', 'c', 'kk'] };
+const DIGRAPH_ALT: Record<string, string[]> = { sh: ['ch', 's', 'th'], ch: ['sh', 'c', 'tch'], th: ['t', 'f', 'sh', 'v', 'z'] };
+
+/** A swap that works on any word: c for k (not before e or i, where c goes soft). */
+function anyWrongs(word: SpellWord): string[] {
+  const c = word.parts.findIndex((p, i) => (p === 'c' || p === 'k') && !/^[eiy]/.test(word.parts[i + 1] ?? ''));
+  return c >= 0 ? [join(word.parts, c, word.parts[c] === 'c' ? 'k' : 'c')] : [];
+}
+
+export interface SpellUnit {
+  id: string;
+  emoji: string;
+  title: string;
+  about: string;
+  color: string;
+  words: SpellWord[];
+  /** The chunk the level is about, in a word */
+  focus: (word: SpellWord) => number;
+  /** Other chunks that could go in that spot (wrong ones) */
+  alts: (word: SpellWord, at: number) => string[];
+  /** Wrong spellings a child might write, best first */
+  wrongs: (word: SpellWord) => string[];
+  /** New-idea cards, one list per lesson */
+  /** `words`: the lesson uses only these (a part of the level's words) */
+  lessons: { id: string; title: string; rules: Rule[]; makers: WordMaker[]; words?: SpellWord[] }[];
+  /** The Spelling Bee round */
+  bee: WordMaker[];
+}
+
+/** Wrong spellings for a word in its level: never the word, a real word or another right spelling. */
+export function wrongSpellings(unit: SpellUnit, word: SpellWord): string[] {
+  const ok = (x: string) => x !== word.w && !BLOCK.has(x) && !BAD.has(x) && !ALL_WORDS.has(x);
+  // Magic e: the word without its e (cap for cape) is the mistake to learn from, even when it is a real word.
+  const noE = unit.id === 'magic-e' ? word.w.slice(0, -1) : '';
+  return uniq([...unit.wrongs(word), ...anyWrongs(word)]).filter((x) => ok(x) || (x === noE && !BAD.has(x)));
+}
+
+/**
+ * Wrong chunks for a gap. A gap for one vowel is a listening question (c_t: a, o or u?), so real words
+ * are fine there. Any other gap never makes a real word or another right spelling.
+ */
+export function wrongChunks(unit: SpellUnit, word: SpellWord, at: number): string[] {
+  const vowel = isVowel(word.parts[at]);
+  return uniq(unit.alts(word, at)).filter((c) => {
+    const x = join(word.parts, at, c);
+    return c !== word.parts[at] && !BAD.has(x) && !ALL_WORDS.has(x) && (vowel || !BLOCK.has(x));
+  });
+}
+
+// ---------- makers for words ----------
+
+const hear = (w: string) => `${w}.`;
+
+/** Spot it: which spelling is the word you hear? */
+const pickSpelling: WordMaker = (rng, word, unit) => {
+  const wrong = wrongSpellings(unit, word);
+  const options = shuffle(rng, [word.w, ...[...wrong.slice(0, 1), ...shuffle(rng, wrong.slice(1)).slice(0, 1)]]);
+  return {
+    kind: 'choice',
+    prompt: 'Which one is the word you hear?',
+    say: `${hear(word.w)} Which one is ${word.w}?`,
+    text: `${word.w} (pick the spelling)`,
+    word: word.w,
+    emoji: word.emoji,
+    options: options.map((text) => ({ text })),
+    right: options.indexOf(word.w),
+    style: 'words',
+  };
+};
+
+/** Finish it: fill the gap with the right chunk. */
+const fillGap: WordMaker = (rng, word, unit) => {
+  const at = unit.focus(word);
+  const options = shuffle(rng, [word.parts[at], ...shuffle(rng, wrongChunks(unit, word, at)).slice(0, 2)]);
+  return {
+    kind: 'choice',
+    prompt: 'Fill the gap',
+    say: `${hear(word.w)} What is missing?`,
+    text: `${join(word.parts, at, '_')} → ${word.w}`,
+    word: word.w,
+    emoji: word.emoji,
+    gap: { parts: word.parts, at },
+    options: options.map((text) => ({ text })),
+    right: options.indexOf(word.parts[at]),
+    style: 'chunks',
+  };
+};
+
+/** Fill the first or the last letter (short words). */
+const fillEdge: WordMaker = (rng, word, unit) => {
+  const at = rng() < 0.5 ? 0 : word.parts.length - 1;
+  const here = word.parts[at];
+  const pool = 'bdfghlmnprst'.split('').filter((c) => {
+    const x = join(word.parts, at, c);
+    return !clash(here, c) && !BLOCK.has(x) && !BAD.has(x) && !ALL_WORDS.has(x);
+  });
+  const options = shuffle(rng, [here, ...shuffle(rng, pool).slice(0, 2)]);
+  return { ...(fillGap(rng, word, unit) as Choice), gap: { parts: word.parts, at }, text: `${join(word.parts, at, '_')} → ${word.w}`, options: options.map((text) => ({ text })), right: options.indexOf(here) };
+};
+
+/** Build the word. chunks: the level's pattern stays on one tile. fix: a wrong spelling to put right. */
+const buildWord =
+  (o: { chunks?: boolean; extra: number; fix?: boolean }): WordMaker =>
+  (rng, word, unit) => {
+    const answer = o.chunks ? word.parts : word.w.split('');
+    const at = unit.focus(word);
+    const spare = o.chunks ? wrongChunks(unit, word, at) : uniq([...unit.alts(word, at).join('').split(''), ...shuffle(rng, 'aeioubdklmnprst'.split(''))]).filter((l) => !answer.includes(l));
+    const tiles = shuffle(rng, [...answer, ...spare.slice(0, o.extra)]);
+    const fix = o.fix ? wrongSpellings(unit, word)[0] : undefined;
+    return {
+      kind: 'build',
+      prompt: fix ? 'Fix the spelling' : 'Spell the word',
+      say: fix ? `${hear(word.w)} This spelling is wrong. Fix it.` : `Spell ${hear(word.w)}`,
+      text: word.w,
+      word: word.w,
+      emoji: word.emoji,
+      tiles,
+      answer,
+      fix,
+      counts: !o.chunks && !fix,
+    };
+  };
+
+// ---------- rule cards ----------
+
+function rule(title: string, say: string, examples: [string, number[]][], words: SpellWord[], pairs?: { from: string; to: string }[]): Rule {
+  return {
+    kind: 'rule',
+    title,
+    prompt: title,
+    say,
+    text: title,
+    pairs,
+    examples: examples.map(([w, hi]) => {
+      const found = words.find((x) => x.w === w);
+      if (!found) throw new Error(`Rule example "${w}" is not in the level's words`);
+      return { w, parts: found.parts, hi, emoji: found.emoji };
+    }),
+  };
+}
+
+// ---------- the levels ----------
+
+const SPOT = [pickSpelling, fillGap];
+const FINISH = [fillGap, buildWord({ chunks: true, extra: 2 }), pickSpelling, buildWord({ chunks: true, extra: 2, fix: true })];
+const SPELL = [buildWord({ extra: 2 })];
+const BEE = [buildWord({ extra: 3 })];
+
+const firstSounds: SpellUnit = {
+  id: 'first',
+  emoji: '👂',
+  title: 'First sounds',
+  about: 'Listen for the first sound in a word.',
+  color: '#E08A00',
+  words: FIRST_SOUND,
+  focus: () => 0,
+  alts: () => [],
+  wrongs: () => [],
+  lessons: [
+    { id: 'first-1', title: 'What letter?', rules: [], makers: [firstLetter(3)] },
+    { id: 'first-2', title: 'Find the picture', rules: [], makers: [findPicture(3)] },
+    { id: 'first-3', title: 'Letters and pictures', rules: [], makers: [firstLetter(4), findPicture(4)] },
+  ],
+  bee: [firstLetter(4), findPicture(4)],
+};
+
+const shortVowels: SpellUnit = {
+  id: 'cvc',
+  emoji: '🐱',
+  title: 'Short-vowel words',
+  about: 'Three sounds, three letters: c-a-t.',
+  color: '#2B9BD6',
+  words: CVC,
+  focus: (w) => w.parts.findIndex(isVowel),
+  alts: (w, at) => (isVowel(w.parts[at]) ? VOWELS : []),
+  // A doubled last letter (catt; ks for x), no vowel (ct), and the last two letters swapped (cta).
+  wrongs: (w) => [w.w.endsWith('x') ? `${w.w.slice(0, 2)}ks` : w.w + w.w[2], w.w[0] + w.w[2], w.w[0] + w.w[2] + w.w[1]],
+  lessons: [
+    {
+      id: 'cvc-1',
+      title: 'The middle sound',
+      rules: [rule('a e i o u', 'Every word has a vowel. The vowels are a, e, i, o, u. In short words the vowel is in the middle.', [['cat', [1]], ['bed', [1]], ['pig', [1]], ['dog', [1]], ['sun', [1]]], CVC)],
+      makers: [fillGap, pickSpelling],
+    },
+    { id: 'cvc-2', title: 'First and last sounds', rules: [], makers: [fillEdge, buildWord({ chunks: true, extra: 2 }), fillGap, pickSpelling] },
+    { id: 'cvc-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+const isDigraph = (p: string) => p in DIGRAPH_ALT;
+/** In a blend, the letter children most often leave out: f[r]og, ju[m]p. */
+function blendSpot(w: SpellWord): number {
+  if (!isVowel(w.parts[0]) && !isVowel(w.parts[1])) return 1;
+  return w.parts.length - 2;
+}
+const BLEND_ALT: Record<string, string[]> = { r: ['l', 'w', 'n'], l: ['r', 'w', 'n'], w: ['r', 'l'], t: ['p', 'k'], n: ['m', 'l', 'r'], m: ['n', 'l'], p: ['t', 'b'], s: ['z', 'f', 'sh'], f: ['s', 'v', 'p'] };
+
+const digraphs: SpellUnit = {
+  id: 'digraph',
+  emoji: '🚢',
+  title: 'sh, ch, th and blends',
+  about: 'Two letters can make one sound.',
+  color: '#7A3DD1',
+  words: [...DIGRAPH, ...BLEND],
+  focus: (w) => (w.parts.some(isDigraph) ? w.parts.findIndex(isDigraph) : blendSpot(w)),
+  alts: (w, at) => DIGRAPH_ALT[w.parts[at]] ?? BLEND_ALT[w.parts[at]] ?? ['l', 'n'],
+  wrongs: (w) => {
+    const at = w.parts.some(isDigraph) ? w.parts.findIndex(isDigraph) : blendSpot(w);
+    // Another digraph, or the two letters the wrong way round (fihs).
+    if (isDigraph(w.parts[at])) return [...DIGRAPH_ALT[w.parts[at]], w.parts[at][1] + w.parts[at][0]].map((c) => join(w.parts, at, c));
+    return [join(w.parts, at, ''), ...(BLEND_ALT[w.parts[at]] ?? []).map((c) => join(w.parts, at, c))];
+  },
+  lessons: [
+    {
+      id: 'digraph-1',
+      title: 'sh, ch, th',
+      rules: [
+        rule('sh · ch · th', 'Sometimes two letters make one sound. s and h say sh. c and h say ch. t and h say th.', [['ship', [0]], ['chip', [0]], ['bath', [2]], ['fish', [2]]], DIGRAPH),
+      ],
+      makers: SPOT,
+      words: DIGRAPH,
+    },
+    {
+      id: 'digraph-2',
+      title: 'Blends',
+      rules: [rule('Blends', 'In a blend you can hear both letters. f and r in frog. s and t in stop. Say the word slowly so you hear them all.', [['frog', [0, 1]], ['stop', [0, 1]], ['jump', [2, 3]], ['nest', [2, 3]]], BLEND)],
+      makers: FINISH,
+      words: BLEND,
+    },
+    { id: 'digraph-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+const doubles: SpellUnit = {
+  id: 'double',
+  emoji: '🔔',
+  title: 'Double letters and ck',
+  about: 'After a short vowel: ll, ss, ff, zz and ck.',
+  color: '#C92F6E',
+  words: [...DOUBLE, ...CK],
+  focus: (w) => w.parts.length - 1,
+  alts: (w, at) => END_ALT[w.parts[at]] ?? [],
+  wrongs: (w) => (END_ALT[w.parts[w.parts.length - 1]] ?? []).map((c) => join(w.parts, w.parts.length - 1, c)),
+  lessons: [
+    {
+      id: 'double-1',
+      title: 'Double the last letter',
+      rules: [rule('ll · ss · ff · zz', 'After a short vowel, the letters l, s, f and z like a twin at the end of a word. Hill has two l. Buzz has two z.', [['hill', [2]], ['kiss', [2]], ['puff', [2]], ['buzz', [2]]], DOUBLE)],
+      makers: SPOT,
+      words: DOUBLE,
+    },
+    {
+      id: 'double-2',
+      title: 'ck',
+      rules: [rule('ck', 'After a short vowel, the k sound at the end is spelled c k. Duck. Sock. Rock.', [['duck', [2]], ['sock', [2]], ['clock', [3]]], CK)],
+      makers: FINISH,
+      words: CK,
+    },
+    { id: 'double-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+/** Magic e words end "vowel, consonant, e". */
+const magicVowel = (w: SpellWord) => w.parts.length - 3;
+const magicE: SpellUnit = {
+  id: 'magic-e',
+  emoji: '🪄',
+  title: 'Magic e',
+  about: 'An e at the end makes the vowel say its name.',
+  color: '#0E7C86',
+  words: MAGIC_E,
+  focus: magicVowel,
+  alts: () => VOWELS,
+  wrongs: (w) => {
+    const v = magicVowel(w);
+    const start = w.parts.slice(0, v).join('');
+    const end = w.parts[v + 1];
+    // Without the e (cak), and with a vowel team in its place (caik, byke).
+    return [w.w.slice(0, -1), ...MAGIC_TEAM[w.parts[v]].map((t) => (t === 'y_e' ? `${start}y${end}e` : `${start}${t}${end}`))];
+  },
+  lessons: [
+    {
+      id: 'magic-e-1',
+      title: 'Meet magic e',
+      rules: [
+        rule(
+          'Magic e',
+          'Magic e sits at the end of a word. It is quiet, but it makes the vowel say its name. Cap becomes cape. Kit becomes kite. Hop becomes hope.',
+          [['cape', [1, 3]], ['kite', [1, 3]], ['hope', [1, 3]], ['cube', [1, 3]]],
+          MAGIC_E,
+          [
+            { from: 'cap', to: 'cape' },
+            { from: 'kit', to: 'kite' },
+            { from: 'hop', to: 'hope' },
+          ],
+        ),
+      ],
+      makers: SPOT,
+    },
+    { id: 'magic-e-2', title: 'Finish the word', rules: [], makers: [fillGap, pickSpelling, buildWord({ extra: 1, fix: true }), pickSpelling] },
+    { id: 'magic-e-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+const isTeam = (p: string) => p in TEAM_ALT;
+const teamSpot = (w: SpellWord) => w.parts.findIndex(isTeam);
+const teams: SpellUnit = {
+  id: 'team',
+  emoji: '🌧️',
+  title: 'Vowel teams',
+  about: 'Two vowels work together: ai, ay, ee, ea, oa, ow.',
+  color: '#2457D6',
+  words: [...TEAM_A, ...TEAM_E, ...TEAM_O],
+  focus: teamSpot,
+  alts: (w, at) => TEAM_ALT[w.parts[at]] ?? [],
+  wrongs: (w) => {
+    const at = teamSpot(w);
+    const out = TEAM_ALT[w.parts[at]].slice(0, 1).map((c) => join(w.parts, at, c));
+    // The magic e way (rane), when one sound comes after the team.
+    if (at === w.parts.length - 2 && w.parts[at + 1].length === 1) out.push(`${join(w.parts, at, TEAM_VOWEL[w.parts[at]])}e`);
+    out.push(...TEAM_ALT[w.parts[at]].slice(1).map((c) => join(w.parts, at, c)));
+    return out;
+  },
+  lessons: [
+    {
+      id: 'team-1',
+      title: 'ai and ay',
+      rules: [rule('ai · ay', 'a i and a y both say the long a sound. Use a i in the middle of a word, like rain. Use a y at the end, like play.', [['rain', [1]], ['snail', [2]], ['play', [2]], ['day', [1]]], TEAM_A)],
+      makers: SPOT,
+      words: TEAM_A,
+    },
+    {
+      id: 'team-2',
+      title: 'ee and ea',
+      rules: [rule('ee · ea', 'e e and e a both say the long e sound. Tree has e e. Leaf has e a. You learn which one each word uses.', [['tree', [2]], ['sheep', [1]], ['leaf', [1]], ['peach', [1]]], TEAM_E)],
+      makers: FINISH,
+      words: TEAM_E,
+    },
+    {
+      id: 'team-3',
+      title: 'oa and ow',
+      rules: [rule('oa · ow', 'o a and o w both say the long o sound. Use o a in the middle, like boat. Use o w at the end, like snow.', [['boat', [1]], ['soap', [1]], ['snow', [2]], ['yellow', [3]]], TEAM_O)],
+      makers: FINISH,
+      words: TEAM_O,
+    },
+    { id: 'team-4', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, doubles, magicE, teams];
+
+/** Every word a child spells on the path. */
+export const ALL_WORDS = new Set(SPELL_UNITS.slice(1).flatMap((u) => u.words.map((w) => w.w)));
+const WORD_UNIT = new Map(SPELL_UNITS.slice(1).flatMap((u) => u.words.map((w) => [w.w, { unit: u, word: w }] as const)));
+
+// ---------- the path ----------
+
+export interface SpellNode {
+  id: string;
+  unit: SpellUnit;
+  unitIndex: number;
+  /** Position inside the level (0-based) */
+  index: number;
+  title: string;
+  review: boolean;
+}
+
+export const SPELL_PATH: SpellNode[] = SPELL_UNITS.flatMap((unit, unitIndex) => [
+  ...unit.lessons.map((l, index) => ({ id: l.id, unit, unitIndex, index, title: l.title, review: false })),
+  { id: `${unit.id}-bee`, unit, unitIndex, index: unit.lessons.length, title: 'Spelling Bee round', review: true },
+]);
+
+export const spellNode = (id: string) => SPELL_PATH.find((n) => n.id === id);
+
+export const LESSON_LENGTH = 8;
+export const BEE_LENGTH = 10;
+export const QUIZ_LENGTH = 10;
+/** Right answers (first try) needed to pass a skip-ahead quiz. */
+export const QUIZ_PASS = 8;
+export const LESSON_XP = 10;
+export const BEE_XP = 20;
+/** Missed words brought back in one lesson, at most. */
+export const MAX_REVIEW = 2;
+
+function fromMakers(rng: Rng, unit: SpellUnit, makers: WordMaker[], count: number, words: SpellWord[] = unit.words): Exercise[] {
+  // Each exercise gets its own word: no word twice until the list runs out.
+  let pool: SpellWord[] = [];
+  return Array.from({ length: count }, (_, i) => {
+    if (pool.length === 0) pool = shuffle(rng, words);
+    return makers[i % makers.length](rng, pool.pop()!, unit);
+  });
+}
+
+/**
+ * The exercises for one button: new-idea cards, then practice, then up to two missed words from before.
+ * `due` are words the child missed in earlier lessons.
+ */
+export function buildSpellLesson(nodeId: string, rng: Rng, due: string[] = []): Exercise[] {
+  const node = spellNode(nodeId);
+  if (!node) return [];
+  const unit = node.unit;
+  if (node.review) return fromMakers(rng, unit, unit.bee, BEE_LENGTH);
+  const lesson = unit.lessons[node.index];
+  const practice = fromMakers(rng, unit, lesson.makers, LESSON_LENGTH, lesson.words);
+  const used = new Set(practice.map((e) => (e.kind === 'rule' ? '' : e.word)));
+  const review = shuffle(rng, due.filter((w) => WORD_UNIT.has(w) && !used.has(w)))
+    .slice(0, MAX_REVIEW)
+    .map((w) => {
+      const { unit: u, word } = WORD_UNIT.get(w)!;
+      return { ...buildWord({ extra: 2 })(rng, word, u), prompt: 'Spell it again' };
+    });
+  return [...lesson.rules, ...practice, ...review];
+}
+
+/** The skip-ahead quiz for a level: spelling words from every level before it. */
+export function buildQuiz(unitIndex: number, rng: Rng): Exercise[] {
+  const before = SPELL_UNITS.slice(0, unitIndex);
+  const spelled = before.slice(1);
+  if (spelled.length === 0) return fromMakers(rng, before[0], before[0].bee, QUIZ_LENGTH);
+  // More words from the later levels: they are the ones that show she is ready.
+  const order = Array.from({ length: QUIZ_LENGTH }, (_, i) => spelled[spelled.length - 1 - (i % spelled.length)]);
+  const seen = new Set<string>();
+  return shuffle(rng, order).map((u) => {
+    const word = shuffle(rng, u.words).find((w) => !seen.has(w.w)) ?? u.words[0];
+    seen.add(word.w);
+    return buildWord({ extra: 3 })(rng, word, u);
+  });
+}
+
+export const isBuildRight = (ex: Build, placed: string[]) => placed.join('') === ex.word;

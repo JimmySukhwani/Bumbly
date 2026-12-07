@@ -33,10 +33,15 @@ import { kidPython } from './python/progress';
 import { LessonScreen } from './python/ui/LessonScreen';
 import { PythonMap } from './python/ui/PythonMap';
 import { usePython } from './python/usePython';
+import { SPELL_UNITS, spellNode } from './spelling/course';
+import { dueWords, kidSpelling } from './spelling/progress';
+import { SpellLesson, type SpellTask } from './spelling/ui/SpellLesson';
+import { SpellingMap } from './spelling/ui/SpellingMap';
+import { useSpelling } from './spelling/useSpelling';
 import { unlockGameSound } from './games/sound';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game' | 'lesson';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game' | 'lesson' | 'spell';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
@@ -51,6 +56,8 @@ export default function App() {
   const fb = useFeedback();
   const py = usePython();
   const [lessonId, setLessonId] = useState('bee-1');
+  const sp = useSpelling();
+  const [spellTask, setSpellTask] = useState<SpellTask>({ kind: 'lesson', nodeId: 'first-1', due: [] });
   const topicNow = () => (subject === 'math' ? mathTopic(kid.math, kid.grade) : englishTopic(kid.english));
   const onSetDone = (o: SetOutcome) => {
     record(buildRecord({ ...o, ...topicNow(), kidId: kid.id, subject, endedAt: Date.now() }));
@@ -108,6 +115,24 @@ export default function App() {
         ) : (
           <BubblePop {...props} mode={game === 'letters' ? 'letters' : 'math'} />
         )}
+      </div>
+    );
+  }
+
+  if (screen === 'spell') {
+    const t = spellTask;
+    const node = t.kind === 'lesson' ? spellNode(t.nodeId)! : null;
+    const label = node ? `Spelling · ${node.unit.title} · ${node.title}` : `Spelling · Skip-ahead quiz · ${SPELL_UNITS[t.kind === 'quiz' ? t.unitIndex : 0].title}`;
+    const topic = t.kind === 'lesson' ? `spelling:${t.nodeId}` : `spelling:quiz-${t.unitIndex}`;
+    return (
+      <div className="app theme-spelling practice-app">
+        <SpellLesson
+          key={topic}
+          task={t}
+          onFinished={(spelled, passed) => (t.kind === 'lesson' ? sp.lessonDone(kid.id, t.nodeId, spelled) : sp.quizDone(kid.id, t.unitIndex, passed, spelled))}
+          onSetDone={(o: SetOutcome) => record(buildRecord({ ...o, grade: kid.grade, topic, label, kidId: kid.id, subject: 'spelling', endedAt: Date.now() }))}
+          onExit={() => setScreen('setup')}
+        />
       </div>
     );
   }
@@ -211,6 +236,26 @@ export default function App() {
               unlockGameSound();
               setLessonId(id);
               setScreen('lesson');
+            }}
+          />
+        </main>
+      ) : subject === 'spelling' ? (
+        <main className="main main-python">
+          <SpellingMap
+            kidName={kid.name}
+            progress={kidSpelling(sp.data, kid.id)}
+            onStart={(id) => {
+              // Inside the tap, so sound and speech can play on iPad.
+              primeSpeech();
+              unlockGameSound();
+              setSpellTask({ kind: 'lesson', nodeId: id, due: dueWords(kidSpelling(sp.data, kid.id)) });
+              setScreen('spell');
+            }}
+            onQuiz={(unitIndex) => {
+              primeSpeech();
+              unlockGameSound();
+              setSpellTask({ kind: 'quiz', unitIndex });
+              setScreen('spell');
             }}
           />
         </main>

@@ -1,0 +1,391 @@
+// One spelling lesson (or a skip-ahead quiz): a progress bar, one exercise at a time, a Check button,
+// a sheet that says "Great job!" or "Not quite", and missed exercises coming back at the end.
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BackIcon, SpeakerIcon } from '../../components/Icons';
+import { boopSound, catchSound, cheerSound, unlockGameSound } from '../../games/sound';
+import { newSeed, seededRng } from '../../math/random';
+import type { Answered, SetOutcome } from '../../progress/history';
+import { useSetReport } from '../../progress/useSetReport';
+import { praise } from '../../practice/ui/cheer';
+import { speak, stopSpeaking } from '../../practice/ui/speech';
+import { QUIZ_PASS, SPELL_UNITS, buildQuiz, buildSpellLesson, isBuildRight, spellNode, type Build, type Choice, type Exercise, type Rule } from '../course';
+import type { Spelled } from '../progress';
+import type { SpellEnd } from '../useSpelling';
+import '../../python/ui/python.css';
+import './spelling.css';
+
+/** After this many misses an exercise does not come back again. */
+const MAX_TRIES = 3;
+
+export type SpellTask = { kind: 'lesson'; nodeId: string; due: string[] } | { kind: 'quiz'; unitIndex: number };
+
+interface Props {
+  task: SpellTask;
+  /** Saves the result; returns XP, streak and the words that got honey */
+  onFinished: (spelled: Spelled[], passed: boolean) => SpellEnd;
+  onSetDone?: (o: SetOutcome) => void;
+  onExit: () => void;
+}
+
+export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
+  const quiz = task.kind === 'quiz';
+  const [seed] = useState(newSeed);
+  const exercises = useMemo(
+    () => (task.kind === 'quiz' ? buildQuiz(task.unitIndex, seededRng(seed)) : buildSpellLesson(task.nodeId, seededRng(seed), task.due)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [seed],
+  );
+  const [queue, setQueue] = useState(() => exercises.map((_, i) => i));
+  const [pos, setPos] = useState(0);
+  const [doneCount, setDoneCount] = useState(0);
+  const [result, setResult] = useState<boolean | null>(null);
+  const [end, setEnd] = useState<(SpellEnd & { passed: boolean; right: number }) | null>(null);
+  const misses = useRef<number[]>(exercises.map(() => 0));
+  const answered = useRef<Answered[]>([]);
+  const spelled = useRef<Spelled[]>([]);
+  const finishedOnce = useRef(false);
+
+  const leftEarly = useSetReport(end !== null, () => answered.current, false, onSetDone);
+  const index = queue[pos];
+  const ex = exercises[index];
+
+  useEffect(() => {
+    if (ex) speak(ex.say);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pos]);
+  useEffect(() => () => stopSpeaking(), []);
+
+  const exit = () => {
+    stopSpeaking();
+    leftEarly();
+    onExit();
+  };
+
+  const judge = (ok: boolean) => {
+    // The first try at spelling a word with no help is what counts for the honeycomb.
+    if (ex.kind === 'build' && ex.counts && misses.current[index] === 0) spelled.current.push({ w: ex.word, ok });
+    if (ok) {
+      catchSound(0);
+      speak(praise(doneCount));
+    } else {
+      boopSound();
+      misses.current[index]++;
+      speak(ex.kind === 'rule' ? '' : `Not quite. ${ex.word} is spelled like this.`);
+    }
+    setResult(ok);
+  };
+
+  const next = () => {
+    stopSpeaking();
+    const ok = result ?? true;
+    let q = queue;
+    let done = doneCount;
+    const m = misses.current[index];
+    if (ok || quiz || m >= MAX_TRIES) {
+      done++;
+      if (ex.kind !== 'rule') answered.current.push({ misses: m, open: false, text: ex.text });
+    } else {
+      q = [...queue, index]; // comes back at the end
+    }
+    setQueue(q);
+    setDoneCount(done);
+    setResult(null);
+    if (pos + 1 >= q.length) {
+      if (!finishedOnce.current) {
+        finishedOnce.current = true;
+        const right = answered.current.filter((a) => a.misses === 0).length;
+        const passed = !quiz || right >= QUIZ_PASS;
+        const r = onFinished(spelled.current, passed);
+        if (passed) cheerSound();
+        setEnd({ ...r, passed, right });
+        speak(quiz ? (passed ? `You did it! Level ${task.unitIndex + 1} is open.` : 'Good try! Keep going on the path and try again later.') : `Lesson done! You earned ${r.xp} XP.`);
+      }
+      return;
+    }
+    setPos(pos + 1);
+  };
+
+  if (end) {
+    const title = task.kind === 'quiz' ? `Skip to Level ${task.unitIndex + 1}: ${SPELL_UNITS[task.unitIndex].title}` : `${spellNode(task.nodeId)!.unit.title} · ${spellNode(task.nodeId)!.title}`;
+    return <EndCard end={end} quiz={quiz} title={title} answered={answered.current} onDone={onExit} />;
+  }
+
+  return (
+    <div className="py-lesson sp-lesson" onPointerDown={unlockGameSound}>
+      <div className="py-top">
+        <button type="button" className="py-icon-btn" aria-label={quiz ? 'Leave the quiz' : 'Leave the lesson'} onClick={exit}>
+          <BackIcon />
+        </button>
+        <div className="py-bar" role="progressbar" aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={doneCount}>
+          <span style={{ width: `${(doneCount / exercises.length) * 100}%` }} />
+        </div>
+        <button type="button" className="py-icon-btn" aria-label="Read it to me" onClick={() => speak(ex.say)}>
+          <SpeakerIcon />
+        </button>
+      </div>
+      {quiz && <div className="sp-quiz-tag">Skip-ahead quiz · get {QUIZ_PASS} of {exercises.length} right</div>}
+      {ex.kind === 'rule' ? (
+        <RuleView key={pos} ex={ex} onNext={next} />
+      ) : ex.kind === 'choice' ? (
+        <ChoiceView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
+      ) : (
+        <BuildView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
+      )}
+    </div>
+  );
+}
+
+// ---------- pieces ----------
+
+/** A word in chunks, with some chunks lit up. */
+function Chunks({ parts, hi = [], gapAt, gapText }: { parts: string[]; hi?: number[]; gapAt?: number; gapText?: string | null }) {
+  return (
+    <span className="sp-word" translate="no">
+      {parts.map((p, i) =>
+        i === gapAt ? (
+          <span key={i} className={`sp-gap${gapText ? ' filled' : ''}`} style={{ minWidth: `${Math.max(1, p.length) * 0.7}em` }}>
+            {gapText ?? ''}
+          </span>
+        ) : (
+          <span key={i} className={hi.includes(i) ? 'sp-hi' : ''}>
+            {p}
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
+function Hear({ word, emoji }: { word: string; emoji?: string }) {
+  return (
+    <button type="button" className="sp-hear" aria-label="Hear the word" onClick={() => speak(word)}>
+      {emoji && (
+        <span className="sp-hear-emoji" aria-hidden="true">
+          {emoji}
+        </span>
+      )}
+      <span className="sp-hear-btn">
+        <SpeakerIcon /> Hear it
+      </span>
+    </button>
+  );
+}
+
+function Foot({ result, word, canCheck, onCheck, onNext }: { result: boolean | null; word: string; canCheck: boolean; onCheck: () => void; onNext: () => void }) {
+  return (
+    <footer className={`py-foot${result === null ? '' : result ? ' ok' : ' notyet'}`}>
+      {result === null ? (
+        <button type="button" className="py-check" disabled={!canCheck} onClick={onCheck}>
+          Check
+        </button>
+      ) : (
+        <div className="py-feedback" role="status">
+          <div className="py-feedback-text">
+            <strong>{result ? 'Great job!' : 'Not quite'}</strong>
+            <div className="py-feedback-answer">
+              {!result && <span>Answer:</span>}
+              <span className="sp-answer" translate="no">
+                {word}
+              </span>
+            </div>
+          </div>
+          <button type="button" className="py-check" onClick={onNext} autoFocus>
+            Continue
+          </button>
+        </div>
+      )}
+    </footer>
+  );
+}
+
+function RuleView({ ex, onNext }: { ex: Rule; onNext: () => void }) {
+  return (
+    <>
+      <main className="py-body">
+        <div className="py-new">New rule</div>
+        <h2 className="py-prompt sp-rule-title" translate="no">
+          {ex.title}
+        </h2>
+        <p className="py-say">{ex.say}</p>
+        {ex.pairs && (
+          <div className="sp-pairs">
+            {ex.pairs.map((p) => (
+              <button key={p.to} type="button" className="sp-pair" onClick={() => speak(`${p.from}. ${p.to}.`)} translate="no">
+                <span>{p.from}</span>
+                <span className="sp-arrow" aria-hidden="true">
+                  + e →
+                </span>
+                <span>
+                  {p.to.slice(0, -1)}
+                  <b>e</b>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="sp-examples">
+          {ex.examples.map((e) => (
+            <button key={e.w} type="button" className="sp-example" aria-label={`Hear ${e.w}`} onClick={() => speak(e.w)}>
+              {e.emoji && (
+                <span className="sp-example-emoji" aria-hidden="true">
+                  {e.emoji}
+                </span>
+              )}
+              <Chunks parts={e.parts} hi={e.hi} />
+            </button>
+          ))}
+        </div>
+        <p className="sp-tip">Tap a word to hear it.</p>
+      </main>
+      <footer className="py-foot">
+        <button type="button" className="py-check" onClick={onNext}>
+          Continue
+        </button>
+      </footer>
+    </>
+  );
+}
+
+interface ViewProps<T extends Exercise> {
+  ex: T;
+  result: boolean | null;
+  onJudge: (ok: boolean) => void;
+  onNext: () => void;
+}
+
+function ChoiceView({ ex, result, onJudge, onNext }: ViewProps<Choice>) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const locked = result !== null;
+  const shown = result !== null ? ex.right : picked;
+  return (
+    <>
+      <main className="py-body">
+        <h2 className="py-prompt">{ex.prompt}</h2>
+        {ex.letter ? (
+          <div className="sp-letter" translate="no">
+            {ex.letter}
+          </div>
+        ) : (
+          <Hear word={ex.word} emoji={ex.emoji} />
+        )}
+        {ex.gap && <Chunks parts={ex.gap.parts} gapAt={ex.gap.at} gapText={shown !== null ? ex.options[shown].text : null} />}
+        <div className={`sp-options ${ex.style}`} role="group" aria-label="Choices">
+          {ex.options.map((o, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`py-choice sp-option${picked === i ? ' picked' : ''}${locked && i === ex.right ? ' right' : ''}${locked && !result && picked === i ? ' wrong' : ''}`}
+              aria-pressed={picked === i}
+              aria-label={o.say}
+              disabled={locked}
+              translate="no"
+              onClick={() => {
+                setPicked(i);
+                if (o.say) speak(o.say);
+              }}
+            >
+              {o.emoji ?? o.text}
+            </button>
+          ))}
+        </div>
+      </main>
+      <Foot result={result} word={ex.style === 'letters' ? `${ex.word[0]} · ${ex.word}` : ex.word} canCheck={picked !== null} onCheck={() => picked !== null && onJudge(picked === ex.right)} onNext={onNext} />
+    </>
+  );
+}
+
+function BuildView({ ex, result, onJudge, onNext }: ViewProps<Build>) {
+  const [order, setOrder] = useState<number[]>([]);
+  const locked = result !== null;
+  return (
+    <>
+      <main className="py-body">
+        <h2 className="py-prompt">{ex.prompt}</h2>
+        <Hear word={ex.word} emoji={ex.emoji} />
+        {ex.fix && (
+          <div className="sp-fix" translate="no" aria-label={`Wrong spelling: ${ex.fix.split('').join(' ')}`}>
+            {ex.fix}
+          </div>
+        )}
+        <div className="py-answer sp-slots" aria-label="Your spelling">
+          {order.length === 0 && <span className="py-answer-hint">Tap the letters below</span>}
+          {order.map((t, k) => (
+            <button key={t} type="button" className="py-tile placed sp-tile" disabled={locked} translate="no" onClick={() => setOrder(order.filter((_, j) => j !== k))}>
+              {ex.tiles[t]}
+            </button>
+          ))}
+        </div>
+        <div className="py-tiles" role="group" aria-label="Letters">
+          {ex.tiles.map((t, i) => (
+            <button key={i} type="button" className={`py-tile sp-tile${order.includes(i) ? ' used' : ''}`} disabled={locked || order.includes(i)} translate="no" onClick={() => setOrder([...order, i])}>
+              <span>{t}</span>
+            </button>
+          ))}
+        </div>
+      </main>
+      <Foot
+        result={result}
+        word={ex.word}
+        canCheck={order.length > 0}
+        onCheck={() =>
+          onJudge(
+            isBuildRight(
+              ex,
+              order.map((i) => ex.tiles[i]),
+            ),
+          )
+        }
+        onNext={onNext}
+      />
+    </>
+  );
+}
+
+function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { passed: boolean; right: number }; quiz: boolean; title: string; answered: Answered[]; onDone: () => void }) {
+  const pct = answered.length ? Math.round((end.right / answered.length) * 100) : 100;
+  const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+  const honey = end.mastered.length > 0 ? `🍯 ${end.mastered.join(', ')}: full!` : end.gained.length > 0 ? `🍯 ${end.gained.length} word${end.gained.length === 1 ? '' : 's'} got honey` : '';
+  return (
+    <div className="py-lesson py-end">
+      <div className="py-end-card">
+        <div className="py-end-bee" aria-hidden="true">
+          🐝
+        </div>
+        <h2>{quiz ? (end.passed ? 'You skipped ahead!' : 'Good try!') : 'Lesson done!'}</h2>
+        <p className="py-end-title">{title}</p>
+        {quiz ? (
+          <p className="sp-quiz-result">
+            {end.right} of {answered.length} right. {end.passed ? 'The level is open.' : `You need ${QUIZ_PASS}. Keep going on the path and try again later.`}
+          </p>
+        ) : (
+          <div className="py-stars" aria-label={`${stars} of 3 stars`}>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={i < stars ? 'on' : ''}>
+                ★
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="py-end-stats">
+          <div className="py-stat xp">
+            <b>+{end.xp}</b>
+            <span>XP</span>
+          </div>
+          <div className="py-stat">
+            <b>{pct}%</b>
+            <span>first try</span>
+          </div>
+          <div className="py-stat fire">
+            <b>🔥 {end.streak}</b>
+            <span>day{end.streak === 1 ? '' : 's'} in a row</span>
+          </div>
+        </div>
+        {honey && <p className="sp-honey">{honey}</p>}
+        <button type="button" className="py-check" onClick={onDone} autoFocus>
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}

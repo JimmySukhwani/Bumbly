@@ -9,6 +9,7 @@
   --math: #2457d6;
   --english: #7a3dd1;
   --python: #0e7c86;
+  --spelling: #b25e09;
   --action: #ff9f43;
   --focus: #ff9f43;
   --radius-card: 28px;
@@ -36,6 +37,12 @@
   --panel: #10333a;
   --panel-label: #9fd8de;
   --panel-text: #d2eef1;
+}
+.theme-spelling {
+  --accent: var(--spelling);
+  --panel: #3a2408;
+  --panel-label: #f2cf9a;
+  --panel-text: #f6e6cc;
 }
 
 * {
@@ -137,6 +144,9 @@ p {
 }
 .subject-python[aria-pressed='true'] {
   background: var(--python);
+}
+.subject-spelling[aria-pressed='true'] {
+  background: var(--spelling);
 }
 .curriculum-chip {
   font-size: 13px;

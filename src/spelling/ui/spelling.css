@@ -1,0 +1,358 @@
+/* Spelling Bee: lesson pieces and the honeycomb. The map and lesson shell come from python.css. */
+
+.sp-lesson .py-bar span {
+  background: linear-gradient(180deg, #ffc94d, #e08a00);
+}
+.sp-quiz-tag {
+  align-self: center;
+  margin-bottom: 4px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #ffe9a8;
+  color: #6b4a00;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* Hear the word */
+.sp-hear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.sp-hear-emoji {
+  font-size: 84px;
+  line-height: 1;
+}
+.sp-hear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+  font-weight: 800;
+  font-size: 18px;
+}
+.sp-hear:active .sp-hear-btn {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+/* A word in chunks */
+.sp-word {
+  display: inline-flex;
+  align-items: flex-end;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.sp-hi {
+  color: #c2410c;
+  background: #ffe9a8;
+  border-radius: 8px;
+  padding: 0 3px;
+}
+.sp-gap {
+  display: inline-block;
+  min-height: 1.1em;
+  margin: 0 4px;
+  padding: 0 4px;
+  border-bottom: 5px solid #ffb347;
+  border-radius: 8px 8px 0 0;
+  background: rgba(255, 179, 71, 0.18);
+  text-align: center;
+}
+.sp-gap.filled {
+  background: #ffe9a8;
+  color: #c2410c;
+}
+.sp-letter {
+  width: 130px;
+  height: 130px;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--line);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 88px;
+  line-height: 1;
+}
+
+/* Choices */
+.sp-options {
+  width: min(620px, 100%);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.sp-option {
+  min-height: 84px;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+}
+.sp-options.words .sp-option {
+  font-size: 34px;
+  letter-spacing: 0.03em;
+}
+.sp-options.pictures .sp-option {
+  min-height: 120px;
+  font-size: 68px;
+}
+.sp-options.words {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+/* Build the word */
+.sp-slots {
+  justify-content: center;
+  min-height: 84px;
+}
+.sp-tile {
+  min-width: 58px;
+  min-height: 64px;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+}
+.sp-fix {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 36px;
+  letter-spacing: 0.04em;
+  color: #8a3b00;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+.sp-answer {
+  padding: 2px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+
+/* Rule cards */
+.sp-rule-title {
+  font-size: 44px;
+  color: #c2410c;
+}
+.sp-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.sp-example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 130px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--line);
+}
+.sp-example .sp-word {
+  font-size: 36px;
+}
+.sp-example-emoji {
+  font-size: 44px;
+  line-height: 1;
+}
+.sp-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.sp-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #e4f7f8;
+  color: var(--ink);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+}
+.sp-pair b {
+  color: #c2410c;
+}
+.sp-arrow {
+  font-size: 18px;
+  color: var(--muted);
+}
+.sp-tip {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* End card */
+.sp-honey {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #fff8e1;
+  border: 2px solid #ffd66b;
+  font-weight: 800;
+}
+.sp-quiz-result {
+  margin: 0;
+  max-width: 380px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Map extras */
+.sp-skip {
+  margin-top: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+}
+.py-chip.tap {
+  border: 2px solid #ffd66b;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Honeycomb */
+.sp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(27, 37, 64, 0.45);
+}
+.sp-hc {
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 28px;
+  background: #fffaf0;
+  box-shadow: 0 16px 40px rgba(27, 37, 64, 0.3);
+}
+.sp-hc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.sp-hc-head h2 {
+  margin: 0;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: 28px;
+}
+.sp-hc-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.sp-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(27, 37, 64, 0.1);
+}
+.sp-hc-empty {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 72px;
+}
+.sp-hc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 0 6px;
+}
+.sp-cell {
+  --fill: 0%;
+  width: 104px;
+  height: 92px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(to top, #ffb92e var(--fill), #ffeec2 var(--fill));
+  color: var(--ink);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+}
+.sp-cell.fill-1 {
+  --fill: 34%;
+}
+.sp-cell.fill-2 {
+  --fill: 67%;
+}
+.sp-cell.fill-3 {
+  --fill: 100%;
+}
+
+@media (max-width: 600px) {
+  .sp-word {
+    font-size: 44px;
+  }
+  .sp-hear-emoji {
+    font-size: 64px;
+  }
+  .sp-option {
+    min-height: 68px;
+    font-size: 32px;
+  }
+  .sp-options.pictures .sp-option {
+    min-height: 92px;
+    font-size: 52px;
+  }
+  .sp-tile {
+    min-width: 48px;
+    min-height: 56px;
+    font-size: 30px;
+  }
+  .sp-cell {
+    width: 86px;
+    height: 76px;
+    font-size: 15px;
+  }
+}

@@ -83,6 +83,10 @@
   background: var(--python);
   border-color: var(--python);
 }
+.pg-filter.pg-spelling[aria-pressed='true'] {
+  background: var(--spelling);
+  border-color: var(--spelling);
+}
 .pg-device-note {
   margin-left: auto;
   font-size: 13px;
@@ -183,6 +187,9 @@
 }
 .pg-python {
   --series: var(--python);
+}
+.pg-spelling {
+  --series: var(--spelling);
 }
 .pg-all {
   --series: var(--all);
