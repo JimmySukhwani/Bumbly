@@ -223,7 +223,7 @@ Grammar, vocabulary and word study come from question banks (`src/english/data/u
 | 10C. Grades 4 and 5, part C: English ✅ done | Own grade 4 and 5 focus lists (section 4a): Greek and Latin roots, affixes, commonly confused words, 20 new reading passages (theme, summarize, point of view, text structure, inference; firsthand and secondhand accounts, quote the evidence), 11 grammar focuses, 6 vocabulary focuses; 264 fresh bank questions | 2 sessions |
 | 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 ✅ done | Spelling levels 13 -tion and -sion, 14 -le/-el/-al, 15 Greek and Latin roots, 16 y to i and f to ves (about 110 more words). Python levels 10 Keep going (while loops), 11 Talking text (f-strings), 12 Dictionaries; the Python runner learned f-strings and dictionaries. Homophones in context were left out of Spelling: the path shows no sentence, so they belong in English (Commonly confused words) | 1 session |
 | 11A. Science, part 1: the subject, Pre-K to 2nd ✅ done | A **Science** tab (section 7b): topics and focuses by Georgia science standard, picture and word questions, sorting, true or false, labelled diagrams; practice, worksheets and Progress | 1 session |
-| 11B. Science, part 2: 3rd to 5th | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
+| 11B. Science, part 2: 3rd to 5th ✅ done | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
 | 7. Install on iPad + deploy (approved 2026-12-07, next to build) | A link to share, and Bumbly on the iPad home screen. Now Stage 1 of the sharing roadmap; the later stages (sync, other states, app stores) are in section 12 | About 1.5 sessions |
 
 ### 7a. Spelling Bee path ✅ built
@@ -359,6 +359,12 @@ Pre-K and K hear every question read aloud and answer with pictures. Every quest
 - Science questions are Math topic questions (`TopicQuestion`), so Science reuses the topic practice screen, worksheet and answer key unchanged; the green theme repaints that screen.
 - Each kid keeps `science: { topic, focus, count }`; kids saved before Science load with its first topic. A new **Science** tab sits after English; on a phone the five tabs share one row.
 - One right answer: a thing can sit in only one bin (checked when the app loads), and tests check every focus over 400 seeds (well-formed, pure, the same question always has the same answer, at least 10 different questions, the answer not always in one spot).
+
+**How part 2 was built (2026-12-07):**
+- `makers/g3.ts` (3rd, 8 focuses) and `makers/g45.ts` (4th and 5th, 25 focuses), added to `registry.ts`. Every focus in `science.json` now has a maker, so all seven grades show Science.
+- New drawings in `ui/SciView.tsx`: the water cycle (sun, ocean, cloud, rain, mountain river; one step shown as "?"), a circuit (battery, bulb, switch; closed and lit, switch open, or a loose wire; an arrow can point at a part), plant and animal cells (an arrow on the cell wall, membrane, nucleus, cytoplasm or chloroplast), a food chain from the sun with a "?" box, six simple machines (lever, pulley, wedge, ramp, wheel and axle, screw), three kinds of cloud, and cold, warm and stationary front symbols.
+- Questions say "a" or "an" correctly ("Is an eagle…") through `art()` in `kit.ts`.
+- The same tests now run over all seven grades. Checked in headless Edge: a test kid at every grade opens every focus and plays a 10-question set to the end with no errors.
 
 ---
 

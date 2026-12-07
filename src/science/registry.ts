@@ -7,10 +7,14 @@ import { curriculum as defaultCurriculum, type Curriculum, type Focus, type Grad
 import type { Maker } from './kit';
 import { makers as early } from './makers/early';
 import { makers as primary } from './makers/primary';
+import { makers as g3 } from './makers/g3';
+import { makers as g45 } from './makers/g45';
 
 export const SCIENCE_MAKERS: Record<string, Maker> = {
   ...early,
   ...primary,
+  ...g3,
+  ...g45,
 };
 
 /** Focus list for a Science topic in a grade, keeping only focuses that have a maker. */

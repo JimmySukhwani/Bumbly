@@ -18,7 +18,7 @@ export interface Thing {
 
 export const sci = (d: Diagram): Visual => ({ kind: 'sci', sci: d });
 export const scene = (t: Thing): Visual => ({ kind: 'scene', emoji: t.e, caption: t.n });
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** A picture answer button. */
 export const picOpt = (t: Thing): TopicOption => ({ id: slug(t.n), visual: scene(t), say: t.n });
@@ -179,6 +179,9 @@ export function few(m: Maker, n: number): Maker {
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "a dog", "an eagle", "an hour" (names that start with "the" or are already plural are left alone by the caller). */
+export const art = (n: string) => `${/^(hour|honest)/i.test(n) || (/^[aeiou]/i.test(n) && !/^(uni|use|eu|one)/i.test(n)) ? 'an' : 'a'} ${n}`;
 
 /** Several makers as one focus; weights say how often each is used. */
 export function mix(...parts: [Maker, number][]): Maker {

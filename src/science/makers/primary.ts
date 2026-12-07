@@ -1,6 +1,6 @@
 // 1st grade (S1E1, S1P1, S1P2, S1L1) and 2nd grade (S2E1, S2E2, S2E3, S2P1, S2P2, S2L1).
 
-import { bankQ, few, mix, pick, pickOne, pickSome, picQ, sci, sortQ, T, tfQ, whichQ, wordOpt, type Bins, type Maker, type PQ, type Q } from '../kit';
+import { art, bankQ, few, mix, pick, pickOne, pickSome, picQ, sci, sortQ, T, tfQ, whichQ, wordOpt, type Bins, type Maker, type PQ, type Q } from '../kit';
 import type { PlantPart, Stage, WeatherTool } from '../types';
 
 // =================== 1st grade ===================
@@ -160,7 +160,7 @@ const LIGHT: Bins = {
 };
 const lightSrc = mix(
   [whichQ(LIGHT, { ask: () => 'Which one gives off its own light?', hint: () => 'A light source glows or shines all by itself.', bins: [0] }), 2],
-  [sortQ(LIGHT, { ask: (t) => `Does a ${t.n} give off its own light?`, hint: (bin) => (bin === 0 ? 'It shines or glows by itself.' : 'It does not shine. We see it when light bounces off it.') }), 1],
+  [sortQ(LIGHT, { ask: (t) => `Does ${art(t.n)} give off its own light?`, hint: (bin) => (bin === 0 ? 'It shines or glows by itself.' : 'It does not shine. We see it when light bounces off it.') }), 1],
   [
     tfQ([
       ['We need light to see things.', true, 'In a dark room with no light at all, you cannot see.', '👀'],
@@ -213,7 +213,7 @@ const LOUD: Bins = {
   ],
 };
 const sound1 = mix(
-  [sortQ(LOUD, { ask: (t) => `Is a ${t.n} loud or soft?`, hint: (bin) => (bin === 0 ? 'You can hear it from far away.' : 'You have to listen closely to hear it.') }), 1],
+  [sortQ(LOUD, { ask: (t) => `Is ${art(t.n)} loud or soft?`, hint: (bin) => (bin === 0 ? 'You can hear it from far away.' : 'You have to listen closely to hear it.') }), 1],
   [
     tfQ([
       ['Sound is made when something vibrates (shakes back and forth very fast).', true, 'Every sound comes from something vibrating.', '🎸'],
@@ -238,7 +238,7 @@ const MAGNETIC: Bins = {
   ],
 };
 const magnetic = mix(
-  [sortQ(MAGNETIC, { ask: (t) => `Will a magnet pick up a ${t.n}?`, hint: (bin) => (bin === 0 ? 'Magnets pull on iron and steel.' : 'Magnets do not pull on wood, paper, plastic or cloth. A penny is not iron either.') }), 2],
+  [sortQ(MAGNETIC, { ask: (t) => `Will a magnet pick up ${art(t.n)}?`, hint: (bin) => (bin === 0 ? 'Magnets pull on iron and steel.' : 'Magnets do not pull on wood, paper, plastic or cloth. A penny is not iron either.') }), 2],
   [whichQ(MAGNETIC, { ask: () => 'Which one will stick to a magnet?', hint: () => 'Look for something made of iron or steel.', bins: [0] }), 1],
   [
     tfQ([
@@ -509,8 +509,8 @@ const HARD2: Bins = {
   ],
 };
 const properties = mix(
-  [sortQ(FLEX, { ask: (t) => `Is a ${t.n} flexible (it bends easily) or stiff?`, hint: (bin) => (bin === 0 ? 'Flexible things bend without breaking.' : 'Stiff things keep their shape when you try to bend them.') }), 1],
-  [sortQ(HARD2, { ask: (t) => `Is a ${t.n} hard or soft?`, hint: (bin) => (bin === 0 ? 'Hard things do not dent when you press them.' : 'Soft things squish when you press them.') }), 1],
+  [sortQ(FLEX, { ask: (t) => `Is ${art(t.n)} flexible (it bends easily) or stiff?`, hint: (bin) => (bin === 0 ? 'Flexible things bend without breaking.' : 'Stiff things keep their shape when you try to bend them.') }), 1],
+  [sortQ(HARD2, { ask: (t) => `Is ${art(t.n)} hard or soft?`, hint: (bin) => (bin === 0 ? 'Hard things do not dent when you press them.' : 'Soft things squish when you press them.') }), 1],
   [
     bankQ([
       ['How a thing feels (rough, smooth, bumpy) is its…', 'texture', ['color', 'weight', 'size'], 'Run your fingers over it.', '✋'],
@@ -647,7 +647,7 @@ const BORN: Bins = {
 const cycles = mix(
   [cycleGap, 2],
   [cycleNext, 2],
-  [sortQ(BORN, { ask: (t) => `Does a ${t.n} start life born alive or by hatching from an egg?`, hint: (bin) => (bin === 0 ? 'Cats, dogs and other furry animals give birth to live babies.' : 'Birds, frogs, insects and most reptiles hatch from eggs.') }), 1],
+  [sortQ(BORN, { ask: (t) => `Does ${art(t.n)} start life born alive or by hatching from an egg?`, hint: (bin) => (bin === 0 ? 'Cats, dogs and other furry animals give birth to live babies.' : 'Birds, frogs, insects and most reptiles hatch from eggs.') }), 1],
 );
 const SEEDTRIP: Bins = {
   names: ['Wind', 'Animals', 'Water'],

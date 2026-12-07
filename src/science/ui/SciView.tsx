@@ -2,7 +2,7 @@
 // so it looks the same on screen and on a printed worksheet.
 
 import type { ReactNode } from 'react';
-import type { Diagram, PlantPart, Stage, StageIcon, WeatherTool } from '../types';
+import type { CellPart, CircuitPart, Diagram, Machine, PlantPart, Stage, StageIcon, WaterStep, WeatherTool } from '../types';
 import './science.css';
 
 type Of<K extends Diagram['d']> = Extract<Diagram, { d: K }>;
@@ -46,6 +46,24 @@ export function SciView({ d, small }: { d: Diagram; small?: boolean }) {
       return <Cycle v={d} small={small} />;
     case 'rock':
       return <Rock v={d} small={small} />;
+    case 'watercycle':
+      return <WaterCycle v={d} small={small} />;
+    case 'circuit':
+      return <Circuit v={d} small={small} />;
+    case 'cell':
+      return <Cell v={d} small={small} />;
+    case 'chain':
+      return <Chain v={d} small={small} />;
+    case 'machine':
+      return (
+        <Svg w={200} h={150} small={small} label={`A ${d.m}`}>
+          <MachinePic m={d.m} />
+        </Svg>
+      );
+    case 'cloud':
+      return <Cloud v={d} small={small} />;
+    case 'front':
+      return <Front v={d} small={small} />;
   }
 }
 
@@ -493,6 +511,366 @@ function Rock({ v, small }: { v: Of<'rock'>; small?: boolean }) {
         )}
         {!v.rough && <ellipse cx={-14} cy={-14} rx={14} ry={6} fill="#ffffff55" stroke="none" />}
       </g>
+    </Svg>
+  );
+}
+
+// ---------- Water cycle ----------
+
+/** A label box; q shows an orange "?" instead of the name. */
+function Tag({ x, y, text, q }: { x: number; y: number; text: string; q?: boolean }) {
+  const w = q ? 34 : text.length * 7.4 + 14;
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 12} width={w} height={24} rx={6} fill="#fff" stroke={q ? ARROW : INK} strokeWidth={q ? 3 : 1.5} />
+      <text x={x} y={y + (q ? 7 : 5)} textAnchor="middle" fontSize={q ? 20 : 13} fontWeight={800} fill={q ? ARROW : INK}>
+        {q ? '?' : text}
+      </text>
+    </g>
+  );
+}
+
+function Puff({ cx, cy, s = 1, fill = '#fff' }: { cx: number; cy: number; s?: number; fill?: string }) {
+  return (
+    <g fill={fill} stroke="#B8C4D6" strokeWidth={1.5}>
+      <ellipse cx={cx} cy={cy + 6 * s} rx={42 * s} ry={14 * s} />
+      <circle cx={cx - 18 * s} cy={cy} r={16 * s} />
+      <circle cx={cx + 4 * s} cy={cy - 8 * s} r={20 * s} />
+      <circle cx={cx + 24 * s} cy={cy + 2 * s} r={14 * s} />
+      <ellipse cx={cx} cy={cy + 6 * s} rx={40 * s} ry={12 * s} stroke="none" />
+    </g>
+  );
+}
+
+const WATER_TAG: Record<WaterStep, [number, number]> = {
+  evaporation: [82, 98],
+  condensation: [214, 16],
+  precipitation: [262, 128],
+  collection: [62, 212],
+};
+
+function WaterCycle({ v, small }: { v: Of<'watercycle'>; small?: boolean }) {
+  const steps = Object.keys(WATER_TAG) as WaterStep[];
+  return (
+    <Svg w={320} h={232} small={small} label={v.mark ? 'The water cycle with one step marked with a question mark' : 'The water cycle'} wide>
+      <rect x={0} y={0} width={320} height={232} fill="#DFF1FF" />
+      {/* sun */}
+      <circle cx={36} cy={36} r={20} fill="#FFD23F" stroke="#F4A100" strokeWidth={2} />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+        const a = (i * Math.PI) / 4;
+        return <line key={i} x1={36 + 25 * Math.cos(a)} y1={36 + 25 * Math.sin(a)} x2={36 + 32 * Math.cos(a)} y2={36 + 32 * Math.sin(a)} stroke="#F4A100" strokeWidth={3} strokeLinecap="round" />;
+      })}
+      {/* land, mountain, ocean */}
+      <polygon points="150,196 238,92 320,196" fill="#8D6E63" />
+      <polygon points="222,111 238,92 254,111 246,108 238,114 230,108" fill="#fff" />
+      <rect x={0} y={192} width={320} height={40} fill="#7CB342" />
+      <path d="M0 184 Q 40 178 80 184 T 160 184 L 168 232 L 0 232 Z" fill="#2F80C9" />
+      <path d="M8 196 q 8 -5 16 0 M40 206 q 8 -5 16 0 M100 200 q 8 -5 16 0" stroke="#BFE0FF" strokeWidth={2} fill="none" />
+      {/* river back to the ocean */}
+      <path d="M246 150 C 232 176, 210 186, 160 204" stroke="#2F80C9" strokeWidth={7} fill="none" strokeLinecap="round" />
+      <Arrow x1={224} y1={190} x2={184} y2={203} />
+      {/* evaporation: wavy lines rising */}
+      {[50, 82, 114].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 174 q -6 -8 0 -16 q 6 -8 0 -16 q -6 -8 0 -12`} stroke="#5AA9E6" strokeWidth={3} fill="none" strokeDasharray="5 4" />
+          <polygon points={`${x - 6},${132} ${x + 6},${132} ${x},${122}`} fill="#5AA9E6" />
+        </g>
+      ))}
+      <Arrow x1={118} y1={84} x2={160} y2={54} />
+      {/* condensation: the cloud */}
+      <Puff cx={214} cy={50} s={1.15} fill="#F4F7FB" />
+      {/* precipitation: rain */}
+      {[190, 206, 222, 238].map((x, i) => (
+        <line key={x} x1={x} y1={76 + (i % 2) * 8} x2={x - 6} y2={98 + (i % 2) * 8} stroke="#2F80C9" strokeWidth={3} strokeLinecap="round" />
+      ))}
+      {steps.map((s) =>
+        v.mark ? (s === v.mark ? <Tag key={s} x={WATER_TAG[s][0]} y={WATER_TAG[s][1]} text={s} q /> : null) : <Tag key={s} x={WATER_TAG[s][0]} y={WATER_TAG[s][1]} text={s} />,
+      )}
+    </Svg>
+  );
+}
+
+// ---------- Circuit ----------
+
+const CIRCUIT_ARROW: Record<CircuitPart, [number, number, number, number]> = {
+  battery: [110, 104, 60, 88],
+  bulb: [176, 8, 138, 24],
+  wire: [240, 118, 205, 96],
+  switch: [170, 170, 126, 147],
+};
+
+function Circuit({ v, small }: { v: Of<'circuit'>; small?: boolean }) {
+  const lit = v.gap === 'none';
+  const wire = { stroke: '#B0412E', strokeWidth: 4, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const a = v.mark ? CIRCUIT_ARROW[v.mark] : null;
+  return (
+    <Svg w={250} h={176} small={small} label={lit ? 'A closed circuit with a lit bulb' : v.gap === 'switch' ? 'A circuit with the switch open' : 'A circuit with a wire not connected'}>
+      {/* wires: battery top, up, across to the bulb, on to the right, down, back along the bottom through the switch */}
+      <path d="M40 62 L40 50 L112 50" {...wire} />
+      <path d="M128 50 L200 50" {...wire} />
+      {v.gap === 'wire' ? (
+        <>
+          <path d="M200 50 L200 78" {...wire} />
+          <path d="M218 96 L200 112 L200 146 L140 146" {...wire} />
+          <circle cx={200} cy={78} r={4} fill="#B0412E" />
+          <circle cx={218} cy={96} r={4} fill="#B0412E" />
+        </>
+      ) : (
+        <path d="M200 50 L200 146 L140 146" {...wire} />
+      )}
+      <path d="M100 146 L40 146 L40 112" {...wire} />
+      {/* switch */}
+      <circle cx={100} cy={146} r={5} fill={INK} />
+      <circle cx={140} cy={146} r={5} fill={INK} />
+      {v.gap === 'switch' ? <line x1={100} y1={146} x2={133} y2={118} stroke={INK} strokeWidth={5} strokeLinecap="round" /> : <line x1={100} y1={146} x2={140} y2={146} stroke={INK} strokeWidth={5} strokeLinecap="round" />}
+      {/* battery */}
+      <rect x={34} y={57} width={12} height={6} rx={2} fill="#555" />
+      <rect x={24} y={62} width={32} height={50} rx={5} fill="#3A7BD5" stroke={INK} strokeWidth={2} />
+      <rect x={24} y={62} width={32} height={16} rx={5} fill="#F4C430" stroke={INK} strokeWidth={2} />
+      <text x={40} y={75} textAnchor="middle" fontSize={13} fontWeight={800} fill={INK}>+</text>
+      <text x={40} y={104} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">−</text>
+      {/* bulb */}
+      {lit &&
+        [-60, -30, 0, 30, 60].map((deg) => {
+          const r = ((deg - 90) * Math.PI) / 180;
+          return <line key={deg} x1={120 + 22 * Math.cos(r)} y1={28 + 22 * Math.sin(r)} x2={120 + 30 * Math.cos(r)} y2={28 + 30 * Math.sin(r)} stroke="#F4A100" strokeWidth={3} strokeLinecap="round" />;
+        })}
+      <circle cx={120} cy={26} r={16} fill={lit ? '#FFE36E' : '#EEF0F4'} stroke={INK} strokeWidth={2} />
+      <path d="M114 34 L117 24 L120 30 L123 24 L126 34" stroke={lit ? '#E65100' : '#888'} strokeWidth={1.5} fill="none" />
+      <rect x={112} y={40} width={16} height={12} rx={2} fill="#9AA3AE" stroke={INK} strokeWidth={1.5} />
+      {a && <Arrow x1={a[0]} y1={a[1]} x2={a[2]} y2={a[3]} />}
+    </Svg>
+  );
+}
+
+// ---------- Cell ----------
+
+const CELL_ARROW: Record<'plant' | 'animal', Partial<Record<CellPart, [number, number, number, number]>>> = {
+  plant: {
+    'cell wall': [296, 36, 257, 66],
+    'cell membrane': [296, 186, 239, 150],
+    nucleus: [296, 120, 214, 120],
+    cytoplasm: [4, 186, 132, 126],
+    chloroplast: [4, 108, 80, 136],
+  },
+  animal: {
+    'cell membrane': [296, 18, 238, 48],
+    nucleus: [296, 128, 186, 108],
+    cytoplasm: [4, 196, 90, 142],
+  },
+};
+
+function Cell({ v, small }: { v: Of<'cell'>; small?: boolean }) {
+  const a = v.mark ? CELL_ARROW[v.kind][v.mark] : undefined;
+  const plant = v.kind === 'plant';
+  return (
+    <Svg w={300} h={204} small={small} label={`${plant ? 'A plant' : 'An animal'} cell${v.mark ? ' with an arrow pointing to one part' : ''}`}>
+      {plant ? (
+        <>
+          <rect x={50} y={20} width={200} height={160} rx={14} fill="#E8F5D0" stroke="#2E7D32" strokeWidth={9} />
+          <rect x={64} y={34} width={172} height={132} rx={10} fill="#F4FBE6" stroke="#F9A825" strokeWidth={3} />
+          <rect x={82} y={56} width={78} height={52} rx={20} fill="#D6ECFF" stroke="#8FBCE6" strokeWidth={2} />
+          {[
+            [95, 140],
+            [136, 152],
+            [218, 60],
+            [140, 46],
+          ].map(([x, y]) => (
+            <g key={`${x}`}>
+              <ellipse cx={x} cy={y} rx={13} ry={7} fill="#43A047" stroke="#1B5E20" strokeWidth={1.5} />
+              <path d={`M${x - 7} ${y} h14 M${x - 5} ${y - 3} h10 M${x - 5} ${y + 3} h10`} stroke="#A5D6A7" strokeWidth={1} />
+            </g>
+          ))}
+          <circle cx={190} cy={120} r={22} fill="#B39DDB" stroke="#5E35B1" strokeWidth={2} />
+          <circle cx={194} cy={116} r={7} fill="#7E57C2" />
+        </>
+      ) : (
+        <>
+          <ellipse cx={150} cy={100} rx={110} ry={78} fill="#FFF3E0" stroke="#F9A825" strokeWidth={3} />
+          {[
+            [100, 70],
+            [120, 150],
+            [215, 80],
+            [210, 140],
+            [80, 115],
+          ].map(([x, y]) => (
+            <ellipse key={`${x}`} cx={x} cy={y} rx={9} ry={5} fill="#FFAB91" stroke="#BF360C" strokeWidth={1} transform={`rotate(${x % 50} ${x} ${y})`} />
+          ))}
+          <circle cx={160} cy={100} r={24} fill="#B39DDB" stroke="#5E35B1" strokeWidth={2} />
+          <circle cx={164} cy={96} r={8} fill="#7E57C2" />
+        </>
+      )}
+      {a && <Arrow x1={a[0]} y1={a[1]} x2={a[2]} y2={a[3]} />}
+    </Svg>
+  );
+}
+
+// ---------- Food chain ----------
+
+function Chain({ v, small }: { v: Of<'chain'>; small?: boolean }) {
+  const items: ({ e: string; n: string } | null)[] = [{ e: '☀️', n: 'sun' }, ...v.links];
+  const W = 112;
+  return (
+    <Svg w={items.length * W - 22} h={96} small={small} label={`A food chain: ${items.map((x) => (x ? x.n : 'question mark')).join(', then ')}`} wide>
+      {items.map((x, i) => (
+        <g key={i}>
+          <rect x={i * W + 2} y={4} width={86} height={86} rx={12} fill={x ? '#fff' : '#FFF4E8'} stroke={x ? INK : ARROW} strokeWidth={x ? 2 : 3} strokeDasharray={x ? undefined : '6 4'} />
+          {x ? (
+            <>
+              <text x={i * W + 45} y={50} textAnchor="middle" fontSize={34}>
+                {x.e}
+              </text>
+              <text x={i * W + 45} y={78} textAnchor="middle" fontSize={x.n.length > 10 ? 11 : 13} fontWeight={800} fill={INK}>
+                {x.n}
+              </text>
+            </>
+          ) : (
+            <text x={i * W + 45} y={62} textAnchor="middle" fontSize={44} fontWeight={800} fill={ARROW}>
+              ?
+            </text>
+          )}
+          {i < items.length - 1 && <Arrow x1={i * W + 92} y1={47} x2={i * W + W} y2={47} />}
+        </g>
+      ))}
+    </Svg>
+  );
+}
+
+// ---------- Simple machines ----------
+
+const METAL = '#9AA3AE';
+const WOOD = '#C68B59';
+
+function MachinePic({ m }: { m: Machine }) {
+  switch (m) {
+    case 'lever':
+      return (
+        <g>
+          <rect x={0} y={134} width={200} height={16} fill="#7CB342" />
+          <polygon points="86,134 114,134 100,106" fill={METAL} stroke={INK} strokeWidth={2} />
+          <g transform="rotate(-12 100 104)">
+            <rect x={14} y={98} width={172} height={10} rx={3} fill={WOOD} stroke={INK} strokeWidth={2} />
+            <rect x={20} y={70} width={32} height={28} rx={3} fill="#E57373" stroke={INK} strokeWidth={2} />
+          </g>
+          <Arrow x1={176} y1={36} x2={176} y2={76} />
+        </g>
+      );
+    case 'pulley':
+      return (
+        <g>
+          <rect x={40} y={4} width={120} height={8} fill="#8D6E63" />
+          <line x1={100} y1={12} x2={100} y2={30} stroke={INK} strokeWidth={3} />
+          <circle cx={100} cy={50} r={22} fill={METAL} stroke={INK} strokeWidth={3} />
+          <circle cx={100} cy={50} r={5} fill={INK} />
+          <path d="M78 50 A 22 22 0 0 1 122 50" stroke="#A1887F" strokeWidth={4} fill="none" />
+          <line x1={78} y1={50} x2={78} y2={104} stroke="#A1887F" strokeWidth={4} />
+          <line x1={122} y1={50} x2={122} y2={118} stroke="#A1887F" strokeWidth={4} />
+          <rect x={60} y={104} width={36} height={32} rx={3} fill="#E57373" stroke={INK} strokeWidth={2} />
+          <Arrow x1={146} y1={92} x2={146} y2={138} />
+        </g>
+      );
+    case 'wedge':
+      return (
+        <g>
+          <rect x={30} y={90} width={140} height={50} rx={10} fill={WOOD} stroke={INK} strokeWidth={2} />
+          <ellipse cx={170} cy={115} rx={10} ry={25} fill="#E0B07E" stroke={INK} strokeWidth={2} />
+          <path d="M100 90 L96 104 L104 116" stroke={INK} strokeWidth={2} fill="none" />
+          <polygon points="80,22 120,22 100,100" fill={METAL} stroke={INK} strokeWidth={2} />
+          <Arrow x1={100} y1={0} x2={100} y2={20} />
+        </g>
+      );
+    case 'inclined plane':
+      return (
+        <g>
+          <polygon points="10,136 190,136 190,56" fill="#BCAAA4" stroke={INK} strokeWidth={2} />
+          <g transform="rotate(-24 95 98)">
+            <rect x={78} y={70} width={34} height={28} rx={3} fill="#E57373" stroke={INK} strokeWidth={2} />
+          </g>
+          <Arrow x1={122} y1={64} x2={166} y2={44} />
+        </g>
+      );
+    case 'wheel and axle':
+      return (
+        <g>
+          <circle cx={100} cy={72} r={54} fill="none" stroke={INK} strokeWidth={8} />
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const a = (i * Math.PI) / 3;
+            return <line key={i} x1={100} y1={72} x2={100 + 50 * Math.cos(a)} y2={72 + 50 * Math.sin(a)} stroke={METAL} strokeWidth={4} />;
+          })}
+          <rect x={10} y={66} width={180} height={12} rx={4} fill="#6D4C41" stroke={INK} strokeWidth={1.5} />
+          <circle cx={100} cy={72} r={12} fill="#6D4C41" stroke={INK} strokeWidth={2} />
+          <rect x={0} y={128} width={200} height={22} fill="#7CB342" />
+        </g>
+      );
+    case 'screw':
+      return (
+        <g>
+          <rect x={70} y={10} width={60} height={14} rx={4} fill={METAL} stroke={INK} strokeWidth={2} />
+          <line x1={92} y1={17} x2={108} y2={17} stroke={INK} strokeWidth={3} />
+          <polygon points="88,24 112,24 112,112 100,142 88,112" fill="#C9CED6" stroke={INK} strokeWidth={2} />
+          {[30, 44, 58, 72, 86, 100, 114].map((y) => (
+            <line key={y} x1={82} y1={y + 8} x2={118} y2={y} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          ))}
+        </g>
+      );
+  }
+}
+
+// ---------- Clouds ----------
+
+function Cloud({ v, small }: { v: Of<'cloud'>; small?: boolean }) {
+  return (
+    <Svg w={220} h={140} small={small} label={`A sky with ${v.kind} clouds`}>
+      <rect x={0} y={0} width={220} height={140} fill={v.kind === 'stratus' ? '#B7C4D1' : '#8FCBF2'} />
+      <rect x={0} y={124} width={220} height={16} fill="#6AA84F" />
+      {v.kind === 'cirrus' && (
+        <g stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.95}>
+          <path d="M20 30 C 50 18, 80 22, 104 12" />
+          <path d="M30 40 C 60 30, 86 34, 112 22" />
+          <path d="M120 44 C 146 30, 170 36, 204 20" />
+          <path d="M132 54 C 156 44, 178 48, 200 36" />
+          <path d="M60 64 C 80 56, 96 58, 116 50" />
+        </g>
+      )}
+      {v.kind === 'cumulus' && (
+        <>
+          <Puff cx={64} cy={64} s={0.9} />
+          <Puff cx={154} cy={78} s={1.1} />
+        </>
+      )}
+      {v.kind === 'stratus' && (
+        <g fill="#8E9BAA">
+          <rect x={0} y={36} width={220} height={38} rx={0} />
+          <path d="M0 74 Q 30 84 60 74 T 120 74 T 180 74 T 240 74 L 240 70 L 0 70 Z" />
+          <path d="M0 36 Q 30 26 60 36 T 120 36 T 180 36 T 240 36 L 240 40 L 0 40 Z" />
+        </g>
+      )}
+    </Svg>
+  );
+}
+
+// ---------- Weather fronts ----------
+
+const COLD = '#1E63D6';
+const WARM = '#D93025';
+
+function Front({ v, small }: { v: Of<'front'>; small?: boolean }) {
+  const y = 50;
+  const marks = [24, 64, 104, 144, 184];
+  return (
+    <Svg w={210} h={90} small={small} label={`A weather-map symbol for a ${v.kind} front`}>
+      <rect x={0} y={0} width={210} height={90} fill="#fff" />
+      {v.kind === 'stationary' ? (
+        marks.map((x, i) => <line key={x} x1={x - 20} y1={y} x2={x + 20} y2={y} stroke={i % 2 ? WARM : COLD} strokeWidth={4} />)
+      ) : (
+        <line x1={4} y1={y} x2={206} y2={y} stroke={v.kind === 'cold' ? COLD : WARM} strokeWidth={4} />
+      )}
+      {marks.map((x, i) => {
+        const tri = v.kind === 'cold' || (v.kind === 'stationary' && i % 2 === 0);
+        if (tri) return <polygon key={x} points={`${x - 11},${y} ${x + 11},${y} ${x},${y - 18}`} fill={COLD} />;
+        const down = v.kind === 'stationary';
+        return <path key={x} d={`M${x - 11} ${y} A 11 11 0 0 ${down ? 0 : 1} ${x + 11} ${y} Z`} fill={WARM} />;
+      })}
     </Svg>
   );
 }

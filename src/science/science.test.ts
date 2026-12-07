@@ -13,7 +13,7 @@ import { SCIENCE_MAKERS, scienceFocusList, scienceTopicsForGrade } from './regis
 
 const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 /** Grades built so far (PLAN.md section 7b, part 1). Every focus they list must have a maker. */
-const BUILT: GradeId[] = ['prek', 'k', 'g1', 'g2'];
+const BUILT: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 const SEEDS = 400;
 
 const focusesOf = (g: GradeId) => curriculum.science.topics.flatMap((t) => t.focus[g] ?? []);

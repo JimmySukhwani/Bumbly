@@ -38,4 +38,23 @@ export type Diagram =
   /** A life cycle in order with arrows, looping back; null is the "?" box. */
   | { d: 'cycle'; stages: (Stage | null)[] }
   /** A rock: size 1–3, a colour name and a texture. */
-  | { d: 'rock'; size: 1 | 2 | 3; color: 'gray' | 'brown' | 'red' | 'white' | 'black'; rough: boolean };
+  | { d: 'rock'; size: 1 | 2 | 3; color: 'gray' | 'brown' | 'red' | 'white' | 'black'; rough: boolean }
+  /** The water cycle: sun, ocean, cloud, mountain; mark: the step shown as "?". */
+  | { d: 'watercycle'; mark?: WaterStep }
+  /** A battery, wires and a bulb. gap: where the circuit is open (none: closed, the bulb is lit). mark: a part with an arrow. */
+  | { d: 'circuit'; gap: 'none' | 'switch' | 'wire'; mark?: CircuitPart }
+  /** A plant or an animal cell; mark: the part with an arrow. */
+  | { d: 'cell'; kind: 'plant' | 'animal'; mark?: CellPart }
+  /** A food chain: the sun, then living things, with arrows (energy flows along them). null is "?". */
+  | { d: 'chain'; links: ({ e: string; n: string } | null)[] }
+  /** A simple machine. */
+  | { d: 'machine'; m: Machine }
+  /** A kind of cloud. */
+  | { d: 'cloud'; kind: 'cirrus' | 'cumulus' | 'stratus' }
+  /** A weather-map front symbol. */
+  | { d: 'front'; kind: 'cold' | 'warm' | 'stationary' };
+
+export type WaterStep = 'evaporation' | 'condensation' | 'precipitation' | 'collection';
+export type CircuitPart = 'battery' | 'bulb' | 'wire' | 'switch';
+export type CellPart = 'cell wall' | 'cell membrane' | 'nucleus' | 'cytoplasm' | 'chloroplast';
+export type Machine = 'lever' | 'pulley' | 'wedge' | 'inclined plane' | 'wheel and axle' | 'screw';

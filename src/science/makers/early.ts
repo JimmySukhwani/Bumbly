@@ -1,7 +1,7 @@
 // Pre-K (GELDS CD-SC2 to CD-SC5) and Kindergarten (SKE1, SKE2, SKP1, SKP2, SKL1, SKL2).
 // Pictures and Yes / No only: every question is read aloud and needs no reading.
 
-import { cap, few, mix, picOpt, pick, pickOne, pickSome, picQ, sci, sortQ, T, tfQ, whichQ, type Bins, type Maker, type PQ, type Thing } from '../kit';
+import { art, cap, few, mix, picOpt, pick, pickOne, pickSome, picQ, sci, sortQ, T, tfQ, whichQ, type Bins, type Maker, type PQ, type Thing } from '../kit';
 
 // ---------- Living or not living ----------
 
@@ -415,7 +415,7 @@ const FASTSLOW: Bins = {
 };
 const motion = mix(
   [sortQ(MOTION, { ask: (t) => `How does the ${t.n} move?`, hint: (bin) => ['It goes one way without turning.', 'It goes in a circle, again and again.', 'It goes one way, then back the other way.'][bin] }), 3],
-  [sortQ(FASTSLOW, { ask: (t) => `Does a ${t.n} move fast or slow?`, hint: (bin) => (bin === 0 ? 'It zooms!' : 'It takes a long time to get anywhere.') }), 1],
+  [sortQ(FASTSLOW, { ask: (t) => `Does ${art(t.n)} move fast or slow?`, hint: (bin) => (bin === 0 ? 'It zooms!' : 'It takes a long time to get anywhere.') }), 1],
   [
     tfQ(
       [
@@ -441,7 +441,7 @@ const PLANTANIMAL: Bins = {
 const plantAnimal = mix(
   [
     sortQ(PLANTANIMAL, {
-      ask: (t) => `Is a ${t.n} a plant or an animal?`,
+      ask: (t) => `Is ${art(t.n)} a plant or an animal?`,
       hint: (bin) => (bin === 0 ? 'Plants grow in one place and need sunlight. They have leaves.' : 'Animals move around and eat food.'),
     }),
     2,
@@ -466,7 +466,7 @@ const MOVES: Bins = {
 };
 const animalMove = few(
   sortQ(MOVES, {
-    ask: (t) => `How does a ${t.n} move?`,
+    ask: (t) => `How does ${art(t.n)} move?`,
     hint: (bin) => ['It has wings.', 'It lives in the water and has fins or arms for swimming.', 'It has no legs, or very tiny ones, and moves along the ground.', 'It has legs and walks on land.'][bin],
   }),
   3,
