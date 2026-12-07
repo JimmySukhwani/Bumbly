@@ -6,8 +6,20 @@ export interface SpellWord {
   /** Sound chunks: ['sh', 'i', 'p'] */
   parts: string[];
   emoji?: string;
+  /** Tricky words: the chunk to learn by heart (marked * in the list) */
+  star?: number;
+  /** Tricky words: wrong ways to spell that chunk (after = in the list) */
+  alts?: string[];
+  /** Words with an ending: the word before the ending (hop for hopping) */
+  base?: string;
+  /** Words with -ing or -ed: which rule makes them */
+  kind?: EndingKind;
 }
 
+/**
+ * Reads a word list: "sh i p|🚢" is a word in chunks with a picture.
+ * Tricky words: "s *ai d=e/ay" marks the tricky chunk and its wrong spellings.
+ */
 function list(text: string): SpellWord[] {
   return text
     .split(',')
@@ -15,8 +27,17 @@ function list(text: string): SpellWord[] {
     .filter(Boolean)
     .map((item) => {
       const [spec, emoji] = item.split('|');
-      const parts = spec.trim().split(' ');
-      return { w: parts.join(''), parts, emoji: emoji?.trim() || undefined };
+      const [chunks, alts] = spec.trim().split('=');
+      const raw = chunks.trim().split(' ');
+      const star = raw.findIndex((c) => c.startsWith('*'));
+      const parts = raw.map((c) => c.replace('*', ''));
+      return {
+        w: parts.join(''),
+        parts,
+        emoji: emoji?.trim() || undefined,
+        ...(star >= 0 && { star }),
+        ...(alts && { alts: alts.split('/') }),
+      };
     });
 }
 
@@ -76,6 +97,85 @@ export const TEAM_O = list(`
   s n ow|❄️, y e ll ow|🟡, w i n d ow|🪟, g r ow, s l ow, b l ow, sh ow, c r ow, l ow
 `);
 
+/** Level 7: bossy r (ar, or, er, ir, ur). */
+export const AR = list(`
+  c ar|🚗, st ar|⭐, f ar m|🚜, p ar k|🏞️, sh ar k|🦈, j ar|🫙, ar m|💪, y ar n|🧶, c ar t|🛒, d ar k, sm ar t, h ar p, y ar d, sc ar f|🧣
+`);
+export const OR = list(`
+  c or n|🌽, f or k|🍴, h or n|📯, st or m|⛈️, n or th|🧭, sp or t, b or n, s or t, f or t, sn or t, t or ch|🔦, th or n
+`);
+export const ER = list(`
+  h er, f er n|🌿, b ir d|🐦, g ir l|👧, sh ir t|👕, f ir st|🥇, sk ir t, d ir t, th ir d, b ur n, h ur t, c ur l, ch ur ch|⛪, s ur f|🏄
+`);
+
+/** Level 8: oi, oy, ou, ow. */
+export const OI = list(`
+  c oi n|🪙, s oi l, b oi l, p oi nt|👉, oi l|🛢️, j oi n, f oi l, c oi l, sp oi l,
+  b oy|👦, t oy|🧸, j oy, en j oy, s oy
+`);
+export const OU = list(`
+  cl ou d|☁️, h ou se, m ou se|🐭, l ou d|📢, ou t, sh ou t, m ou th, r ou nd, s ou nd|🔊, c ou nt, gr ou nd,
+  c ow|🐄, ow l|🦉, t ow n, cr ow n, cl ow n|🤡, br ow n|🟤, d ow n|⬇️, g ow n, h ow l
+`);
+
+/** Level 9: adding -s and -es. Chunks: the word, then the ending. */
+export const PLURAL_S = list(`
+  dog s|🐶, cup s, bug s|🐛, bed s, frog s|🐸, duck s|🦆, sock s|🧦, truck s|🚚, bell s|🔔, kite s|🪁, cake s|🎂, tree s|🌳, bird s|🐦, hand s|👐
+`);
+export const PLURAL_ES = list(`
+  box es|📦, fox es|🦊, bus es|🚌, dish es|🍽️, wish es, bench es, lunch es, glass es|👓, dress es|👗, kiss es, beach es|🏖️, peach es|🍑, brush es|🪥, inch es
+`);
+
+/**
+ * Level 10: adding -ing and -ed. Each word is made from a base word and an ending by the rules:
+ * double the last letter (hop → hopping), drop the e (bake → baking), y to i (cry → cried), or just add it.
+ */
+export type EndingKind = 'add' | 'double' | 'drop-e' | 'y-i';
+
+export function addEnding(base: string, ending: 'ing' | 'ed'): { w: string; stem: string; kind: EndingKind } {
+  const v = (c: string) => 'aeiou'.includes(c);
+  const n = base.length;
+  if (ending === 'ed' && base.endsWith('y') && !v(base[n - 2])) return { w: `${base.slice(0, -1)}ied`, stem: `${base.slice(0, -1)}i`, kind: 'y-i' };
+  if (base.endsWith('e')) return { w: base.slice(0, -1) + ending, stem: base.slice(0, -1), kind: 'drop-e' };
+  if (n >= 3 && !v(base[n - 1]) && !'wxy'.includes(base[n - 1]) && v(base[n - 2]) && !v(base[n - 3])) return { w: base + base[n - 1] + ending, stem: base + base[n - 1], kind: 'double' };
+  return { w: base + ending, stem: base, kind: 'add' };
+}
+
+function endings(text: string): SpellWord[] {
+  return text
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((item) => {
+      const [base, ending] = item.split(' ') as [string, 'ing' | 'ed'];
+      const e = addEnding(base, ending);
+      return { w: e.w, parts: [e.stem, ending], base, kind: e.kind };
+    });
+}
+
+export const ENDING_ADD = endings('play ed, play ing, jump ed, jump ing, help ed, kick ed, rain ed, fish ing, sing ing, look ed');
+export const ENDING_DOUBLE = endings('hop ing, stop ing, run ing, swim ing, sit ing, clap ed, hug ed, stop ed, hop ed, skip ing, drum ing, plan ed');
+export const ENDING_DROP = endings('bake ing, ride ing, make ing, hike ing, smile ing, skate ing, bake ed, smile ed, like ed, race ed');
+export const ENDING_YI = endings('cry ed, try ed, dry ed, fry ed, spy ed');
+
+/** Level 11: prefixes and suffixes. Chunks: prefix and word, or word and suffix. */
+export const PREFIX = list(`
+  un happy|🙁, un lock|🔓, un do, un pack, un tie, un zip, un fair, un kind,
+  re fill, re play, re do, re tell, re heat, re paint, re write
+`);
+export const SUFFIX = list(`
+  care ful, help ful, play ful, thank ful, hope ful, joy ful, use ful,
+  hope less, help less, care less, sleep less, end less, use less,
+  quick ly, slow ly, sad ly, soft ly, kind ly, loud ly
+`);
+
+/** Level 12: tricky words. The * chunk is the part to learn by heart; after = are ways children often spell it. */
+export const TRICKY_WORDS = list(`
+  s *ai d=e/ay/ae, w *as=uz/os/us, w *ere=ur/er/ir, th *ey=ay/a/ai, th *ere=air/ear/are, wh *ere=air/ear/are, wh *a t=u/o,
+  wh *o=oo/u/ew, bec *au se=u/o/aw, fr *ie nd=e/ei/ea, p *eo ple=e/ee/ea, c *oul d=u/oo/ul, w *oul d=u/ul/oo, sh *oul d=u/oo/ul,
+  d *oes=us/uz/os, ag *ai n=e/i/ay, m *a ny=e/ee/en, *a ny=e/i/en, *o nce=wu/wo/wun, t *wo=u/ew/oo, l *augh=af/aff/arf, *one=wun/wone/wan
+`);
+
 /**
  * Real words (or other right spellings) that a made-up misspelling could land on.
  * A wrong spelling to pick from is never one of these.
@@ -87,7 +187,11 @@ export const BLOCK = new Set(
    sip sop sap fog had tap can kit not cub cut rid rod bent mink snip pat mat cop cap belle passe tun gad vat
    weight weigh whey pray prey may lay ray bay
    grate great plane plain male mail tale tail sale sail made maid pane pain mane main hole whole rode road rose rows
-   week weak meet meat read reed led lead steel steal heel heal peek peak`
+   week weak meet meat read reed led lead steel steal heel heal peek peak
+   form pork herd pert port dart bard tern tarn hart serf parch burr fur fir scar spar spur blur cur purr
+   coo caw toon croon brawn dawn goon awl moose shoot shut ruse lout rot loot
+   belles buss cud wood to too bye buy by doze dose wan won muse hawse plant ridding scurf torn tern
+   unde rede`
     .split(/\s+/)
     .filter(Boolean),
 );
@@ -96,7 +200,7 @@ export const BLOCK = new Set(
 export const BAD = new Set(
   `sex sux fux fuk fuc fuck fag crap shat shit shite piss pis dick dik dic tit tits ass arse hell damn poo pee bum butt cum cok cock kok suck slut
    nig turd boob homo spic spaz nob knob bich bitch sod puss die dead kill gun hate rum gin beer wine weed bong drug cunt twat wank lust sexy nude
-   stab slag slit gash hump porn jizz jiz wop kike gyp jap dago fart pimp hore whore rape grope coke flog git`
+   stab slag slit gash hump porn jizz jiz wop kike gyp jap dago fart pimp hore whore rape grope coke flog git shart dork twit tard ho hoes`
     .split(/\s+/)
     .filter(Boolean),
 );

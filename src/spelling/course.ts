@@ -5,7 +5,34 @@
 import { LETTER_SOUND } from '../english/bank';
 import { ALL_PICTURES } from '../english/helpers';
 import { shuffle, type Rng } from '../math/random';
-import { BAD, BLEND, BLOCK, CK, CVC, DIGRAPH, DOUBLE, MAGIC_E, TEAM_A, TEAM_E, TEAM_O, type SpellWord } from './words';
+import {
+  AR,
+  BAD,
+  BLEND,
+  BLOCK,
+  CK,
+  CVC,
+  DIGRAPH,
+  DOUBLE,
+  ENDING_ADD,
+  ENDING_DOUBLE,
+  ENDING_DROP,
+  ENDING_YI,
+  ER,
+  MAGIC_E,
+  OI,
+  OR,
+  OU,
+  PLURAL_ES,
+  PLURAL_S,
+  PREFIX,
+  SUFFIX,
+  TEAM_A,
+  TEAM_E,
+  TEAM_O,
+  TRICKY_WORDS,
+  type SpellWord,
+} from './words';
 
 // ---------- exercises ----------
 
@@ -22,8 +49,8 @@ export interface Rule extends Base {
   kind: 'rule';
   title: string;
   examples: { w: string; parts: string[]; hi: number[]; emoji?: string }[];
-  /** Before and after, for magic e: cap → cape */
-  pairs?: { from: string; to: string }[];
+  /** Before and after: cap + e → cape, hop + ing → hopping */
+  pairs?: { from: string; op: string; to: string }[];
 }
 
 export interface Option {
@@ -59,6 +86,8 @@ export interface Build extends Base {
   fix?: string;
   /** Spelled letter by letter with no help: counts toward the honeycomb */
   counts: boolean;
+  /** Typed on the A–Z keyboard (level 5 and up) instead of tiles */
+  keyboard: boolean;
 }
 
 export type Exercise = Rule | Choice | Build;
@@ -147,6 +176,8 @@ export interface SpellUnit {
   alts: (word: SpellWord, at: number) => string[];
   /** Wrong spellings a child might write, best first */
   wrongs: (word: SpellWord) => string[];
+  /** Wrong spellings that are real words but are the very mistake to learn from (cap for cape, hoping for hopping) */
+  allowReal?: (word: SpellWord) => string[];
   /** New-idea cards, one list per lesson */
   /** `words`: the lesson uses only these (a part of the level's words) */
   lessons: { id: string; title: string; rules: Rule[]; makers: WordMaker[]; words?: SpellWord[] }[];
@@ -157,9 +188,8 @@ export interface SpellUnit {
 /** Wrong spellings for a word in its level: never the word, a real word or another right spelling. */
 export function wrongSpellings(unit: SpellUnit, word: SpellWord): string[] {
   const ok = (x: string) => x !== word.w && !BLOCK.has(x) && !BAD.has(x) && !ALL_WORDS.has(x);
-  // Magic e: the word without its e (cap for cape) is the mistake to learn from, even when it is a real word.
-  const noE = unit.id === 'magic-e' ? word.w.slice(0, -1) : '';
-  return uniq([...unit.wrongs(word), ...anyWrongs(word)]).filter((x) => ok(x) || (x === noE && !BAD.has(x)));
+  const real = unit.allowReal?.(word) ?? [];
+  return uniq([...unit.wrongs(word), ...anyWrongs(word)]).filter((x) => ok(x) || (real.includes(x) && x !== word.w && !BAD.has(x)));
 }
 
 /**
@@ -234,6 +264,8 @@ const buildWord =
     const spare = o.chunks ? wrongChunks(unit, word, at) : uniq([...unit.alts(word, at).join('').split(''), ...shuffle(rng, 'aeioubdklmnprst'.split(''))]).filter((l) => !answer.includes(l));
     const tiles = shuffle(rng, [...answer, ...spare.slice(0, o.extra)]);
     const fix = o.fix ? wrongSpellings(unit, word)[0] : undefined;
+    // From level 5 (magic e) on, words spelled with no help are typed on the A–Z keyboard.
+    const keyboard = !o.chunks && !fix && SPELL_UNITS.indexOf(unit) >= KEYBOARD_FROM;
     return {
       kind: 'build',
       prompt: fix ? 'Fix the spelling' : 'Spell the word',
@@ -245,12 +277,13 @@ const buildWord =
       answer,
       fix,
       counts: !o.chunks && !fix,
+      keyboard,
     };
   };
 
 // ---------- rule cards ----------
 
-function rule(title: string, say: string, examples: [string, number[]][], words: SpellWord[], pairs?: { from: string; to: string }[]): Rule {
+function rule(title: string, say: string, examples: [string, number[]][], words: SpellWord[], pairs?: { from: string; op: string; to: string }[]): Rule {
   return {
     kind: 'rule',
     title,
@@ -390,6 +423,9 @@ const doubles: SpellUnit = {
   bee: BEE,
 };
 
+/** The level (0-based) where the A–Z keyboard starts: level 5, magic e. */
+export const KEYBOARD_FROM = 4;
+
 /** Magic e words end "vowel, consonant, e". */
 const magicVowel = (w: SpellWord) => w.parts.length - 3;
 const magicE: SpellUnit = {
@@ -401,6 +437,8 @@ const magicE: SpellUnit = {
   words: MAGIC_E,
   focus: magicVowel,
   alts: () => VOWELS,
+  // The word without its e (cap for cape) is the mistake to learn from, even when it is a real word.
+  allowReal: (w) => [w.w.slice(0, -1)],
   wrongs: (w) => {
     const v = magicVowel(w);
     const start = w.parts.slice(0, v).join('');
@@ -419,9 +457,9 @@ const magicE: SpellUnit = {
           [['cape', [1, 3]], ['kite', [1, 3]], ['hope', [1, 3]], ['cube', [1, 3]]],
           MAGIC_E,
           [
-            { from: 'cap', to: 'cape' },
-            { from: 'kit', to: 'kite' },
-            { from: 'hop', to: 'hope' },
+            { from: 'cap', op: '+ e', to: 'cape' },
+            { from: 'kit', op: '+ e', to: 'kite' },
+            { from: 'hop', op: '+ e', to: 'hope' },
           ],
         ),
       ],
@@ -479,7 +517,266 @@ const teams: SpellUnit = {
   bee: BEE,
 };
 
-export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, doubles, magicE, teams];
+// ---------- level 7: bossy r ----------
+
+const R_ALT: Record<string, string[]> = { ar: ['or', 'er', 'ur'], or: ['ar', 'our', 'er'], er: ['ir', 'ur', 'ar'], ir: ['er', 'ur', 'ar'], ur: ['er', 'ir', 'ar'] };
+const chunkSpot = (alt: Record<string, string[]>) => (w: SpellWord) => w.parts.findIndex((p) => p in alt);
+const byChunk = (alt: Record<string, string[]>) => ({
+  focus: chunkSpot(alt),
+  alts: (w: SpellWord, at: number) => alt[w.parts[at]] ?? [],
+  wrongs: (w: SpellWord) => {
+    const at = chunkSpot(alt)(w);
+    return (alt[w.parts[at]] ?? []).map((c) => join(w.parts, at, c));
+  },
+});
+
+const bossyR: SpellUnit = {
+  id: 'bossy-r',
+  emoji: '🚗',
+  title: 'Bossy r',
+  about: 'An r after a vowel changes its sound: car, corn, bird.',
+  color: '#C2410C',
+  words: [...AR, ...OR, ...ER],
+  ...byChunk(R_ALT),
+  lessons: [
+    {
+      id: 'bossy-r-1',
+      title: 'ar',
+      rules: [rule('ar', 'When r comes after a vowel, r is bossy: the vowel makes a new sound. a and r say ar, like car and star.', [['car', [1]], ['star', [1]], ['farm', [1]], ['shark', [1]]], AR)],
+      makers: SPOT,
+      words: AR,
+    },
+    {
+      id: 'bossy-r-2',
+      title: 'or',
+      rules: [rule('or', 'o and r say or, like corn and fork.', [['corn', [1]], ['fork', [1]], ['storm', [1]], ['torch', [1]]], OR)],
+      makers: FINISH,
+      words: OR,
+    },
+    {
+      id: 'bossy-r-3',
+      title: 'er, ir, ur',
+      rules: [rule('er · ir · ur', 'e r, i r and u r all make the same sound: her, bird, burn. You learn which one each word uses.', [['her', [1]], ['bird', [1]], ['girl', [1]], ['burn', [1]]], ER)],
+      makers: FINISH,
+      words: ER,
+    },
+    { id: 'bossy-r-4', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+// ---------- level 8: oi, oy, ou, ow ----------
+
+const OI_ALT: Record<string, string[]> = { oi: ['oy', 'oe'], oy: ['oi', 'oe', 'oye'], ou: ['ow', 'oo', 'aw', 'u'], ow: ['ou', 'oo', 'aw'] };
+const oiOu: SpellUnit = {
+  id: 'oi',
+  emoji: '🪙',
+  title: 'oi, oy, ou, ow',
+  about: 'Vowels that slide: coin and boy, cloud and cow.',
+  color: '#15803D',
+  words: [...OI, ...OU],
+  ...byChunk(OI_ALT),
+  lessons: [
+    {
+      id: 'oi-1',
+      title: 'oi and oy',
+      rules: [rule('oi · oy', 'o i and o y both say oy. Use o i in the middle of a word, like coin. Use o y at the end, like boy.', [['coin', [1]], ['point', [1]], ['boy', [1]], ['toy', [1]]], OI)],
+      makers: SPOT,
+      words: OI,
+    },
+    {
+      id: 'oi-2',
+      title: 'ou and ow',
+      rules: [rule('ou · ow', 'o u and o w both say ow, like when you bump your knee. Use o u in the middle, like cloud. Use o w at the end, like cow, and before n or l, like town and owl.', [['cloud', [1]], ['mouse', [1]], ['cow', [1]], ['town', [1]]], OU)],
+      makers: FINISH,
+      words: OU,
+    },
+    { id: 'oi-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+// ---------- level 9: adding -s and -es ----------
+
+const plurals: SpellUnit = {
+  id: 'plural',
+  emoji: '📦',
+  title: 'Adding -s and -es',
+  about: 'More than one: dogs, boxes.',
+  color: '#0891B2',
+  words: [...PLURAL_S, ...PLURAL_ES],
+  focus: () => 1,
+  alts: (w) => (w.parts[1] === 'es' ? ['s', 'is', 'ez'] : w.parts[0].endsWith('e') ? ['z', 'ss'] : ['es', 'z', 'ss']),
+  wrongs: (w) => plurals.alts(w, 1).map((c) => w.parts[0] + c),
+  lessons: [
+    {
+      id: 'plural-1',
+      title: 'Add s',
+      rules: [rule('-s', 'To mean more than one, add s. One dog, two dogs. One cake, three cakes.', [['dogs', [1]], ['cups', [1]], ['frogs', [1]], ['cakes', [1]]], PLURAL_S)],
+      makers: SPOT,
+      words: PLURAL_S,
+    },
+    {
+      id: 'plural-2',
+      title: 'Add es',
+      rules: [rule('-es', 'After s, x, sh and ch, add e s. You can hear the extra beat: box, boxes. Dish, dishes.', [['boxes', [1]], ['dishes', [1]], ['benches', [1]], ['glasses', [1]]], PLURAL_ES)],
+      makers: FINISH,
+      words: PLURAL_ES,
+    },
+    { id: 'plural-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+// ---------- level 10: adding -ing and -ed ----------
+
+const ENDING_ALT: Record<string, string[]> = { ed: ['t', 'd', 'id'], ing: ['in', 'eng', 'ign'] };
+/** Other ways the first part could be written: hop or hope for hopp, bake or bakk for bak. */
+function stemAlts(w: SpellWord): string[] {
+  const base = w.base!;
+  if (w.kind === 'double') return [base, `${base}e`];
+  if (w.kind === 'drop-e') return [base, `${base.slice(0, -2)}${base.at(-2)}${base.at(-2)}`];
+  if (w.kind === 'y-i') return [base, `${base.slice(0, -1)}ey`];
+  return [];
+}
+const endingSpot = (w: SpellWord) => (w.kind === 'add' ? 1 : 0);
+
+const ingEd: SpellUnit = {
+  id: 'ending',
+  emoji: '🏃',
+  title: 'Adding -ing and -ed',
+  about: 'Endings with rules: hopping, baking, cried.',
+  color: '#A21CAF',
+  words: [...ENDING_ADD, ...ENDING_DOUBLE, ...ENDING_DROP, ...ENDING_YI],
+  focus: endingSpot,
+  alts: (w, at) => (at === 1 ? ENDING_ALT[w.parts[1]] : stemAlts(w)),
+  // The word plus the ending with no rule (hoping for hopping) is the mistake to learn from, even when it is a real word.
+  allowReal: (w) => [w.base! + w.parts[1]],
+  wrongs: (w) => {
+    const base = w.base!;
+    const [stem, end] = w.parts;
+    const last = base.at(-1)!;
+    if (w.kind === 'double') return [base + end, `${base}e${end}`, ...(end === 'ed' ? [`${base}t`] : [])];
+    if (w.kind === 'drop-e') return [base + end, stem + stem.at(-1) + end, end === 'ed' ? `${stem}t` : `${stem}in`];
+    if (w.kind === 'y-i') return [base + end, `${base}d`, `${base.slice(0, -1)}ide`];
+    return end === 'ed' ? [`${base}t`, `${base}d`, base + last + end] : [base + last + end, `${base}in`, `${base}eing`];
+  },
+  lessons: [
+    {
+      id: 'ending-1',
+      title: 'Just add it',
+      rules: [
+        rule('-ing · -ed', 'Most words just add i n g or e d. Jump, jumping, jumped. The e d can sound like t, but it is still spelled e d.', [['jumping', [1]], ['jumped', [1]], ['played', [1]], ['helped', [1]]], ENDING_ADD, [
+          { from: 'jump', op: '+ ing', to: 'jumping' },
+          { from: 'play', op: '+ ed', to: 'played' },
+        ]),
+      ],
+      makers: SPOT,
+      words: ENDING_ADD,
+    },
+    {
+      id: 'ending-2',
+      title: 'Double it',
+      rules: [
+        rule('Double it', 'A short word with one vowel and one last letter doubles the last letter before i n g or e d. Hop, hopping. Run, running. Clap, clapped.', [['hopping', [0]], ['running', [0]], ['clapped', [0]], ['swimming', [0]]], ENDING_DOUBLE, [
+          { from: 'hop', op: '+ ing', to: 'hopping' },
+          { from: 'clap', op: '+ ed', to: 'clapped' },
+        ]),
+      ],
+      makers: FINISH,
+      words: ENDING_DOUBLE,
+    },
+    {
+      id: 'ending-3',
+      title: 'Drop e, y to i',
+      rules: [
+        rule('Drop the e', 'A word that ends in magic e drops the e before i n g or e d. Bake, baking. Smile, smiled.', [['baking', [0]], ['riding', [0]], ['smiled', [0]]], ENDING_DROP, [
+          { from: 'bake', op: '+ ing', to: 'baking' },
+          { from: 'smile', op: '+ ed', to: 'smiled' },
+        ]),
+        rule('y to i', 'A word that ends in a y after a consonant turns the y into i before e d. Cry, cried. Try, tried.', [['cried', [0]], ['tried', [0]], ['dried', [0]]], ENDING_YI, [
+          { from: 'cry', op: '+ ed', to: 'cried' },
+          { from: 'try', op: '+ ed', to: 'tried' },
+        ]),
+      ],
+      makers: FINISH,
+      words: [...ENDING_DROP, ...ENDING_YI],
+    },
+    { id: 'ending-4', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+// ---------- level 11: prefixes and suffixes ----------
+
+const AFFIX_ALT: Record<string, string[]> = { un: ['on', 'um', 'unn'], re: ['ri', 'ree', 'rea'], ful: ['full', 'fol', 'fool'], less: ['les', 'lis', 'lass'], ly: ['ley', 'lee', 'lie'] };
+const affixes: SpellUnit = {
+  id: 'affix',
+  emoji: '🧩',
+  title: 'Prefixes and suffixes',
+  about: 'Word parts at the start or the end: unhappy, careful.',
+  color: '#4F46E5',
+  words: [...PREFIX, ...SUFFIX],
+  ...byChunk(AFFIX_ALT),
+  lessons: [
+    {
+      id: 'affix-1',
+      title: 'un and re',
+      rules: [rule('un- · re-', 'A prefix goes at the start of a word and changes what it means. u n means not: unhappy. r e means again: refill.', [['unhappy', [0]], ['unlock', [0]], ['refill', [0]], ['replay', [0]]], PREFIX)],
+      makers: SPOT,
+      words: PREFIX,
+    },
+    {
+      id: 'affix-2',
+      title: 'ful, less, ly',
+      rules: [
+        rule('-ful · -less · -ly', 'A suffix goes at the end. f u l means full of, and it has only one l: careful. l e s s means without: hopeless. l y tells how: quickly.', [['careful', [1]], ['hopeless', [1]], ['quickly', [1]], ['helpful', [1]]], SUFFIX),
+      ],
+      makers: FINISH,
+      words: SUFFIX,
+    },
+    { id: 'affix-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+// ---------- level 12: tricky words ----------
+
+const TRICKY_1 = TRICKY_WORDS.slice(0, 8);
+const TRICKY_2 = TRICKY_WORDS.slice(8);
+const starSpot = (w: SpellWord) => w.star ?? 0;
+const tricky: SpellUnit = {
+  id: 'tricky',
+  emoji: '🦉',
+  title: 'Tricky words',
+  about: 'Words that break the rules. Learn the tricky part by heart.',
+  color: '#B45309',
+  words: TRICKY_WORDS,
+  focus: starSpot,
+  alts: (w) => w.alts ?? [],
+  wrongs: (w) => (w.alts ?? []).map((c) => join(w.parts, starSpot(w), c)),
+  lessons: [
+    {
+      id: 'tricky-1',
+      title: 'said, was, there',
+      rules: [rule('Tricky words', 'Tricky words do not follow the rules. Look at the tricky part and learn it by heart. Said is spelled s a i d.', [['said', [1]], ['was', [1]], ['there', [1]], ['who', [1]]], TRICKY_1)],
+      makers: [...SPOT, fillGap],
+      words: TRICKY_1,
+    },
+    {
+      id: 'tricky-2',
+      title: 'because, friend, could',
+      rules: [rule('More tricky words', 'Could, would and should all end in o u l d. A friend is there to the end: fri, end.', [['because', [1]], ['friend', [1]], ['could', [1]], ['people', [1]]], TRICKY_2)],
+      makers: [...SPOT, fillGap],
+      words: TRICKY_2,
+    },
+    { id: 'tricky-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+  bee: BEE,
+};
+
+export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, doubles, magicE, teams, bossyR, oiOu, plurals, ingEd, affixes, tricky];
+
 
 /** Every word a child spells on the path. */
 export const ALL_WORDS = new Set(SPELL_UNITS.slice(1).flatMap((u) => u.words.map((w) => w.w)));

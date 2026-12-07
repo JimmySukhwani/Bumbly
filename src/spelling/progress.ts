@@ -82,6 +82,28 @@ export const xpFor = (nodeId: string) => (spellNode(nodeId)?.review ? BEE_XP : L
 // ---------- words ----------
 
 export const isMastered = (s: WordStat | undefined) => (s?.days.length ?? 0) >= MASTER_DAYS;
+
+// ---------- bee ranks ----------
+
+export interface Rank {
+  name: string;
+  emoji: string;
+  /** Words in the honeycomb needed */
+  min: number;
+}
+
+/** Ranks grow as the honeycomb fills. */
+export const RANKS: Rank[] = [
+  { name: 'Egg', emoji: '🥚', min: 0 },
+  { name: 'Larva', emoji: '🐛', min: 3 },
+  { name: 'Busy Bee', emoji: '🐝', min: 10 },
+  { name: 'Worker Bee', emoji: '🌼', min: 25 },
+  { name: 'Honey Maker', emoji: '🍯', min: 50 },
+  { name: 'Queen Bee', emoji: '👑', min: 100 },
+];
+
+export const rankFor = (mastered: number): Rank => [...RANKS].reverse().find((r) => mastered >= r.min)!;
+export const nextRank = (mastered: number): Rank | null => RANKS.find((r) => r.min > mastered) ?? null;
 export const masteredWords = (k: KidSpelling) => Object.keys(k.words).filter((w) => isMastered(k.words[w]));
 export const dueWords = (k: KidSpelling) => Object.keys(k.words).filter((w) => k.words[w].due);
 
@@ -118,6 +140,15 @@ export interface LessonResult {
   gained: string[];
   /** Words that just filled their cell */
   mastered: string[];
+  /** A new rank reached in this lesson */
+  rankUp: Rank | null;
+}
+
+function rankChange(before: KidSpelling, newlyMastered: number): Rank | null {
+  const n = masteredWords(before).length;
+  const a = rankFor(n);
+  const b = rankFor(n + newlyMastered);
+  return a === b ? null : b;
 }
 
 /** A button finished: count it, add XP, mark today, and record the words spelled. Practice again gives half XP. */
@@ -133,7 +164,7 @@ export function finishLesson(data: SpellingData, kidId: string, nodeId: string, 
     days: k.days.includes(today) ? k.days : [...k.days, today].slice(-MAX_DAYS),
     words: w.words,
   };
-  return { data: { version: 1, kids: { ...data.kids, [kidId]: next } }, xp, gained: w.gained, mastered: w.mastered };
+  return { data: { version: 1, kids: { ...data.kids, [kidId]: next } }, xp, gained: w.gained, mastered: w.mastered, rankUp: rankChange(k, w.mastered.length) };
 }
 
 /**
@@ -148,7 +179,7 @@ export function finishQuiz(data: SpellingData, kidId: string, unitIndex: number,
   if (passed) for (const n of SPELL_PATH) if (n.unitIndex < unitIndex && !(done[n.id] > 0)) done[n.id] = 1;
   const xp = passed ? SKIP_XP : 0;
   const next: KidSpelling = { done, xp: k.xp + xp, days: k.days.includes(today) ? k.days : [...k.days, today].slice(-MAX_DAYS), words: w.words };
-  return { data: { version: 1, kids: { ...data.kids, [kidId]: next } }, xp, gained: w.gained, mastered: w.mastered };
+  return { data: { version: 1, kids: { ...data.kids, [kidId]: next } }, xp, gained: w.gained, mastered: w.mastered, rankUp: rankChange(k, w.mastered.length) };
 }
 
 // ---------- storage ----------

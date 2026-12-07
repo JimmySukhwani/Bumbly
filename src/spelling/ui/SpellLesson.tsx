@@ -99,7 +99,10 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
         const r = onFinished(spelled.current, passed);
         if (passed) cheerSound();
         setEnd({ ...r, passed, right });
-        speak(quiz ? (passed ? `You did it! Level ${task.unitIndex + 1} is open.` : 'Good try! Keep going on the path and try again later.') : `Lesson done! You earned ${r.xp} XP.`);
+        speak(
+          (quiz ? (passed ? `You did it! Level ${task.unitIndex + 1} is open.` : 'Good try! Keep going on the path and try again later.') : `Lesson done! You earned ${r.xp} XP.`) +
+            (r.rankUp ? ` You are now a ${r.rankUp.name}!` : ''),
+        );
       }
       return;
     }
@@ -129,6 +132,8 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
         <RuleView key={pos} ex={ex} onNext={next} />
       ) : ex.kind === 'choice' ? (
         <ChoiceView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
+      ) : ex.keyboard ? (
+        <KeyboardView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
       ) : (
         <BuildView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
       )}
@@ -137,6 +142,13 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
 }
 
 // ---------- pieces ----------
+
+/** How many letters two words share at the start: cap and cape share 3. */
+function same(a: string, b: string): number {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i;
+}
 
 /** A word in chunks, with some chunks lit up. */
 function Chunks({ parts, hi = [], gapAt, gapText }: { parts: string[]; hi?: number[]; gapAt?: number; gapText?: string | null }) {
@@ -214,11 +226,11 @@ function RuleView({ ex, onNext }: { ex: Rule; onNext: () => void }) {
               <button key={p.to} type="button" className="sp-pair" onClick={() => speak(`${p.from}. ${p.to}.`)} translate="no">
                 <span>{p.from}</span>
                 <span className="sp-arrow" aria-hidden="true">
-                  + e →
+                  {p.op} →
                 </span>
                 <span>
-                  {p.to.slice(0, -1)}
-                  <b>e</b>
+                  {p.to.slice(0, same(p.from, p.to))}
+                  <b>{p.to.slice(same(p.from, p.to))}</b>
                 </span>
               </button>
             ))}
@@ -342,6 +354,61 @@ function BuildView({ ex, result, onJudge, onNext }: ViewProps<Build>) {
   );
 }
 
+const KEY_ROWS = ['abcdefg', 'hijklmn', 'opqrstu', 'vwxyz'];
+
+/** Spell with no help on an A–Z keyboard (letters in ABC order). A computer keyboard works too. */
+function KeyboardView({ ex, result, onJudge, onNext }: ViewProps<Build>) {
+  const [typed, setTyped] = useState('');
+  const locked = result !== null;
+  const latest = useRef({ typed, locked });
+  latest.current = { typed, locked };
+  const add = (ch: string) => setTyped((t) => (t.length >= 14 ? t : t + ch));
+  const back = () => setTyped((t) => t.slice(0, -1));
+  const check = () => latest.current.typed && onJudge(latest.current.typed === ex.word);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (latest.current.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[a-zA-Z]$/.test(e.key)) add(e.key.toLowerCase());
+      else if (e.key === 'Backspace') back();
+      else if (e.key === 'Enter') check();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <main className="py-body">
+        <h2 className="py-prompt">{ex.prompt}</h2>
+        <Hear word={ex.word} emoji={ex.emoji} />
+        <div className={`sp-typed${typed ? '' : ' empty'}`} aria-live="polite" aria-label={`You typed: ${typed.split('').join(' ') || 'nothing yet'}`} translate="no">
+          {typed || 'Type the word'}
+          {!locked && <span className="sp-caret" aria-hidden="true" />}
+        </div>
+        <div className="sp-keys" role="group" aria-label="Keyboard">
+          {KEY_ROWS.map((row, r) => (
+            <div key={row} className="sp-key-row">
+              {row.split('').map((ch) => (
+                <button key={ch} type="button" className="sp-key" disabled={locked} translate="no" onClick={() => add(ch)}>
+                  {ch}
+                </button>
+              ))}
+              {r === KEY_ROWS.length - 1 && (
+                <button type="button" className="sp-key wide" disabled={locked || !typed} aria-label="Delete a letter" onClick={back}>
+                  ⌫
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </main>
+      <Foot result={result} word={ex.word} canCheck={typed.length > 0} onCheck={check} onNext={onNext} />
+    </>
+  );
+}
+
 function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { passed: boolean; right: number }; quiz: boolean; title: string; answered: Answered[]; onDone: () => void }) {
   const pct = answered.length ? Math.round((end.right / answered.length) * 100) : 100;
   const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
@@ -382,6 +449,15 @@ function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { pas
           </div>
         </div>
         {honey && <p className="sp-honey">{honey}</p>}
+        {end.rankUp && (
+          <div className="sp-rankup" role="status">
+            <span aria-hidden="true">{end.rankUp.emoji}</span>
+            <div>
+              <small>New rank!</small>
+              <b>{end.rankUp.name}</b>
+            </div>
+          </div>
+        )}
         <button type="button" className="py-check" onClick={onDone} autoFocus>
           Continue
         </button>

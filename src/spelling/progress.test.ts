@@ -12,7 +12,9 @@ import {
   kidSpelling,
   loadSpelling,
   masteredWords,
+  nextRank,
   normalizeSpelling,
+  rankFor,
   saveSpelling,
 } from './progress';
 
@@ -84,4 +86,20 @@ test('storage: survives a round trip and repairs junk', () => {
   assert.deepEqual(loadSpelling(store), emptySpelling());
   const fixed = normalizeSpelling({ kids: { a: { done: { 'cvc-1': 2, nope: 1 }, xp: -3, days: ['2026-12-01', 'x'], words: { cat: { days: ['2026-12-01', '2026-12-01', 'bad'] }, zzz: { days: ['2026-12-01'] }, dog: { days: [], due: true }, sun: { days: [] } } }, b: 7 } });
   assert.deepEqual(fixed, { version: 1, kids: { a: { done: { 'cvc-1': 2 }, xp: 0, days: ['2026-12-01'], words: { cat: { days: ['2026-12-01'] }, dog: { days: [], due: true } } } } });
+});
+
+test('bee ranks grow with the honeycomb, and a lesson says when a new rank is reached', () => {
+  assert.equal(rankFor(0).name, 'Egg');
+  assert.equal(rankFor(2).name, 'Egg');
+  assert.equal(rankFor(3).name, 'Larva');
+  assert.equal(rankFor(100).name, 'Queen Bee');
+  assert.equal(nextRank(5)?.name, 'Busy Bee');
+  assert.equal(nextRank(100), null);
+  const words = ['cat', 'dog', 'sun'];
+  let d = emptySpelling();
+  for (let day = 0; day < 2; day++) d = finishLesson(d, 'a', 'cvc-3', NOW + day * DAY, words.map((w) => ({ w, ok: true }))).data;
+  const r = finishLesson(d, 'a', 'cvc-3', NOW + 2 * DAY, words.map((w) => ({ w, ok: true })));
+  assert.equal(r.mastered.length, 3);
+  assert.equal(r.rankUp?.name, 'Larva');
+  assert.equal(finishLesson(r.data, 'a', 'cvc-3', NOW + 3 * DAY, [{ w: 'cat', ok: true }]).rankUp, null);
 });

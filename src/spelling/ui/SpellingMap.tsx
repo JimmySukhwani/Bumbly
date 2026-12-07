@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { MapChip, PathMap, type MapNode } from '../../path/PathMap';
 import { speak } from '../../practice/ui/speech';
 import { SPELL_PATH, SPELL_UNITS } from '../course';
-import { MASTER_DAYS, currentUnit, isMastered, masteredWords, streak, xpFor, type KidSpelling } from '../progress';
+import { MASTER_DAYS, RANKS, currentUnit, isMastered, masteredWords, nextRank, rankFor, streak, xpFor, type KidSpelling } from '../progress';
 import './spelling.css';
 
 interface Props {
@@ -22,6 +22,7 @@ export function SpellingMap({ kidName, progress, onStart, onQuiz }: Props) {
   const days = streak(progress.days, Date.now());
   const level = currentUnit(progress);
   const mastered = masteredWords(progress).length;
+  const rank = rankFor(mastered);
   return (
     <>
       <PathMap
@@ -32,7 +33,7 @@ export function SpellingMap({ kidName, progress, onStart, onQuiz }: Props) {
         kidName={kidName}
         xpFor={xpFor}
         reviewNote={() => '10 words to spell with no help'}
-        footer={(allDone) => (allDone ? `${kidName} finished every level here! More levels are coming.` : 'More levels are coming: bossy r, endings and tricky words.')}
+        footer={(allDone) => (allDone ? `${kidName} finished every level! Keep filling the honeycomb to become Queen Bee.` : 'Fill the honeycomb to grow from Egg to Queen Bee.')}
         onStart={onStart}
         unitExtra={(u) =>
           u > level ? (
@@ -45,7 +46,7 @@ export function SpellingMap({ kidName, progress, onStart, onQuiz }: Props) {
           <>
             <MapChip icon="🔥" value={days} unit={`day${days === 1 ? '' : 's'}`} title="Days in a row" />
             <MapChip icon="⚡" value={progress.xp} unit="XP" title="XP" />
-            <MapChip icon="🍯" value={mastered} unit={`word${mastered === 1 ? '' : 's'}`} title="My honeycomb: words I can spell" onClick={() => setShowWords(true)} />
+            <MapChip icon={rank.emoji} value={rank.name} unit={`${mastered} word${mastered === 1 ? '' : 's'}`} title="My rank and honeycomb: words I can spell" onClick={() => setShowWords(true)} />
             <MapChip icon="🏆" value={level + 1} unit={`of ${SPELL_UNITS.length}`} title="Level" />
           </>
         }
@@ -61,6 +62,8 @@ function Honeycomb({ kidName, progress, onClose }: { kidName: string; progress: 
     .filter((w) => progress.words[w].days.length > 0)
     .sort((a, b) => progress.words[b].days.length - progress.words[a].days.length || a.localeCompare(b));
   const full = words.filter((w) => isMastered(progress.words[w])).length;
+  const rank = rankFor(full);
+  const next = nextRank(full);
   return (
     <div className="sp-overlay" role="dialog" aria-modal="true" aria-labelledby="sp-hc-title" onClick={onClose}>
       <div className="sp-hc" onClick={(e) => e.stopPropagation()}>
@@ -77,6 +80,16 @@ function Honeycomb({ kidName, progress, onClose }: { kidName: string; progress: 
             ✕
           </button>
         </header>
+        <div className="sp-ranks" aria-label={`Rank: ${rank.name}`}>
+          {RANKS.map((r) => (
+            <span key={r.name} className={`sp-rank${r === rank ? ' now' : full >= r.min ? ' got' : ''}`}>
+              <span aria-hidden="true">{r.emoji}</span>
+              <b>{r.name}</b>
+              <small>{r.min} words</small>
+            </span>
+          ))}
+        </div>
+        <p className="sp-next">{next ? `${next.min - full} more full cell${next.min - full === 1 ? '' : 's'} to ${next.emoji} ${next.name}` : `👑 ${kidName} is the Queen Bee!`}</p>
         {words.length === 0 ? (
           <div className="sp-hc-empty" aria-hidden="true">
             🐝

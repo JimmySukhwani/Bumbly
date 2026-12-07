@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { browserStore } from '../profiles/storage';
-import { finishLesson, finishQuiz, loadSpelling, saveSpelling, streak, type LessonResult, type Spelled, type SpellingData } from './progress';
+import { finishLesson, finishQuiz, loadSpelling, saveSpelling, streak, type LessonResult, type Rank, type Spelled, type SpellingData } from './progress';
 
 export interface SpellEnd {
   xp: number;
   streak: number;
   gained: string[];
   mastered: string[];
+  rankUp: Rank | null;
 }
 
 /** Spelling progress on this device, saved right after each finished lesson or quiz. */
@@ -19,7 +20,7 @@ export function useSpelling() {
     latest.current = r.data;
     setData(r.data);
     saveSpelling(browserStore(), r.data);
-    return { xp: r.xp, streak: streak(r.data.kids[kidId].days, now), gained: r.gained, mastered: r.mastered };
+    return { xp: r.xp, streak: streak(r.data.kids[kidId].days, now), gained: r.gained, mastered: r.mastered, rankUp: r.rankUp };
   }, []);
 
   const lessonDone = useCallback(
