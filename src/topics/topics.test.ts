@@ -7,9 +7,10 @@ import { reducer } from '../profiles/reducer';
 import { generateTopicSet, MAKERS, topicFocusList, topicsForGrade } from './registry';
 import { answerOf, canCheckTopic, fromTopicQuestions, topicReducer } from './session';
 import type { TopicQuestion, Visual } from './types';
+import { isTraceFocus } from '../trace/set';
 
-/** Every focus id in the curriculum data. */
-const FOCUS_IDS = [...new Set(curriculum.math.topics.flatMap((t) => Object.values(t.focus ?? {}).flatMap((list) => list!.map((f) => f.id))))];
+/** Every focus id in the curriculum data (tracing has its own screen and tests: src/trace). */
+const FOCUS_IDS = [...new Set(curriculum.math.topics.flatMap((t) => Object.values(t.focus ?? {}).flatMap((list) => list!.map((f) => f.id))))].filter((id) => !isTraceFocus(id));
 
 function checkVisual(v: Visual | undefined, where: string) {
   if (!v) return;

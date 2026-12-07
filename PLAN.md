@@ -171,7 +171,7 @@ Checked against Georgia's K-12 ELA Standards for grades 4 and 5 (Common Planner 
 
 Grammar, vocabulary and word study come from question banks (`src/english/data/upperGrammar.ts`, `upperWords.ts`, 12 questions per focus); reading from `src/english/data/reading45.ts`.
 
-### 4b. Tracing (Pre-K and K, approved 2026-12-07)
+### 4b. Tracing (Pre-K and K, approved and ✅ built 2026-12-07)
 
 The child traces letters, numbers and short words with a finger, an Apple Pencil or a mouse, following dotted guide lines.
 
@@ -189,6 +189,7 @@ The child traces letters, numbers and short words with a finger, an Apple Pencil
 - **iPad:** once an Apple Pencil touches the screen, finger and palm touches are ignored (same as the scratch pad).
 - **Worksheet:** "Make worksheet" prints each item on writing lines: one dark model, then dotted copies with start dots and arrows to trace. No answer key.
 - **Stroke data:** written for Bumbly in a simple school print style (ball-and-stick), in `src/trace/glyphs.ts`. Not copied from any handwriting program.
+- **Built:** `src/trace/` (strokes, checker, set and session, all with tests in `trace.test.ts`; screen, worksheet and the "Your set" example in `src/trace/ui/`). Checked in headless Edge: a Pre-K test kid traced a letter with a mouse, her name and a number with touch, got the bee after 2 misses, and printed a word sheet.
 
 ---
 

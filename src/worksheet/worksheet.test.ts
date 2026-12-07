@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { curriculum } from '../curriculum';
 import { englishReady } from '../english/generator';
+import { isTraceFocus } from '../trace/set';
 import { defaultData, type Kid } from '../profiles/model';
 import { englishWorksheet, makeWorksheet, mathWorksheet, paperText } from './worksheet';
 
@@ -60,7 +61,7 @@ test('every english focus makes a worksheet with a key line per question', () =>
   for (const skill of curriculum.english.skills) {
     for (const [grade, list] of Object.entries(skill.focus)) {
       for (const f of list ?? []) {
-        if (!englishReady({ skill: skill.id, focus: f.id })) continue;
+        if (!englishReady({ skill: skill.id, focus: f.id }) || isTraceFocus(f.id)) continue;
         const w = englishWorksheet(kid({ subject: 'english', english: { grade: grade as Kid['grade'], skill: skill.id, focus: f.id, count: 10 } }), 11);
         assert.ok(w.items.length >= 3 && w.items.length <= 10, `${grade} ${skill.id}:${f.id}: ${w.items.length} questions`);
         assert.equal(w.key.length, w.items.length);

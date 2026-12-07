@@ -33,6 +33,7 @@ import {
 import { MAKERS_45 } from './makers45';
 import { MAKERS_5 } from './makers5';
 import type { EnglishQuestion, Option, Prompt } from './types';
+import { isTraceFocus } from '../trace/set';
 export { prompt, sayText } from './helpers';
 
 // ---------- makers, one per focus ----------
@@ -440,7 +441,8 @@ const MAKERS: Record<string, Maker<any>> = {
 
 /** Is practice built for this skill and focus yet? */
 export function englishReady(e: Pick<EnglishSettings, 'skill' | 'focus'>): boolean {
-  return `${e.skill}:${e.focus}` in MAKERS;
+  // Tracing (Letters & sounds, Pre-K and K) has its own screen: src/trace.
+  return `${e.skill}:${e.focus}` in MAKERS || (e.skill === 'letters' && isTraceFocus(e.focus));
 }
 
 export interface EnglishSetOptions {

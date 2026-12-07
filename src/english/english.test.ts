@@ -20,6 +20,7 @@ import {
   type EnglishSession,
 } from './session';
 import type { BuildQuestion, EnglishQuestion, PickQuestion } from './types';
+import { isTraceFocus } from '../trace/set';
 
 const PHASE4_SKILLS = ['letters', 'sounds', 'phonics'];
 
@@ -29,7 +30,7 @@ function readyCombos() {
   for (const skill of curriculum.english.skills) {
     for (const [grade, list] of Object.entries(skill.focus)) {
       for (const f of list ?? []) {
-        if (englishReady({ skill: skill.id, focus: f.id })) out.push({ grade: grade as GradeId, skill: skill.id, focus: f.id });
+        if (englishReady({ skill: skill.id, focus: f.id }) && !isTraceFocus(f.id)) out.push({ grade: grade as GradeId, skill: skill.id, focus: f.id });
       }
     }
   }
@@ -252,6 +253,7 @@ test('every English focus in every grade is ready', () => {
     for (const [grade, list] of Object.entries(skill.focus)) {
       for (const f of list ?? []) {
         assert.ok(englishReady({ skill: skill.id, focus: f.id }), `${grade} ${skill.id}:${f.id}`);
+        if (isTraceFocus(f.id)) continue; // its own screen and tests: src/trace
         assert.ok(set(grade as GradeId, skill.id, f.id, { count: 5 }).length === 5, `${grade} ${skill.id}:${f.id} makes questions`);
       }
     }

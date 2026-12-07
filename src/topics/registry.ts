@@ -23,6 +23,7 @@ import { makers as stories } from './makers/stories';
 import { makers as time } from './makers/time';
 import { makers as upper } from './makers/upper';
 import { SCIENCE_MAKERS } from '../science/registry';
+import { isTraceFocus } from '../trace/set';
 
 /** Makes one random question for a focus. Must be pure for a given rng. */
 export type Maker = (rng: Rng) => TopicQuestion;
@@ -53,10 +54,10 @@ export const MAKERS: Record<string, Maker> = {
   ...SCIENCE_MAKERS,
 };
 
-/** Focus list for a topic in a grade, keeping only focuses that have a maker. */
+/** Focus list for a topic in a grade, keeping only focuses that have a maker (or tracing, src/trace). */
 export function topicFocusList(topic: string, grade: GradeId, c: Curriculum = defaultCurriculum): Focus[] {
   const t = c.math.topics.find((x) => x.id === topic);
-  return (t?.focus?.[grade] ?? []).filter((f) => MAKERS[f.id]);
+  return (t?.focus?.[grade] ?? []).filter((f) => MAKERS[f.id] || isTraceFocus(f.id));
 }
 
 /** Topics a grade sees, in curriculum order: add and subtract, then every topic with a focus for the grade. */

@@ -16,6 +16,14 @@
           {
             "id": "upper-lower",
             "label": "Big and small letters"
+          },
+          {
+            "id": "trace-letters",
+            "label": "Trace letters"
+          },
+          {
+            "id": "trace-words",
+            "label": "Trace words"
           }
         ],
         "k": [
@@ -30,6 +38,14 @@
           {
             "id": "long-short-vowels",
             "label": "Long and short vowels"
+          },
+          {
+            "id": "trace-letters",
+            "label": "Trace letters"
+          },
+          {
+            "id": "trace-words",
+            "label": "Trace words"
           }
         ]
       },

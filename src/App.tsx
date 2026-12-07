@@ -23,6 +23,9 @@ import { EnglishPractice } from './english/ui/EnglishPractice';
 import { PracticeScreen } from './practice/ui/PracticeScreen';
 import { ADD_SUB } from './topics/registry';
 import { TopicPractice } from './topics/ui/TopicPractice';
+import { traceSetupOf } from './trace/set';
+import { TracePractice } from './trace/ui/TracePractice';
+import { TraceSheet } from './trace/ui/TraceSheet';
 import { buildRecord, type SetOutcome } from './progress/history';
 import { englishTopic, mathTopic, scienceTopic } from './progress/labels';
 import { ProgressScreen } from './progress/ProgressScreen';
@@ -155,6 +158,20 @@ export default function App() {
           }
           onExit={() => setScreen('setup')}
         />
+      </div>
+    );
+  }
+
+  // Tracing (PLAN.md 4b): its own screen and worksheet.
+  const trace = traceSetupOf(kid);
+  if (trace && (screen === 'practice' || screen === 'worksheet')) {
+    return screen === 'practice' ? (
+      <div className={`app theme-${subject} practice-app`}>
+        <TracePractice {...trace} kidName={kid.name} onSetDone={onSetDone} onRate={onRate} onExit={() => setScreen('setup')} />
+      </div>
+    ) : (
+      <div className={`app theme-${subject} theme-worksheet`}>
+        <TraceSheet setup={trace} kidName={kid.name} subject={subject === 'math' ? 'Math' : 'English'} onBack={() => setScreen('setup')} />
       </div>
     );
   }

@@ -4,6 +4,8 @@ import { englishExample, englishSummary, mathExample, mathSummary, scienceSummar
 import { ADD_SUB } from '../topics/registry';
 import { FracText } from '../topics/visuals/core';
 import { VisualView } from '../topics/visuals/VisualView';
+import { traceSetupOf } from '../trace/set';
+import { TraceExample } from '../trace/ui/TraceExample';
 import { PlayIcon, PrintIcon, ShuffleIcon, SpeakerIcon } from './Icons';
 
 interface Props {
@@ -37,7 +39,9 @@ export function SetPanel({ kid, onPractice, onWorksheet, onGame }: Props) {
 
       <div className="example">
         <div className="example-label">Example question</div>
-        {isTopic ? <TopicExample focus={isScience ? kid.science.focus : kid.math.focus} /> : isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
+        {traceSetupOf(kid) ? (
+          <TraceExample setup={traceSetupOf(kid)!} kidName={kid.name} />
+        ) : isTopic ? <TopicExample focus={isScience ? kid.science.focus : kid.math.focus} /> : isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
       </div>
 
       {(!isMath || isTopic) && (

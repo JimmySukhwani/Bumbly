@@ -3,6 +3,7 @@ import { generateTopicSet } from '../topics/registry';
 import { answerOf } from '../topics/session';
 import { englishReady, generateEnglishSet, sayText } from '../english/generator';
 import { formatNumber, generateSet } from '../math/generator';
+import { makeTraceSet, isTraceFocus } from '../trace/set';
 import { focusList, pickedStrategies, strategyLabel, type EnglishSettings, type MathSettings, type ScienceSettings } from './model';
 
 export interface SetSummary {
@@ -70,6 +71,10 @@ export function englishSummary(e: EnglishSettings, c: Curriculum = defaultCurric
 
 /** A real question from the generator when practice is built for the focus, else the skill's sample. */
 export function englishExample(e: EnglishSettings, seed = 1, c: Curriculum = defaultCurriculum) {
+  if (e.skill === 'letters' && isTraceFocus(e.focus)) {
+    const [t] = makeTraceSet({ focus: e.focus, count: 1, seed });
+    return { question: t.say, answer: t.summary, ready: true };
+  }
   if (englishReady(e)) {
     const q = generateEnglishSet({ ...e, count: 1, seed })[0];
     // The spoken words tell a parent more than the screen text ("Find the letter O").

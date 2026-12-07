@@ -451,6 +451,10 @@
           {
             "id": "numeral-10",
             "label": "Find the number"
+          },
+          {
+            "id": "trace-numbers",
+            "label": "Trace numbers"
           }
         ],
         "k": [
@@ -469,6 +473,10 @@
           {
             "id": "one-more",
             "label": "One more, one less"
+          },
+          {
+            "id": "trace-numbers",
+            "label": "Trace numbers"
           }
         ],
         "g1": [
