@@ -4,6 +4,7 @@ import { BlocksView, MoneyView, PairsView } from './a';
 import { BarGraphView, LengthsView, PicGraphView, RulerView, ShapeView, SymmetryView, UnitsView } from './b';
 import { GridView, PolygonView, RectView } from './c';
 import { LinePlotView, LShapeView, TallyView, TapeView } from './d';
+import { AngleView, AreaModelView, CoordsView, PrismView, PvChartView } from './e';
 import { ArrayView, ClockView, EqualGroupsView, NumberLineView, ObjectsView, PartsView, SceneView, SequenceView, TenFramesView } from './core';
 import './visuals.css';
 
@@ -62,5 +63,15 @@ export function VisualView({ v, small }: { v: Visual; small?: boolean }) {
       return <LinePlotView v={v} small={small} />;
     case 'lshape':
       return <LShapeView v={v} small={small} />;
+    case 'pvchart':
+      return <PvChartView v={v} small={small} />;
+    case 'areamodel':
+      return <AreaModelView v={v} small={small} />;
+    case 'angle':
+      return <AngleView v={v} small={small} />;
+    case 'coords':
+      return <CoordsView v={v} small={small} />;
+    case 'prism':
+      return <PrismView v={v} small={small} />;
   }
 }

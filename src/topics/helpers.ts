@@ -22,7 +22,11 @@ const ORDINAL_DENOMS: Record<number, [string, string]> = {
   3: ['third', 'thirds'],
   4: ['fourth', 'fourths'],
   6: ['sixth', 'sixths'],
+  5: ['fifth', 'fifths'],
   8: ['eighth', 'eighths'],
+  10: ['tenth', 'tenths'],
+  12: ['twelfth', 'twelfths'],
+  100: ['hundredth', 'hundredths'],
 };
 
 /** 3/4 -> "3 fourths"; 1/2 -> "1 half". */

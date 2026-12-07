@@ -1,0 +1,9 @@
+/* Grades 4–5 pictures (screen and paper). */
+.tv-pv { max-width: 600px; }
+.tv-area { max-width: 400px; }
+.tv-angle { max-width: 360px; }
+.tv-coords { max-width: 340px; }
+.tv-prism { max-width: 340px; }
+.tv-pv.small, .tv-area.small, .tv-angle.small, .tv-coords.small, .tv-prism.small { max-width: 160px; }
+.ws-topic-visual .tv-pv { max-width: 440px; }
+.ws-topic-visual .tv-area, .ws-topic-visual .tv-angle, .ws-topic-visual .tv-coords, .ws-topic-visual .tv-prism { max-width: 260px; }

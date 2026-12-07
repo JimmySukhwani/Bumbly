@@ -365,6 +365,12 @@
             "id": "true-false-3",
             "label": "True or false?"
           }
+        ],
+        "g4": [
+          {
+            "id": "letter-unknown",
+            "label": "A letter for the unknown"
+          }
         ]
       }
     },
@@ -396,6 +402,18 @@
           {
             "id": "two-step-3",
             "label": "Two-step stories"
+          }
+        ],
+        "g4": [
+          {
+            "id": "two-step-3",
+            "label": "Multi-step stories"
+          }
+        ],
+        "g5": [
+          {
+            "id": "two-step-3",
+            "label": "Multi-step stories"
           }
         ]
       }
@@ -487,6 +505,12 @@
             "id": "compare-10000",
             "label": "< = > to 10,000"
           }
+        ],
+        "g4": [
+          {
+            "id": "compare-100k",
+            "label": "Compare to 999,999"
+          }
         ]
       }
     },
@@ -530,6 +554,18 @@
           {
             "id": "forms-4",
             "label": "Standard, expanded, unit and word form"
+          }
+        ],
+        "g4": [
+          {
+            "id": "pv-100k",
+            "label": "Place value to 100,000s"
+          }
+        ],
+        "g5": [
+          {
+            "id": "powers-10",
+            "label": "Times and divided by 10, 100, 1,000"
           }
         ]
       }
@@ -593,6 +629,30 @@
             "id": "mult-story",
             "label": "Word problems"
           }
+        ],
+        "g4": [
+          {
+            "id": "mult-4x1",
+            "label": "Multiply up to 4 digits by 1 digit"
+          },
+          {
+            "id": "mult-2x2",
+            "label": "Multiply 2 digits by 2 digits"
+          },
+          {
+            "id": "divide-rem",
+            "label": "Divide with remainders"
+          }
+        ],
+        "g5": [
+          {
+            "id": "mult-3x2",
+            "label": "Multiply 3 digits by 2 digits"
+          },
+          {
+            "id": "divide-2digit",
+            "label": "Divide by 2-digit numbers"
+          }
         ]
       }
     },
@@ -624,6 +684,142 @@
           {
             "id": "whole-fractions",
             "label": "Wholes as fractions"
+          }
+        ],
+        "g4": [
+          {
+            "id": "equiv-4",
+            "label": "Equivalent fractions"
+          },
+          {
+            "id": "compare-frac-4",
+            "label": "Compare fractions"
+          },
+          {
+            "id": "add-like",
+            "label": "Add and subtract fractions"
+          },
+          {
+            "id": "decompose",
+            "label": "Break apart fractions"
+          }
+        ],
+        "g5": [
+          {
+            "id": "add-unlike",
+            "label": "Add and subtract unlike fractions"
+          },
+          {
+            "id": "frac-times-whole",
+            "label": "Fraction times a whole number"
+          },
+          {
+            "id": "frac-division",
+            "label": "Fractions and division"
+          }
+        ]
+      }
+    },
+    {
+      "id": "factors",
+      "label": "Factors & multiples",
+      "focus": {
+        "g4": [
+          {
+            "id": "factor-pairs",
+            "label": "Factors"
+          },
+          {
+            "id": "multiples",
+            "label": "Multiples"
+          },
+          {
+            "id": "prime-composite",
+            "label": "Prime or composite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decimals",
+      "label": "Decimals",
+      "focus": {
+        "g4": [
+          {
+            "id": "tenths-hundredths",
+            "label": "Tenths and hundredths"
+          }
+        ],
+        "g5": [
+          {
+            "id": "thousandths",
+            "label": "Thousandths and rounding"
+          },
+          {
+            "id": "add-decimals",
+            "label": "Add and subtract decimals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "expressions",
+      "label": "Expressions & patterns",
+      "focus": {
+        "g4": [
+          {
+            "id": "in-out",
+            "label": "In and out tables"
+          }
+        ],
+        "g5": [
+          {
+            "id": "evaluate-expr",
+            "label": "Work out expressions"
+          },
+          {
+            "id": "write-expr",
+            "label": "Write expressions"
+          },
+          {
+            "id": "two-rules",
+            "label": "Two patterns"
+          },
+          {
+            "id": "coordinates",
+            "label": "Coordinate grid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "angles",
+      "label": "Angles",
+      "focus": {
+        "g4": [
+          {
+            "id": "angle-types",
+            "label": "Acute, right, obtuse"
+          },
+          {
+            "id": "measure-angle",
+            "label": "Measure angles"
+          }
+        ]
+      }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "focus": {
+        "g5": [
+          {
+            "id": "volume-cubes",
+            "label": "Count unit cubes"
+          },
+          {
+            "id": "volume-formula",
+            "label": "Length × width × height"
           }
         ]
       }
@@ -673,6 +869,16 @@
             "id": "minute",
             "label": "To the minute"
           },
+          {
+            "id": "elapsed",
+            "label": "Elapsed time"
+          },
+          {
+            "id": "start-time",
+            "label": "When did it start?"
+          }
+        ],
+        "g4": [
           {
             "id": "elapsed",
             "label": "Elapsed time"
@@ -781,6 +987,18 @@
             "id": "customary",
             "label": "Cups, quarts, feet and pounds"
           }
+        ],
+        "g4": [
+          {
+            "id": "convert-metric",
+            "label": "Metric conversions"
+          }
+        ],
+        "g5": [
+          {
+            "id": "convert-5",
+            "label": "Metric and customary conversions"
+          }
         ]
       }
     },
@@ -857,6 +1075,22 @@
             "id": "lines-3",
             "label": "Parallel, perpendicular and faces"
           }
+        ],
+        "g4": [
+          {
+            "id": "lines-rays",
+            "label": "Lines, rays and segments"
+          },
+          {
+            "id": "classify-poly",
+            "label": "Classify shapes"
+          }
+        ],
+        "g5": [
+          {
+            "id": "classify-poly",
+            "label": "Classify shapes"
+          }
         ]
       }
     },
@@ -904,6 +1138,12 @@
           {
             "id": "line-plot",
             "label": "Line plots"
+          }
+        ],
+        "g4": [
+          {
+            "id": "line-plot",
+            "label": "Dot plots"
           }
         ]
       }
@@ -981,6 +1221,16 @@
             "id": "composite-area",
             "label": "Area of L shapes"
           }
+        ],
+        "g4": [
+          {
+            "id": "area-perimeter-4",
+            "label": "Area and perimeter"
+          },
+          {
+            "id": "composite-area",
+            "label": "Area of L shapes"
+          }
         ]
       }
     },
@@ -1000,6 +1250,12 @@
           {
             "id": "estimate",
             "label": "Estimate sums"
+          }
+        ],
+        "g4": [
+          {
+            "id": "round-big",
+            "label": "Round to 1,000s, 10,000s, 100,000s"
           }
         ]
       }

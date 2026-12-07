@@ -55,7 +55,7 @@ function checkQuestion(q: TopicQuestion, where: string) {
     }
   } else {
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0, `${where}: answer ${q.answer} in ${q.key}`);
-    assert.ok(String(q.answer).length <= 5, `${where}: answer too long to type`);
+    assert.ok(String(q.answer).length <= 6, `${where}: answer too long to type`);
   }
 }
 

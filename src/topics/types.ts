@@ -98,7 +98,18 @@ export type Visual =
    */
   | { kind: 'lineplot'; title: string; unit: string; min: number; max: number; denom: 1 | 2 | 4; marks: number[] }
   /** An L shape: a w × h rectangle with a cw × ch corner cut from the top right. Sides labelled, not to scale. */
-  | { kind: 'lshape'; w: number; h: number; cw: number; ch: number; unit: string };
+  | { kind: 'lshape'; w: number; h: number; cw: number; ch: number; unit: string }
+  // ---- grades 4–5 (src/topics/visuals/e.tsx) ----
+  /** A place value chart with disks: counts[i] disks in column i; places are the column names, biggest first. */
+  | { kind: 'pvchart'; places: string[]; counts: number[] }
+  /** An area model: a rectangle split by place value (rows × cols). cells: the product in each part, or "?". */
+  | { kind: 'areamodel'; rows: number[]; cols: number[]; cells: string[][] }
+  /** An angle of deg degrees opening from a ray to the right; protractor draws a protractor over it. */
+  | { kind: 'angle'; deg: number; protractor: boolean }
+  /** A first-quadrant coordinate grid from 0 to max with labelled points. */
+  | { kind: 'coords'; max: number; points: { x: number; y: number; label: string }[] }
+  /** A box (rectangular prism) l × w × h; cubes draws the unit cubes; labels shows the edge lengths. */
+  | { kind: 'prism'; l: number; w: number; h: number; cubes: boolean; labels: boolean; unit?: string };
 
 export type VisualKind = Visual['kind'];
 

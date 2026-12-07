@@ -173,7 +173,7 @@ export function englishWorksheet(kid: Kid, seed: number): Worksheet {
 }
 
 /** Pictures that need the whole width of the sheet. */
-const WIDE: VisualKind[] = ['numberline', 'sequence', 'picgraph', 'bargraph', 'ruler', 'lengths', 'units', 'tenframes', 'money', 'tape', 'tally', 'lineplot'];
+const WIDE: VisualKind[] = ['numberline', 'sequence', 'picgraph', 'bargraph', 'ruler', 'lengths', 'units', 'tenframes', 'money', 'tape', 'tally', 'lineplot', 'pvchart'];
 
 function topicSize(q: TopicQuestion): Size {
   if (q.visual && WIDE.includes(q.visual.kind)) return 'full';
