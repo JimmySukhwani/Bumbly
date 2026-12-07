@@ -2,7 +2,7 @@ import { curriculum } from '../curriculum';
 import { KID_COLORS, initialOf, type Kid, type Subject } from '../profiles/model';
 import { BeeLogo, ChartIcon, ChatIcon, PencilIcon, SpeakerIcon } from './Icons';
 
-const SUBJECT_LABEL = { math: 'Math', english: 'English', python: 'Python', spelling: 'Spelling', science: 'Science' } as const;
+const SUBJECT_LABEL = { math: 'Math', english: 'English', coding: 'Coding', spelling: 'Spelling', science: 'Science' } as const;
 
 interface HeaderProps {
   kids: Kid[];
@@ -34,7 +34,7 @@ export function Header({ kids, activeKid, onSelectKid, onSubject, onEditKids, on
           <h1 className="brand-name">Bumbly</h1>
         </div>
         <div className="subject-switch" role="group" aria-label="Subject">
-          {(['math', 'english', 'science', 'python', 'spelling'] as const).map((s) => (
+          {(['math', 'english', 'science', 'coding', 'spelling'] as const).map((s) => (
             <button
               key={s}
               type="button"

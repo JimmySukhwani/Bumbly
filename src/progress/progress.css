@@ -79,9 +79,9 @@
   background: var(--english);
   border-color: var(--english);
 }
-.pg-filter.pg-python[aria-pressed='true'] {
-  background: var(--python);
-  border-color: var(--python);
+.pg-filter.pg-coding[aria-pressed='true'] {
+  background: var(--coding);
+  border-color: var(--coding);
 }
 .pg-filter.pg-spelling[aria-pressed='true'] {
   background: var(--spelling);
@@ -185,8 +185,8 @@
 .pg-english {
   --series: var(--english);
 }
-.pg-python {
-  --series: var(--python);
+.pg-coding {
+  --series: var(--coding);
 }
 .pg-spelling {
   --series: var(--spelling);

@@ -15,8 +15,17 @@ import {
 import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
 import { scienceFocusList, scienceTopicsForGrade } from '../science/registry';
 
-export type Subject = 'math' | 'english' | 'python' | 'spelling' | 'science';
-export const SUBJECTS: readonly Subject[] = ['math', 'english', 'python', 'spelling', 'science'];
+export type Subject = 'math' | 'english' | 'coding' | 'spelling' | 'science';
+export const SUBJECTS: readonly Subject[] = ['math', 'english', 'coding', 'spelling', 'science'];
+
+/** The courses inside Coding (PLAN.md section 7c). */
+export type CourseId = 'python' | 'html' | 'sql' | 'design';
+export const COURSE_IDS: readonly CourseId[] = ['python', 'html', 'sql', 'design'];
+
+/** Coding: the course that is open, or '' for the course cards. */
+export interface CodingSettings {
+  course: CourseId | '';
+}
 
 export interface MathSettings {
   /** What to practice: "addsub" (the settings below) or a Phase 8 topic such as "time" */
@@ -55,6 +64,7 @@ export interface Kid {
   math: MathSettings;
   english: EnglishSettings;
   science: ScienceSettings;
+  coding: CodingSettings;
 }
 
 export interface AppData {
@@ -243,6 +253,7 @@ export function makeKid(
     math: defaultMath(grade, c),
     english: normalizeEnglish(undefined, grade, c),
     science: normalizeScience(undefined, grade, c),
+    coding: { course: '' },
   };
 }
 
@@ -252,12 +263,16 @@ export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaul
   const k = raw as Partial<Kid>;
   const gradeIds = c.grades.map((g) => g.id);
   const grade = isOneOf(k.grade, gradeIds) ? k.grade! : 'k';
+  // The Python tab became Coding: a kid saved on Python opens on Coding with Python picked.
+  const wasPython = (k.subject as string) === 'python';
+  const course = wasPython ? 'python' : isOneOf(k.coding?.course, COURSE_IDS) ? k.coding!.course : '';
   return {
     id: typeof k.id === 'string' && k.id ? k.id : newId(),
     name: cleanName(k.name, `Kid ${index + 1}`),
     grade,
     color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
-    subject: isOneOf(k.subject, SUBJECTS) ? k.subject! : 'math',
+    subject: wasPython ? 'coding' : isOneOf(k.subject, SUBJECTS) ? k.subject! : 'math',
+    coding: { course },
     math: normalizeMath(k.math, grade, c),
     english: normalizeEnglish(k.english, grade, c),
     // Kids saved before Science existed get it at its first topic.

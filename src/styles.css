@@ -8,7 +8,7 @@
   --chip-line: #c9d3e6;
   --math: #2457d6;
   --english: #7a3dd1;
-  --python: #0e7c86;
+  --coding: #0e7c86;
   --spelling: #b25e09;
   --science: #2e7d32;
   --action: #ff9f43;
@@ -33,8 +33,8 @@
   --panel-label: #cdb8f2;
   --panel-text: #e2d8f5;
 }
-.theme-python {
-  --accent: var(--python);
+.theme-coding {
+  --accent: var(--coding);
   --panel: #10333a;
   --panel-label: #9fd8de;
   --panel-text: #d2eef1;
@@ -151,8 +151,8 @@ p {
 .subject-english[aria-pressed='true'] {
   background: var(--english);
 }
-.subject-python[aria-pressed='true'] {
-  background: var(--python);
+.subject-coding[aria-pressed='true'] {
+  background: var(--coding);
 }
 .subject-spelling[aria-pressed='true'] {
   background: var(--spelling);

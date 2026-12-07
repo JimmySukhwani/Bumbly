@@ -171,6 +171,25 @@ Checked against Georgia's K-12 ELA Standards for grades 4 and 5 (Common Planner 
 
 Grammar, vocabulary and word study come from question banks (`src/english/data/upperGrammar.ts`, `upperWords.ts`, 12 questions per focus); reading from `src/english/data/reading45.ts`.
 
+### 4b. Tracing (Pre-K and K, approved 2026-12-07)
+
+The child traces letters, numbers and short words with a finger, an Apple Pencil or a mouse, following dotted guide lines.
+
+| Where | Focus | What is traced |
+|---|---|---|
+| English → Letters & sounds | **Trace letters** | A–Z and a–z |
+| English → Letters & sounds | **Trace words** | About 15 short words, each with a picture (cat 🐱, dog 🐶, sun ☀️, mom, dad, hat, pig, bed, bus, red, big, up, me…). If the profile has a real name, the child's name is one of them |
+| Math → Counting | **Trace numbers** | 0 to 10 |
+
+- **Pre-K and K only.** "How many questions" sets how many things are traced.
+- **What the child sees:** a big letter in gray dots on writing lines. Stroke 1 has a green start dot with a "1" and an arrow showing the way. A finished stroke fills in with color, and the next start dot ("2") lights up.
+- **How a trace is checked** (pure code in `src/trace/`, with tests): each stroke must start near its start dot, stay near the dotted line (wider margin in Pre-K than in K), cover most of it, and go the right way, in stroke order. A stroke that fails fades away and that stroke is tried again; finished strokes stay.
+- **Help:** after 2 misses on one letter, a bee traces the next stroke slowly to show how. After 4 misses on the same stroke, the bee fills it in, so no child gets stuck.
+- **On success:** the letter glows, the app says it ("B!", "cat"), a star, then the next one. The end screen and "Practice the ones I missed" work as in other sets (a miss is any failed stroke).
+- **iPad:** once an Apple Pencil touches the screen, finger and palm touches are ignored (same as the scratch pad).
+- **Worksheet:** "Make worksheet" prints each item on writing lines: one dark model, then dotted copies with start dots and arrows to trace. No answer key.
+- **Stroke data:** written for Bumbly in a simple school print style (ball-and-stick), in `src/trace/glyphs.ts`. Not copied from any handwriting program.
+
 ---
 
 ## 5. Worksheet and PDF export
@@ -366,6 +385,151 @@ Pre-K and K hear every question read aloud and answer with pictures. Every quest
 - New drawings in `ui/SciView.tsx`: the water cycle (sun, ocean, cloud, rain, mountain river; one step shown as "?"), a circuit (battery, bulb, switch; closed and lit, switch open, or a loose wire; an arrow can point at a part), plant and animal cells (an arrow on the cell wall, membrane, nucleus, cytoplasm or chloroplast), a food chain from the sun with a "?" box, six simple machines (lever, pulley, wedge, ramp, wheel and axle, screw), three kinds of cloud, and cold, warm and stationary front symbols.
 - Questions say "a" or "an" correctly ("Is an eagle…") through `art()` in `kit.ts`.
 - The same tests now run over all seven grades. Checked in headless Edge: a test kid at every grade opens every focus and plays a 10-question set to the end with no errors.
+
+
+### 7c. Coding: Python, Web pages (HTML), Data (SQL) and How Apps Work
+
+Approved by the parent on 2026-12-07, with the four defaults at the end. Part A is built; parts B to G are next.
+
+**The idea:** the **Python** tab becomes **Coding**. The tabs are then Math, English, Science, Coding, Spelling. Tapping Coding shows four course cards. Each card opens its own map, the same kind of map Python has now (levels, 3 short lessons and a trophy review per level, new idea cards first, then about 8 exercises made fresh each time).
+
+| Course | Card | What the child learns | Status |
+|---|---|---|---|
+| Python | 🐍 Python | Giving a computer steps | Built (12 levels), moves in unchanged |
+| HTML | 🌐 Web pages | Building a page with tags | New, 12 levels |
+| SQL | 🗃️ Data | Asking a table questions | New, 12 levels |
+| System design | 🏗️ How Apps Work | The parts of an app and how they talk | New, 11 levels |
+
+**Name for the system design course:** "How Apps Work" is my pick. A child knows what an app is; "system design" means nothing to them yet. The words "system design" appear inside the course once the child has seen a few. Other options: "App Builder", "Big Systems", "Behind the Screen".
+
+**Rules that stay the same as Python:**
+- All tap, no typing. Read-aloud on every card and question.
+- Every right answer is worked out by running the code, never typed by hand. HTML and SQL each get their own small runner, written for Bumbly like the Python one (nothing to install; see the npm note in section 6).
+- XP and the 🔥 streak. One Coding streak and one XP total across the four courses; each course keeps its own finished lessons.
+- No locks between courses and no grade locks. Each card shows a hint: Python and Web pages "good from 2nd grade", Data and How Apps Work "good from 3rd grade". Inside a course, lessons open in order, as now.
+
+#### Web pages (HTML)
+
+The screen shows the code on one side and a **live page preview** on the other. The preview is drawn by Bumbly's own small HTML reader (a fixed list of tags, no scripts, no web addresses loaded), so nothing a child builds can reach the internet. Pictures come from a built-in set (`bee.png`, `cat.png`, shown as emoji art).
+
+| Level | Title | Tags and ideas |
+|---|---|---|
+| 1 | Tags | `<p>`, open and close tags, text goes between |
+| 2 | Big titles | `<h1>` `<h2>` `<h3>` |
+| 3 | Bold and slanted | `<b>` `<i>` `<br>` |
+| 4 | Lists | `<ul>` `<ol>` `<li>` |
+| 5 | Pictures | `<img src alt>`, a tag with no close tag |
+| 6 | Links | `<a href>` (the preview shows where it would go; it does not leave Bumbly) |
+| 7 | Colors | `style="color: …"`, `background`, `font-size` |
+| 8 | Boxes inside boxes | `<div>`, nesting, moved-in lines |
+| 9 | Tables | `<table>` `<tr>` `<td>` `<th>` |
+| 10 | Buttons and forms | `<button>` `<input>` `<label>` |
+| 11 | Style sheets | a `<style>` block, tag rules and `class` |
+| 12 | My page | Put it all together: an "All about me" page, a pet shop page, a menu |
+
+Exercise kinds: "What will the page show?" (choices are small previews), put the tiles in order to match a target page, fill the `___`, match code to preview, spot the mistake (a missing close tag).
+
+#### Data (SQL)
+
+Small friendly tables: `pets` (name, kind, age), `snacks` (name, price, color), `hive` (bee, job, flowers), `books` and `kids` for the two-table level. The table is always on screen; rows that match light up when the query runs.
+
+| Level | Title | Ideas |
+|---|---|---|
+| 1 | Tables | Rows and columns; read a table |
+| 2 | Show me everything | `SELECT * FROM pets` |
+| 3 | Pick columns | `SELECT name, age` |
+| 4 | Only some rows | `WHERE kind = 'cat'` |
+| 5 | Bigger and smaller | `WHERE age > 3`, `<`, `>=`, `!=` |
+| 6 | And, or | `AND`, `OR` |
+| 7 | In order | `ORDER BY`, `DESC` |
+| 8 | Top three | `LIMIT` |
+| 9 | Count it | `COUNT`, `SUM`, `MAX`, `MIN` |
+| 10 | Groups | `GROUP BY` |
+| 11 | Change the table | `INSERT`, `UPDATE`, `DELETE` (the table resets after each exercise) |
+| 12 | Two tables | `JOIN`: which kid borrowed which book |
+
+Exercise kinds: "Which rows come back?", "How many rows?", put the tiles in order to answer a question in words ("Find the cats older than 3"), fill the `___`, match query to result.
+
+#### How Apps Work (system design)
+
+No code. The child learns the parts as characters, each with a picture, a job and an everyday match, and watches a **message bee** fly a request from part to part on a diagram.
+
+| Part | Everyday match |
+|---|---|
+| Your device (client) | You, ordering at a restaurant |
+| Server | The kitchen that makes what you ask for |
+| Request and reply | The order slip and the plate coming back |
+| Web address and DNS | A name in a phone book that gives the number |
+| Database | A filing cabinet that remembers |
+| File storage | A warehouse for big things: photos and videos |
+| Load balancer | The greeter who sends each family to a free table |
+| Cache | Snacks kept on your desk so you skip the trip to the kitchen |
+| CDN | Copies of the same book in a library near every town |
+| Queue and workers | Order tickets on a rail; cooks take the next one |
+| Login and the lock (https) | A key and a sealed envelope |
+| Backups and copies | A spare of your homework |
+
+Each level opens with a real app the child knows, then teaches the part, then practices.
+
+| Level | Title | Opens with | Parts |
+|---|---|---|---|
+| 1 | Press play | "What happens when you tap a show on Netflix?" | Device, server, request, reply |
+| 2 | Finding the way | Typing a web address | Web address, DNS, the internet |
+| 3 | Remembering | "How does a game know your score tomorrow?" | Database (links to the Data course) |
+| 4 | Photos and videos | A photo app | File storage vs database |
+| 5 | Too many visitors | A new show comes out and everyone watches | Many servers, load balancer |
+| 6 | Faster! | Why a video starts fast far from where it was made | Cache, CDN |
+| 7 | Wait in line | Uploading a video: "processing…" | Queue, workers |
+| 8 | Keep it safe | Signing in | Login, the lock, who can see what |
+| 9 | When things break | A server goes down and the app still works | Copies, backups, no single weak spot |
+| 10 | Famous setups | Video app, chat app, shop, online game, maps | The usual picture for each, start to end |
+| 11 | You design it | Made-up apps (below) | All parts, and trade-offs |
+
+Real apps (Netflix, YouTube, a chat app, a shop, a maps app) are described in simple, general terms, with a line that says "this is the simple picture; the real one has many more parts". No logos, no screenshots.
+
+**Exercise kinds:**
+- New idea card with the animated diagram (tap **Send** and watch the bee).
+- Match the part to its job, or to its everyday match.
+- Put the steps of a request in order.
+- "What's missing?": a diagram with one empty slot and a tray of parts.
+- "What goes wrong?": "The shop has one server and a million visitors. What happens?"
+- "Which part fixes it?": "Videos start slowly for kids far away."
+- **Design it** (level 11, and one at the end of levels 5 to 9): a made-up app, a need list and a tray of parts. The child drops parts into the slots of a diagram and taps **Test**; the bee flies the design. A part in the wrong slot shows what breaks and why, in one sentence. Slots are set so each has one right part.
+
+Made-up apps for Design it: a lemonade stand order app, a class library app, "BeeTube" for school videos, a pet photo sharing app, a class chat, a spelling game with a high-score board, a snow-day alert that messages every family at once.
+
+Later levels ask "which is better here, and why?" with two finished designs, so the child meets trade-offs (faster but costs more; simpler but breaks if one part stops).
+
+#### How it gets built
+
+- `Subject` gains `coding` in place of `python`; each kid keeps `coding: { course }`. A kid saved on the Python tab opens on Coding with Python picked. Old history rows marked Python stay and show under Coding.
+- Python progress stays in `bumbly:python:v1`, untouched. New keys: `bumbly:html:v1`, `bumbly:sql:v1`, `bumbly:design:v1` (added to the sync list in 12c).
+- The exercise types and lesson screen in `src/python/` are split so a course supplies its own runner and its own view: code + output (Python), code + page preview (HTML), query + table (SQL), diagram (How Apps Work). The map is already shared (`src/path/PathMap.tsx`).
+- New folders: `src/coding/` (course picker, shared lesson engine), `src/html/`, `src/sql/`, `src/design/`.
+- Tests, as for Python: every exercise maker over many seeds; the code runs; exactly one right answer; wrong choices all differ from the right one.
+
+| Part | What's in it | Size |
+|---|---|---|
+| A | ✅ Coding tab, course cards, shared lesson engine; Python moves in with no change to its lessons | 1 session |
+| B | How Apps Work levels 1–6: part cards, diagram with the message bee | 1 session |
+| C | How Apps Work levels 7–11: famous setups, Design it | 1 session |
+| D | Web pages levels 1–6: the HTML reader and preview | 1 session |
+| E | Web pages levels 7–12 | 1 session |
+| F | Data levels 1–6: the SQL runner and table view | 1 session |
+| G | Data levels 7–12 | 1 session |
+
+**Confirmed 2026-12-07:**
+1. The course name is How Apps Work.
+2. Build order: How Apps Work first, then Web pages, then Data.
+3. Grade hints only, no locks.
+4. One Coding streak and XP total across the four courses.
+
+**How part A was built (2026-12-07):**
+- The **Python** tab is now **Coding** (`Subject` has `coding` in place of `python`). Each kid keeps `coding: { course }`; an empty course shows the course cards. A kid saved on the Python tab opens on Coding with Python picked, and history sets saved as Python now show under Coding.
+- `src/coding/`: `courses.ts` (the four courses; one with no path shows "Coming soon"), `progress.ts` (the lesson-path rules, shared: done buttons, XP, days, and `totals` for the one streak and XP total), `useCoding.ts` (one store per course), `ui/CodingHome.tsx` (course cards, "← All courses" above a map), `ui/LessonShell.tsx` (the lesson engine: order, score, sounds, missed exercises coming back, the answer sheet and the end card).
+- Python's lesson screen now only draws a Python exercise and hands the rest to the shell. Its lessons, its map and its saved progress (`bumbly:python:v1`) are unchanged.
+- A new course adds: its levels and exercise makers, a `PathInfo` in `courses.ts`, and a view for one exercise.
+- Checked in the browser: an old Python kid opens on Coding, the cards show, and a Python lesson plays to the end and saves XP.
 
 ---
 

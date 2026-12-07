@@ -1,0 +1,150 @@
+/* The Coding tab: course cards. The map and the lesson shell come from python.css. */
+
+.cd-home {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.cd-title {
+  margin: 14px 0 16px;
+  text-align: center;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+.cd-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cd-card {
+  position: relative;
+  display: flex;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-bottom-width: 6px;
+  border-bottom-color: var(--course);
+}
+.cd-card-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 18px 56px 18px 18px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cd-card-main:disabled {
+  cursor: default;
+}
+.cd-card:not(.soon):hover {
+  border-color: var(--course);
+}
+.cd-emoji {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--course) 14%, white);
+  font-size: 34px;
+}
+.cd-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cd-text strong {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--course);
+}
+.cd-text span {
+  font-size: 16px;
+  font-weight: 700;
+}
+.cd-text small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.cd-progress,
+.cd-soon {
+  grid-column: 1 / -1;
+}
+.cd-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.cd-bar {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.cd-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--course);
+}
+.cd-count {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cd-soon {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.cd-card.soon .cd-emoji,
+.cd-card.soon .cd-text {
+  opacity: 0.7;
+}
+.cd-speak {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.cd-back {
+  display: block;
+  margin: 0 auto;
+  padding: 8px 18px;
+  border: 2px solid var(--chip-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cd-back:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .cd-cards {
+    grid-template-columns: 1fr;
+  }
+  .cd-title {
+    font-size: 22px;
+  }
+}

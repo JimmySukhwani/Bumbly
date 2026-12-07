@@ -2,19 +2,21 @@
 
 import { MapChip, PathMap, type MapNode } from '../../path/PathMap';
 import { COURSE, PATH } from '../course';
-import { currentNode, streak, xpFor, type KidPython } from '../progress';
+import { currentNode, xpFor, type KidPython } from '../progress';
 
 interface Props {
   kidName: string;
   progress: KidPython;
+  /** The Coding streak and XP, across every course */
+  streak: number;
+  xp: number;
   onStart: (nodeId: string) => void;
 }
 
 const NODES: MapNode[] = PATH.map((n) => ({ id: n.id, unitIndex: n.unitIndex, index: n.index, review: n.review, title: n.review ? 'Trophy review' : n.lesson!.title }));
 
-export function PythonMap({ kidName, progress, onStart }: Props) {
+export function PythonMap({ kidName, progress, streak: days, xp, onStart }: Props) {
   const current = currentNode(progress);
-  const days = streak(progress.days, Date.now());
   const levelNow = current ? PATH.find((n) => n.id === current)!.unitIndex + 1 : COURSE.length;
   return (
     <PathMap
@@ -30,7 +32,7 @@ export function PythonMap({ kidName, progress, onStart }: Props) {
       chips={
         <>
           <MapChip icon="🔥" value={days} unit={`day${days === 1 ? '' : 's'}`} title="Days in a row" />
-          <MapChip icon="⚡" value={progress.xp} unit="XP" title="XP" />
+          <MapChip icon="⚡" value={xp} unit="XP" title="XP" />
           <MapChip icon="🏆" value={levelNow} unit={`of ${COURSE.length}`} title="Level" />
         </>
       }

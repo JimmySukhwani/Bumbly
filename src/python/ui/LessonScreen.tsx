@@ -1,23 +1,18 @@
-// One lesson, in the style of Duolingo: a progress bar, one exercise at a time, a big Check button,
-// a sheet that says "Great job!" or "Not quite", and missed exercises coming back at the end.
+// A Python lesson: the shared lesson shell (src/coding/ui/LessonShell.tsx) filled with Python exercises.
+// This file draws one exercise: code, choices, tiles, the bee grid, and what running the code showed.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackIcon, SpeakerIcon } from '../../components/Icons';
-import { boopSound, catchSound, cheerSound, unlockGameSound } from '../../games/sound';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { FeedbackSheet, LessonShell, type ExerciseViewProps, type Result as ShellResult } from '../../coding/ui/LessonShell';
+import { boopSound, catchSound } from '../../games/sound';
 import { newSeed, seededRng, shuffle } from '../../math/random';
-import type { Answered, SetOutcome } from '../../progress/history';
-import { useSetReport } from '../../progress/useSetReport';
-import { praise } from '../../practice/ui/cheer';
-import { speak, stopSpeaking } from '../../practice/ui/speech';
+import type { SetOutcome } from '../../progress/history';
+import { speak } from '../../practice/ui/speech';
 import { buildLesson, nodeById } from '../course';
 import { buildCode, fillCode, type Build, type Exercise, type Match } from '../exercises';
 import { runPython, type BeeState, type RunResult } from '../interp/run';
 import { BeeGrid } from './BeeGrid';
 import { CodeView, OutputView, beeArrow, colorLine } from './CodeView';
 import './python.css';
-
-/** After this many misses an exercise does not come back again. */
-const MAX_TRIES = 3;
 
 interface Props {
   nodeId: string;
@@ -28,109 +23,27 @@ interface Props {
   onExit: () => void;
 }
 
-type Result = { ok: boolean; run?: RunResult; note?: string } | null;
+type Result = ShellResult<RunResult>;
+type ViewProps = ExerciseViewProps<Exercise, RunResult>;
 
 export function LessonScreen({ nodeId, autoRead, onFinished, onSetDone, onExit }: Props) {
   const node = nodeById(nodeId)!;
   const [seed] = useState(newSeed);
   const exercises = useMemo(() => buildLesson(nodeId, seededRng(seed)), [nodeId, seed]);
-  const [queue, setQueue] = useState(() => exercises.map((_, i) => i));
-  const [pos, setPos] = useState(0);
-  const [doneCount, setDoneCount] = useState(0);
-  const [result, setResult] = useState<Result>(null);
-  const [end, setEnd] = useState<{ xp: number; streak: number } | null>(null);
-  const misses = useRef<number[]>(exercises.map(() => 0));
-  const answered = useRef<Answered[]>([]);
-  const finishedOnce = useRef(false);
-
-  const leftEarly = useSetReport(end !== null, () => answered.current, false, onSetDone);
-  const index = queue[pos];
-  const ex = exercises[index];
-
-  useEffect(() => {
-    if (ex && autoRead) speak(ex.say);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pos]);
-  useEffect(() => () => stopSpeaking(), []);
-
-  const exit = () => {
-    stopSpeaking();
-    leftEarly();
-    onExit();
-  };
-
-  /** Called with the answer once the child taps Check (or finishes a match). */
-  const judge = (ok: boolean, extra: Omit<NonNullable<Result>, 'ok'> = {}) => {
-    if (ex.kind !== 'teach') {
-      if (ok) {
-        catchSound(0);
-        speak(praise(doneCount));
-      } else {
-        boopSound();
-        misses.current[index]++;
-        speak('Not quite. Here is the answer.');
-      }
-    }
-    setResult({ ok, ...extra });
-  };
-
-  const next = () => {
-    stopSpeaking();
-    const ok = result?.ok ?? true;
-    let q = queue;
-    let done = doneCount;
-    const m = misses.current[index];
-    if (ok || m >= MAX_TRIES || ex.kind === 'match') {
-      done++;
-      if (ex.kind !== 'teach') answered.current.push({ misses: m, open: false, text: ex.text });
-    } else {
-      q = [...queue, index]; // comes back at the end
-    }
-    setQueue(q);
-    setDoneCount(done);
-    setResult(null);
-    if (pos + 1 >= q.length) {
-      if (!finishedOnce.current) {
-        finishedOnce.current = true;
-        cheerSound();
-        const r = onFinished();
-        setEnd(r);
-        speak(`Lesson done! You earned ${r.xp} XP.`);
-      }
-      return;
-    }
-    setPos(pos + 1);
-  };
-
-  if (end) return <EndCard xp={end.xp} streak={end.streak} answered={answered.current} title={node.review ? `${node.unit.title} review` : node.lesson!.title} onDone={onExit} />;
-
   return (
-    <div className="py-lesson" onPointerDown={unlockGameSound}>
-      <div className="py-top">
-        <button type="button" className="py-icon-btn" aria-label="Leave the lesson" onClick={exit}>
-          <BackIcon />
-        </button>
-        <div className="py-bar" role="progressbar" aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={doneCount}>
-          <span style={{ width: `${(doneCount / exercises.length) * 100}%` }} />
-        </div>
-        <button type="button" className="py-icon-btn" aria-label="Read it to me" onClick={() => speak(ex.say)}>
-          <SpeakerIcon />
-        </button>
-      </div>
-
-      <ExerciseView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
-    </div>
+    <LessonShell<Exercise, RunResult>
+      exercises={exercises}
+      title={node.review ? `${node.unit.title} review` : node.lesson!.title}
+      autoRead={autoRead}
+      onFinished={onFinished}
+      onSetDone={onSetDone}
+      onExit={onExit}
+      view={(p) => <ExerciseView {...p} />}
+    />
   );
 }
 
 // ---------- one exercise ----------
-
-interface ViewProps {
-  ex: Exercise;
-  result: Result;
-  onJudge: (ok: boolean, extra?: Omit<NonNullable<Result>, 'ok'>) => void;
-  onNext: () => void;
-}
 
 function ExerciseView({ ex, result, onJudge, onNext }: ViewProps) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -357,68 +270,16 @@ function Feedback({ ex, result, onNext }: { ex: Exercise; result: NonNullable<Re
     if (ex.kind === 'fill') answer = <CodeView code={fillCode(ex.code, ex.choices[ex.right])} small />;
     if (ex.kind === 'build') answer = <CodeView code={ex.answer.join(ex.join)} small />;
   }
-  const said = result.run && !ex.world && ex.kind === 'build' ? result.run : null;
-  return (
-    <div className="py-feedback" role="status">
-      <div className="py-feedback-text">
-        <strong>{ok ? (result.note ?? 'Great job!') : 'Not quite'}</strong>
-        {said && (
-          <span className="py-feedback-said">
-            Your code says: <code>{said.error ? `Oops: ${said.error.message}` : said.output.join(' / ') || '(nothing)'}</code>
-          </span>
-        )}
-        {ex.world && !ok && result.run && <span className="py-feedback-said">{result.run.error ? `Oops: ${result.run.error.message}` : 'The bee did not land on the flower.'}</span>}
-        {answer && (
-          <div className="py-feedback-answer">
-            <span>Answer:</span>
-            {answer}
-          </div>
-        )}
-      </div>
-      <button type="button" className="py-check" onClick={onNext} autoFocus>
-        Continue
-      </button>
-    </div>
-  );
-}
-
-function EndCard({ xp, streak, answered, title, onDone }: { xp: number; streak: number; answered: Answered[]; title: string; onDone: () => void }) {
-  const first = answered.filter((a) => a.misses === 0).length;
-  const pct = answered.length ? Math.round((first / answered.length) * 100) : 100;
-  const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
-  return (
-    <div className="py-lesson py-end">
-      <div className="py-end-card">
-        <div className="py-end-bee" aria-hidden="true">
-          🐝
-        </div>
-        <h2>Lesson done!</h2>
-        <p className="py-end-title">{title}</p>
-        <div className="py-stars" aria-label={`${stars} of 3 stars`}>
-          {[0, 1, 2].map((i) => (
-            <span key={i} className={i < stars ? 'on' : ''}>
-              ★
-            </span>
-          ))}
-        </div>
-        <div className="py-end-stats">
-          <div className="py-stat xp">
-            <b>+{xp}</b>
-            <span>XP</span>
-          </div>
-          <div className="py-stat">
-            <b>{pct}%</b>
-            <span>first try</span>
-          </div>
-          <div className="py-stat fire">
-            <b>🔥 {streak}</b>
-            <span>day{streak === 1 ? '' : 's'} in a row</span>
-          </div>
-        </div>
-        <button type="button" className="py-check" onClick={onDone} autoFocus>
-          Continue
-        </button>
-      </div>
-    </div>
-  );
+  const run = result.run;
+  let said: ReactNode = null;
+  if (run && !ex.world && ex.kind === 'build') {
+    said = (
+      <>
+        Your code says: <code>{run.error ? `Oops: ${run.error.message}` : run.output.join(' / ') || '(nothing)'}</code>
+      </>
+    );
+  } else if (ex.world && !ok && run) {
+    said = run.error ? `Oops: ${run.error.message}` : 'The bee did not land on the flower.';
+  }
+  return <FeedbackSheet ok={ok} note={result.note} said={said} answer={answer} onNext={onNext} />;
 }

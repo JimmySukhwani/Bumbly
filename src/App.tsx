@@ -29,11 +29,12 @@ import { ProgressScreen } from './progress/ProgressScreen';
 import { useHistory } from './progress/useHistory';
 import { WorksheetScreen } from './worksheet/WorksheetScreen';
 import { activeKid } from './profiles/reducer';
+import { kidProgress, totals } from './coding/progress';
+import { BackToCourses, CodingHome } from './coding/ui/CodingHome';
+import { useCoding } from './coding/useCoding';
 import { nodeById } from './python/course';
-import { kidPython } from './python/progress';
 import { LessonScreen } from './python/ui/LessonScreen';
 import { PythonMap } from './python/ui/PythonMap';
-import { usePython } from './python/usePython';
 import { SPELL_UNITS, spellNode } from './spelling/course';
 import { dueWords, kidSpelling } from './spelling/progress';
 import { SpellLesson, type SpellTask } from './spelling/ui/SpellLesson';
@@ -55,7 +56,7 @@ export default function App() {
   const subject = kid.subject;
   const { history, record, clear } = useHistory();
   const fb = useFeedback();
-  const py = usePython();
+  const coding = useCoding();
   const [lessonId, setLessonId] = useState('bee-1');
   const sp = useSpelling();
   const [spellTask, setSpellTask] = useState<SpellTask>({ kind: 'lesson', nodeId: 'first-1', due: [] });
@@ -143,14 +144,14 @@ export default function App() {
     const node = nodeById(lessonId)!;
     const label = `Python · ${node.unit.title} · ${node.review ? 'Review' : node.lesson!.title}`;
     return (
-      <div className="app theme-python practice-app">
+      <div className="app theme-coding practice-app">
         <LessonScreen
           key={lessonId}
           nodeId={lessonId}
           autoRead={kid.grade === 'prek' || kid.grade === 'k'}
-          onFinished={() => py.finish(kid.id, lessonId)}
+          onFinished={() => coding.finish('python', kid.id, lessonId)}
           onSetDone={(o: SetOutcome) =>
-            record(buildRecord({ ...o, grade: kid.grade, topic: `python:${lessonId}`, label, kidId: kid.id, subject: 'python', endedAt: Date.now() }))
+            record(buildRecord({ ...o, grade: kid.grade, topic: `python:${lessonId}`, label, kidId: kid.id, subject: 'coding', endedAt: Date.now() }))
           }
           onExit={() => setScreen('setup')}
         />
@@ -242,19 +243,36 @@ export default function App() {
         </p>
       )}
 
-      {subject === 'python' ? (
+      {subject === 'coding' ? (
         <main className="main main-python">
-          <PythonMap
-            kidName={kid.name}
-            progress={kidPython(py.data, kid.id)}
-            onStart={(id) => {
-              // Inside the tap, so sound and speech can play on iPad.
-              primeSpeech();
-              unlockGameSound();
-              setLessonId(id);
-              setScreen('lesson');
-            }}
-          />
+          {kid.coding.course === 'python' ? (
+            <>
+              <BackToCourses onBack={() => dispatch({ type: 'setCourse', course: '' })} />
+              <PythonMap
+                kidName={kid.name}
+                progress={kidProgress(coding.data.python, kid.id)}
+                {...totals(Object.values(coding.data), kid.id, Date.now())}
+                onStart={(id) => {
+                  // Inside the tap, so sound and speech can play on iPad.
+                  primeSpeech();
+                  unlockGameSound();
+                  setLessonId(id);
+                  setScreen('lesson');
+                }}
+              />
+            </>
+          ) : (
+            <CodingHome
+              kidName={kid.name}
+              kidId={kid.id}
+              data={coding.data}
+              {...totals(Object.values(coding.data), kid.id, Date.now())}
+              onPick={(course) => {
+                primeSpeech();
+                dispatch({ type: 'setCourse', course });
+              }}
+            />
+          )}
         </main>
       ) : subject === 'spelling' ? (
         <main className="main main-python">

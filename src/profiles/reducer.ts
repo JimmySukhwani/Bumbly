@@ -8,6 +8,7 @@ import {
   normalizeMath,
   normalizeScience,
   type AppData,
+  type CourseId,
   type EnglishSettings,
   type Kid,
   type KidColorId,
@@ -19,6 +20,7 @@ import {
 export type Action =
   | { type: 'selectKid'; id: string }
   | { type: 'setSubject'; subject: Subject }
+  | { type: 'setCourse'; course: CourseId | '' }
   | { type: 'updateMath'; patch: Partial<MathSettings> }
   | { type: 'updateEnglish'; patch: Partial<EnglishSettings> }
   | { type: 'updateScience'; patch: Partial<ScienceSettings> }
@@ -42,6 +44,9 @@ export function reducer(data: AppData, action: Action): AppData {
 
     case 'setSubject':
       return updateActive(data, (k) => ({ ...k, subject: action.subject }));
+
+    case 'setCourse':
+      return updateActive(data, (k) => ({ ...k, coding: { course: action.course } }));
 
     case 'updateMath':
       return updateActive(data, (k) => {

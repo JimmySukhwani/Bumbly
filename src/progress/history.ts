@@ -46,14 +46,16 @@ export interface History {
 
 export const emptyHistory = (): History => ({ version: 1, sets: [] });
 
-const SUBJECTS = ['math', 'english', 'python', 'spelling', 'science'];
+const SUBJECTS = ['math', 'english', 'coding', 'spelling', 'science'];
 const GRADES = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null);
 
 /** Repairs one record from storage, or drops it. */
 export function normalizeRecord(raw: unknown): SetRecord | null {
   if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Partial<SetRecord>;
+  const r = { ...(raw as Partial<SetRecord>) };
+  // Sets saved when the tab was called Python now sit under Coding.
+  if ((r.subject as string) === 'python') r.subject = 'coding';
   const at = num(r.at);
   const total = num(r.total);
   if (typeof r.id !== 'string' || typeof r.kidId !== 'string' || at === null || !total) return null;
