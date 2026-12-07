@@ -35,9 +35,10 @@ import { activeKid } from './profiles/reducer';
 import { kidProgress, totals } from './coding/progress';
 import { BackToCourses, CodingHome } from './coding/ui/CodingHome';
 import { useCoding } from './coding/useCoding';
-import { nodeById } from './python/course';
+import { READY, lessonLabel } from './coding/courses';
+import { CourseMap } from './coding/ui/CourseMap';
+import { DesignLesson } from './design/ui/DesignLesson';
 import { LessonScreen } from './python/ui/LessonScreen';
-import { PythonMap } from './python/ui/PythonMap';
 import { SPELL_UNITS, spellNode } from './spelling/course';
 import { dueWords, kidSpelling } from './spelling/progress';
 import { SpellLesson, type SpellTask } from './spelling/ui/SpellLesson';
@@ -143,18 +144,20 @@ export default function App() {
     );
   }
 
+  const openCourse = READY.find((c) => c.id === kid.coding.course);
+
   if (screen === 'lesson') {
-    const node = nodeById(lessonId)!;
-    const label = `Python · ${node.unit.title} · ${node.review ? 'Review' : node.lesson!.title}`;
+    const course = openCourse ?? READY[0];
+    const Lesson = course.id === 'design' ? DesignLesson : LessonScreen;
     return (
       <div className="app theme-coding practice-app">
-        <LessonScreen
-          key={lessonId}
+        <Lesson
+          key={`${course.id}:${lessonId}`}
           nodeId={lessonId}
           autoRead={kid.grade === 'prek' || kid.grade === 'k'}
-          onFinished={() => coding.finish('python', kid.id, lessonId)}
+          onFinished={() => coding.finish(course.id, kid.id, lessonId)}
           onSetDone={(o: SetOutcome) =>
-            record(buildRecord({ ...o, grade: kid.grade, topic: `python:${lessonId}`, label, kidId: kid.id, subject: 'coding', endedAt: Date.now() }))
+            record(buildRecord({ ...o, grade: kid.grade, topic: `${course.id}:${lessonId}`, label: lessonLabel(course, lessonId), kidId: kid.id, subject: 'coding', endedAt: Date.now() }))
           }
           onExit={() => setScreen('setup')}
         />
@@ -262,12 +265,14 @@ export default function App() {
 
       {subject === 'coding' ? (
         <main className="main main-python">
-          {kid.coding.course === 'python' ? (
+          {openCourse ? (
             <>
               <BackToCourses onBack={() => dispatch({ type: 'setCourse', course: '' })} />
-              <PythonMap
+              <CourseMap
+                key={openCourse.id}
+                course={openCourse}
                 kidName={kid.name}
-                progress={kidProgress(coding.data.python, kid.id)}
+                progress={kidProgress(coding.data[openCourse.id], kid.id)}
                 {...totals(Object.values(coding.data), kid.id, Date.now())}
                 onStart={(id) => {
                   // Inside the tap, so sound and speech can play on iPad.

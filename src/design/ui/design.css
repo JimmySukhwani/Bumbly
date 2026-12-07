@@ -1,0 +1,193 @@
+/* How Apps Work: the diagram, the message bee, tables and text choices. The lesson shell comes from python.css. */
+
+.ds-diagram-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.ds-diagram {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+/* Every part on one line: a shorter picture */
+.ds-diagram.flat {
+  aspect-ratio: 16 / 6;
+}
+.ds-diagram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ds-diagram line {
+  stroke: var(--chip-line);
+  stroke-width: 3;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.ds-diagram line.on {
+  stroke: var(--action);
+  stroke-dasharray: none;
+  stroke-width: 4;
+}
+.ds-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 96px;
+  text-align: center;
+}
+.ds-node-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  font-size: 28px;
+  line-height: 1;
+}
+.ds-node.on .ds-node-icon {
+  border-color: var(--action);
+  background: #fff4e3;
+}
+.ds-node.missing .ds-node-icon {
+  border: 3px dashed var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 700;
+}
+.ds-node-name {
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.ds-bee {
+  position: absolute;
+  z-index: 2;
+  transform: translate(15%, -165%);
+  font-size: 30px;
+  line-height: 1;
+  transition-property: left, top;
+  transition-timing-function: ease-in-out;
+  pointer-events: none;
+}
+.ds-letter {
+  position: absolute;
+  left: 60%;
+  top: 55%;
+  font-size: 15px;
+}
+.ds-note {
+  min-height: 2.7em;
+  margin: 8px 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink);
+}
+.ds-note b {
+  color: var(--accent);
+}
+
+.ds-table {
+  margin: 4px auto 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  font-size: 16px;
+}
+.ds-table th,
+.ds-table td {
+  padding: 7px 16px;
+  text-align: left;
+}
+.ds-table th {
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.ds-table td {
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.ds-choice-text {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+.ds-steps .ds-step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: Nunito, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+.ds-step b {
+  color: var(--accent);
+}
+.ds-answer {
+  font-size: 16px;
+  font-weight: 700;
+}
+.ds-answer-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 520px) {
+  .ds-node {
+    width: 76px;
+  }
+  .ds-node-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 22px;
+  }
+  .ds-node-name {
+    font-size: 10.5px;
+  }
+  .ds-bee {
+    font-size: 24px;
+  }
+  .ds-diagram.flat {
+    aspect-ratio: 16 / 7;
+  }
+  .ds-note,
+  .ds-choice-text,
+  .ds-steps .ds-step {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-bee {
+    transition: none;
+  }
+}

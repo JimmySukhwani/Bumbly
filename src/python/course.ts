@@ -2,7 +2,8 @@
 // Every lesson starts with a "new idea" card or two, then about 8 quick exercises
 // made fresh each time (so "Practice again" is never the same).
 
-import { randInt, shuffle, type Rng } from '../math/random';
+import { LESSON_LENGTH, LESSON_XP, REVIEW_LENGTH, REVIEW_XP, buildFrom, makePath, type Lesson as PathLesson, type PathNode as CoursePathNode, type Unit as PathUnit } from '../coding/path';
+import { randInt, type Rng } from '../math/random';
 import {
   BEE_STEP,
   beePuzzle,
@@ -20,30 +21,10 @@ import {
   type Maker,
 } from './exercises';
 
-export interface Lesson {
-  id: string;
-  title: string;
-  /** New idea cards, shown first */
-  teach: Maker[];
-  /** Practice exercises, mixed */
-  makers: Maker[];
-}
-
-export interface Unit {
-  id: string;
-  emoji: string;
-  title: string;
-  /** One line about the level, read aloud on the map */
-  about: string;
-  color: string;
-  lessons: Lesson[];
-}
-
-/** How many practice exercises a lesson (or a review) has. */
-export const LESSON_LENGTH = 8;
-export const REVIEW_LENGTH = 10;
-export const LESSON_XP = 10;
-export const REVIEW_XP = 20;
+export type Lesson = PathLesson<Exercise>;
+export type Unit = PathUnit<Exercise>;
+export type PathNode = CoursePathNode<Exercise>;
+export { LESSON_LENGTH, LESSON_XP, REVIEW_LENGTH, REVIEW_XP };
 
 // ---------- word lists ----------
 
@@ -1004,37 +985,10 @@ export const COURSE: Unit[] = [beeMoves, sayHello, numberMagic, wordPlay, boxes,
 
 // ---------- the path ----------
 
-export interface PathNode {
-  /** "print-2", or "print-review" for the trophy */
-  id: string;
-  unit: Unit;
-  unitIndex: number;
-  lesson: Lesson | null;
-  /** Position inside the level (0-based) */
-  index: number;
-  review: boolean;
-}
-
 /** Every button on the map, in order. */
-export const PATH: PathNode[] = COURSE.flatMap((unit, unitIndex) => [
-  ...unit.lessons.map((lesson, index) => ({ id: lesson.id, unit, unitIndex, lesson, index, review: false })),
-  { id: `${unit.id}-review`, unit, unitIndex, lesson: null, index: unit.lessons.length, review: true },
-]);
+export const PATH: PathNode[] = makePath(COURSE);
 
 export const nodeById = (id: string) => PATH.find((n) => n.id === id);
 
 /** The exercises for one button: new idea cards, then mixed practice. */
-export function buildLesson(nodeId: string, rng: Rng, opts: { withTeach?: boolean } = {}): Exercise[] {
-  const node = nodeById(nodeId);
-  if (!node) return [];
-  if (node.review) {
-    const pool = node.unit.lessons.flatMap((l) => l.makers);
-    return shuffle(rng, Array.from({ length: REVIEW_LENGTH }, (_, i) => pool[i % pool.length])).map((m) => m(rng));
-  }
-  const lesson = node.lesson!;
-  const teachCards = opts.withTeach === false ? [] : lesson.teach.map((m) => m(rng));
-  const order = Array.from({ length: LESSON_LENGTH }, (_, i) => lesson.makers[i % lesson.makers.length]);
-  // Shuffle in pairs so the first exercises are still the gentle ones.
-  const practice = [...shuffle(rng, order.slice(0, 4)), ...shuffle(rng, order.slice(4))].map((m) => m(rng));
-  return [...teachCards, ...practice];
-}
+export const buildLesson = (nodeId: string, rng: Rng, opts: { withTeach?: boolean } = {}): Exercise[] => buildFrom(PATH, nodeId, rng, opts);

@@ -48,7 +48,7 @@ export function CodingHome({ kidName, kidId, data, xp, streak, onPick }: Props) 
                       <span style={{ width: `${(done / total) * 100}%` }} />
                     </span>
                     <span className="cd-count">
-                      {done === 0 ? `${c.levels} levels · Start` : done === total ? 'All done! Practice again' : `${done} of ${total} lessons`}
+                      {done === 0 ? `${c.units.length} levels · Start` : done === total ? 'All done! Practice again' : `${done} of ${total} lessons`}
                     </span>
                   </span>
                 ) : (

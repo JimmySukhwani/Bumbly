@@ -512,7 +512,7 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 | Part | What's in it | Size |
 |---|---|---|
 | A | ✅ Coding tab, course cards, shared lesson engine; Python moves in with no change to its lessons | 1 session |
-| B | How Apps Work levels 1–6: part cards, diagram with the message bee | 1 session |
+| B | ✅ How Apps Work levels 1–6: part cards, diagram with the message bee | 1 session |
 | C | How Apps Work levels 7–11: famous setups, Design it | 1 session |
 | D | Web pages levels 1–6: the HTML reader and preview | 1 session |
 | E | Web pages levels 7–12 | 1 session |
@@ -531,6 +531,17 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 - Python's lesson screen now only draws a Python exercise and hands the rest to the shell. Its lessons, its map and its saved progress (`bumbly:python:v1`) are unchanged.
 - A new course adds: its levels and exercise makers, a `PathInfo` in `courses.ts`, and a view for one exercise.
 - Checked in the browser: an old Python kid opens on Coding, the cards show, and a Python lesson plays to the end and saves XP.
+
+**How part B was built (2026-12-07):**
+- **How Apps Work** is open on the Coding tab with 6 levels, 18 lessons and 6 trophy reviews: Press play, Finding the way, Remembering, Photos and videos, Too many visitors, Faster!
+- Nine parts, each with a picture, a job and an everyday match (`src/design/exercises.ts`): device, server, internet, DNS, database, file storage, load balancer, cache, CDN. Request and reply are taught as the two messages.
+- Exercise kinds: new idea card (words plus a diagram or a small table), pick one (many with a diagram, a table, or a "?" for a missing part), put the steps in order, match part to job or to its everyday match. A pick shows one sentence of "why" after the answer.
+- Number questions are worked out, not typed: how many requests wait, how many servers are needed, whose turn it is, the least busy server, the nearest CDN copy, a DNS phone-book lookup, a score-table lookup.
+- The diagram (`src/design/ui/Diagram.tsx`): parts placed on a card, dotted lines between them, and a message bee. On a new idea card, **Send** flies the bee hop by hop; each hop lights its line, shows a numbered note and reads it aloud. Questions show the picture still, with no bee, so it cannot give the answer away.
+- The path, map and progress are the shared ones: `src/coding/path.ts` (levels, lessons, trophy reviews; Python now uses it too), `src/coding/ui/CourseMap.tsx` (one map for every course, replacing the Python-only map), progress in `bumbly:design:v1`.
+- Tests: every lesson and review over 150 seeds (3 or 4 different choices, one right answer, steps never start in order, at least 8 different questions per lesson, the right answer moves around); every diagram (the bee only flies along a line, each hop starts where the last ended); every part is used.
+- Checked in the browser at desktop and phone size: the map, a bee flight, and lessons played to the end with picks, tables, ordering and matching.
+- Left for part C: levels 7 to 11 (queues, login and the lock, backups, famous setups, You design it) and the Design it exercise.
 
 ---
 
