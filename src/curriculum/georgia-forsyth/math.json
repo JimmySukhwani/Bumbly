@@ -260,6 +260,98 @@
       "note": "Ten frames to stacking"
     },
     {
+      "id": "sentences",
+      "label": "Number sentences",
+      "focus": {
+        "g1": [
+          {
+            "id": "missing-20",
+            "label": "Find the missing number"
+          },
+          {
+            "id": "true-false-1",
+            "label": "True or false?"
+          },
+          {
+            "id": "three-addends",
+            "label": "Add three numbers"
+          },
+          {
+            "id": "related-facts",
+            "label": "Related facts"
+          },
+          {
+            "id": "tens-add",
+            "label": "Add and take away tens"
+          }
+        ],
+        "g2": [
+          {
+            "id": "missing-100",
+            "label": "Find the missing number"
+          },
+          {
+            "id": "true-false-2",
+            "label": "True or false?"
+          },
+          {
+            "id": "add-four",
+            "label": "Add up to four numbers"
+          }
+        ],
+        "g3": [
+          {
+            "id": "letter-unknown",
+            "label": "A letter for the unknown"
+          },
+          {
+            "id": "fact-families",
+            "label": "Fact families"
+          },
+          {
+            "id": "distribute",
+            "label": "Break apart and distribute"
+          },
+          {
+            "id": "true-false-3",
+            "label": "True or false?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stories",
+      "label": "Story problems",
+      "focus": {
+        "g1": [
+          {
+            "id": "stories-20",
+            "label": "Stories to 20"
+          }
+        ],
+        "g2": [
+          {
+            "id": "stories-100",
+            "label": "Stories to 100"
+          },
+          {
+            "id": "two-step-2",
+            "label": "Two-step stories"
+          }
+        ],
+        "g3": [
+          {
+            "id": "stories-1000",
+            "label": "Stories to 1,000"
+          },
+          {
+            "id": "two-step-3",
+            "label": "Two-step stories"
+          }
+        ]
+      }
+    },
+    {
       "id": "count",
       "label": "Counting",
       "focus": {

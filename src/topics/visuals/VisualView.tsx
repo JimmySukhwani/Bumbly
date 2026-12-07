@@ -3,6 +3,7 @@ import type { Visual } from '../types';
 import { BlocksView, MoneyView, PairsView } from './a';
 import { BarGraphView, LengthsView, PicGraphView, RulerView, ShapeView, SymmetryView, UnitsView } from './b';
 import { GridView, PolygonView, RectView } from './c';
+import { TapeView } from './d';
 import { ArrayView, ClockView, EqualGroupsView, NumberLineView, ObjectsView, PartsView, SceneView, SequenceView, TenFramesView } from './core';
 import './visuals.css';
 
@@ -53,5 +54,7 @@ export function VisualView({ v, small }: { v: Visual; small?: boolean }) {
       return <RectView v={v} small={small} />;
     case 'polygon':
       return <PolygonView v={v} small={small} />;
+    case 'tape':
+      return <TapeView v={v} small={small} />;
   }
 }

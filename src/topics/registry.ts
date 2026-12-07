@@ -15,8 +15,10 @@ import { makers as multiply } from './makers/multiply';
 import { makers as patterns } from './makers/patterns';
 import { makers as place } from './makers/place';
 import { makers as round } from './makers/round';
+import { makers as sentences } from './makers/sentences';
 import { makers as shapes } from './makers/shapes';
 import { makers as skip } from './makers/skip';
+import { makers as stories } from './makers/stories';
 import { makers as time } from './makers/time';
 
 /** Makes one random question for a focus. Must be pure for a given rng. */
@@ -40,6 +42,8 @@ export const MAKERS: Record<string, Maker> = {
   ...patterns,
   ...area,
   ...round,
+  ...sentences,
+  ...stories,
 };
 
 /** Focus list for a topic in a grade, keeping only focuses that have a maker. */

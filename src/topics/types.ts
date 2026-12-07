@@ -82,7 +82,14 @@ export type Visual =
   /** A rectangle with labelled sides. hide: the side shown as "?". */
   | { kind: 'rect'; w: number; h: number; unit: string; hide?: 'w' | 'h' }
   /** A polygon with each side labelled (perimeter). hide: index of the side shown as "?". */
-  | { kind: 'polygon'; sides: number[]; unit: string; hide?: number };
+  | { kind: 'polygon'; sides: number[]; unit: string; hide?: number }
+  // ---- Eureka models, part 0 (src/topics/visuals/d.tsx) ----
+  /**
+   * A tape diagram: one or two bars cut into parts. n sizes each part (to scale),
+   * text is its label ("?" for the unknown). total: a bracket over the first bar.
+   * Two rows compare: the shorter row shows the difference as a dashed "?" part.
+   */
+  | { kind: 'tape'; rows: { label?: string; parts: { n: number; text: string; gap?: boolean }[] }[]; total?: string };
 
 export type VisualKind = Visual['kind'];
 

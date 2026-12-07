@@ -1,0 +1,10 @@
+/* Part 0 pictures: tape diagrams (screen and paper). */
+.tv-tape {
+  max-width: 420px;
+}
+.tv-tape.small {
+  max-width: 170px;
+}
+.ws-topic-visual .tv-tape {
+  max-width: 300px;
+}
