@@ -65,9 +65,10 @@ const MATH_SIZE: Record<ViewStrategy, Size> = {
   blocks: 'half',
   line: 'full',
   word: 'full',
+  tape: 'half',
 };
 
-const MIX_ORDER: ViewStrategy[] = ['stack', 'bond', 'frame', 'blocks', 'line', 'word'];
+const MIX_ORDER: ViewStrategy[] = ['stack', 'bond', 'frame', 'blocks', 'line', 'word', 'tape'];
 
 export function mathKey(q: MathQuestion): string {
   return `${formatNumber(q.a)} ${q.op === '+' ? '+' : '−'} ${formatNumber(q.b)} = ${formatNumber(q.answer)}`;

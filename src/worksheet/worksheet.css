@@ -462,6 +462,17 @@
   color: #1b2540;
 }
 
+/* Tape diagram */
+.ws-tape {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ws-tape .tv-tape {
+  max-width: 240px;
+}
+
 /* English */
 .ws-en {
   display: flex;

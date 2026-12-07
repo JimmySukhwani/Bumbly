@@ -135,6 +135,18 @@
       ]
     },
     {
+      "id": "tape",
+      "label": "Tape diagram",
+      "levels": [
+        "easy",
+        "medium",
+        "hard",
+        "impossible",
+        "super"
+      ],
+      "note": "From Easy"
+    },
+    {
       "id": "mix",
       "label": "Mixed (all)",
       "levels": [
@@ -231,6 +243,7 @@
         "blocks",
         "stack",
         "word",
+        "tape",
         "mix"
       ],
       "regroup": true
@@ -249,6 +262,7 @@
         "blocks",
         "stack",
         "word",
+        "tape",
         "mix"
       ],
       "regroup": true
@@ -267,6 +281,7 @@
         "blocks",
         "stack",
         "word",
+        "tape",
         "mix"
       ],
       "regroup": true
@@ -283,6 +298,7 @@
         "blocks",
         "stack",
         "word",
+        "tape",
         "mix"
       ],
       "regroup": true
@@ -297,6 +313,7 @@
         "line",
         "stack",
         "word",
+        "tape",
         "mix"
       ],
       "regroup": true

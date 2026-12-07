@@ -43,10 +43,10 @@ function answer(s: Session, value: number | string): Session {
 
 test('ten frames are Starter and Easy only; stacking and word problems fit every level from Easy', () => {
   assert.deepEqual(strategiesFor('starter'), ['frame', 'bond', 'line', 'blocks', 'word']);
-  assert.deepEqual(strategiesFor('easy'), ['frame', 'bond', 'line', 'blocks', 'stack', 'word']);
-  assert.deepEqual(strategiesFor('medium'), ['bond', 'line', 'blocks', 'stack', 'word']);
-  assert.deepEqual(strategiesFor('hard'), ['line', 'blocks', 'stack', 'word']);
-  assert.deepEqual(strategiesFor('impossible'), ['stack', 'word']);
+  assert.deepEqual(strategiesFor('easy'), ['frame', 'bond', 'line', 'blocks', 'stack', 'word', 'tape']);
+  assert.deepEqual(strategiesFor('medium'), ['bond', 'line', 'blocks', 'stack', 'word', 'tape']);
+  assert.deepEqual(strategiesFor('hard'), ['line', 'blocks', 'stack', 'word', 'tape']);
+  assert.deepEqual(strategiesFor('impossible'), ['stack', 'word', 'tape']);
 });
 
 test('Mix rotates through every strategy that fits the level', () => {

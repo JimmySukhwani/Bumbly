@@ -14,7 +14,7 @@ export interface Grade {
 export type OperationId = 'add' | 'sub' | 'mix';
 export type LevelId = 'starter' | 'easy' | 'medium' | 'hard' | 'impossible' | 'super';
 export type RegroupId = 'off' | 'on' | 'mix';
-export type StrategyId = 'frame' | 'bond' | 'line' | 'blocks' | 'stack' | 'word' | 'mix';
+export type StrategyId = 'frame' | 'bond' | 'line' | 'blocks' | 'stack' | 'word' | 'tape' | 'mix';
 export type QuestionCount = 10 | 20 | 30 | 40;
 
 export interface MathLevel {

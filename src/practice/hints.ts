@@ -1,6 +1,7 @@
 import { columnInfo, digitsOf } from '../math/columns';
 import { formatNumber, type MathQuestion } from '../math/generator';
 import type { ViewStrategy } from './session';
+import { tapeHint } from './tape';
 
 const f = formatNumber;
 const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
@@ -93,6 +94,8 @@ export function hintFor(q: MathQuestion, strategy: ViewStrategy): string {
         ? `${base} Try compensation: ${f(q.a)} + ${f(near)} = ${f(q.a + near)}, then take away ${extra}.`
         : `${base} Try compensation: ${f(q.a)} − ${f(near)} = ${f(q.a - near)}, then add ${extra} back.`;
     }
+    case 'tape':
+      return tapeHint(q);
     case 'stack':
       return small ? makeTenHint(q) : columnHint(q);
   }

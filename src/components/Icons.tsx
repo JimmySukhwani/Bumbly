@@ -33,6 +33,7 @@ const strategyPaths: Record<StrategyId, JSX.Element> = {
   blocks: <path d="M5 5h6v24H5zM5 11h6M5 17h6M5 23h6M16 23h6v6h-6zM25 23h6v6h-6zM16 14h6v6h-6z" />,
   stack: <path d="M12 7h14M8 14h18M6 14l4 0M8 12v4M6 20h22M12 26h14" />,
   word: <path d="M5 6h24v17H14l-6 5v-5H5zM10 12h14M10 17h9" />,
+  tape: <path d="M4 13h26v10H4zM15 13v10M4 9V6h26v3M17 6V3" />,
   mix: <path d="M4 9h6c6 0 8 16 14 16h6M4 25h6c6 0 8-16 14-16h6M27 6l3 3-3 3M27 22l3 3-3 3" />,
 };
 

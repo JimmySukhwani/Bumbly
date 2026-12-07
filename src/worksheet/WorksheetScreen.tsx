@@ -4,9 +4,11 @@ import type { BuildQuestion, Passage, PickQuestion } from '../english/types';
 import { digitsOf } from '../math/columns';
 import { formatNumber, type MathQuestion } from '../math/generator';
 import { newSeed } from '../math/random';
+import { tapeFor } from '../practice/tape';
 import { wordProblem } from '../practice/words';
 import type { Kid } from '../profiles/model';
 import { FracText } from '../topics/visuals/core';
+import { TapeView } from '../topics/visuals/d';
 import { VisualView } from '../topics/visuals/VisualView';
 import { makeWorksheet, type EnglishItem, type Item, type MathItem, type TopicItem } from './worksheet';
 import './worksheet.css';
@@ -196,6 +198,13 @@ function MathCell({ it }: { it: MathItem }) {
       return <BlocksCell q={q} />;
     case 'line':
       return <Line q={q} />;
+    case 'tape':
+      return (
+        <div className="ws-tape">
+          <TapeView v={tapeFor(q)} small />
+          <Equation q={q} />
+        </div>
+      );
     case 'word':
       return (
         <div className="ws-word">

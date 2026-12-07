@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { seededRng } from '../math/random';
-import { ALL_WORDS, BEE_LENGTH, KEYBOARD_FROM, LESSON_LENGTH, MAX_REVIEW, QUIZ_LENGTH, SPELL_PATH, SPELL_UNITS, buildQuiz, buildSpellLesson, isBuildRight, wrongChunks, wrongSpellings, type Exercise } from './course';
+import { ALL_WORDS, BEE_LENGTH, CHALLENGE_LENGTH, CHALLENGE_WORDS, KEYBOARD_FROM, LESSON_LENGTH, MAX_REVIEW, QUIZ_LENGTH, SPELL_PATH, SPELL_UNITS, buildQuiz, buildSpellLesson, isBuildRight, wrongChunks, wrongSpellings, type Exercise } from './course';
 import { BAD, BLOCK } from './words';
 
 const SEEDS = 25;
@@ -83,9 +83,13 @@ test('every lesson, many seeds: valid exercises, no word twice', () => {
   for (const node of SPELL_PATH)
     for (let s = 1; s <= SEEDS; s++) {
       const list = buildSpellLesson(node.id, seededRng(s * 7919 + node.id.length));
-      const practice = list.flatMap((e) => (e.kind === 'rule' ? [] : [e]));
+      const practice = list.flatMap((e) => (e.kind === 'rule' || e.challenge ? [] : [e]));
+      assert.equal(list[0].kind, 'rule', `${node.id}: starts with the rule intro`);
+      const challenges = list.filter((e) => e.challenge);
+      assert.equal(challenges.length, node.review ? CHALLENGE_LENGTH : 0, `${node.id}: challenges`);
+      if (node.review) assert.ok(list.slice(-CHALLENGE_LENGTH).every((e) => e.challenge), `${node.id}: challenges come last`);
       assert.equal(practice.length, node.review ? BEE_LENGTH : LESSON_LENGTH, node.id);
-      const words = practice.map((e) => e.word);
+      const words = [...practice, ...challenges].map((e) => (e.kind === 'rule' ? '' : e.word));
       assert.ok(words.every(Boolean));
       assert.equal(new Set(words).size, words.length, `${node.id}: a word comes twice: ${words}`);
       list.forEach((ex, i) => check(ex, `${node.id} seed ${s} #${i} (${ex.kind})`));
@@ -95,7 +99,7 @@ test('every lesson, many seeds: valid exercises, no word twice', () => {
 
 test('Level 1 needs no reading: letters and pictures only', () => {
   for (const node of SPELL_PATH.filter((n) => n.unitIndex === 0))
-    for (const ex of buildSpellLesson(node.id, seededRng(3))) assert.ok(ex.kind === 'choice' && (ex.style === 'letters' || ex.style === 'pictures'));
+    for (const ex of buildSpellLesson(node.id, seededRng(3))) assert.ok(ex.kind === 'rule' || (ex.kind === 'choice' && (ex.style === 'letters' || ex.style === 'pictures')));
 });
 
 test('missed words come back: up to two, as spelling with no help', () => {
@@ -103,7 +107,7 @@ test('missed words come back: up to two, as spelling with no help', () => {
   const extra = list.filter((e) => e.kind !== 'rule').slice(LESSON_LENGTH);
   assert.equal(extra.length, MAX_REVIEW);
   for (const e of extra) assert.ok(e.kind === 'build' && e.counts && ['cat', 'ship', 'duck'].includes(e.word));
-  assert.equal(buildSpellLesson('first-1', seededRng(5), []).length, LESSON_LENGTH);
+  assert.equal(buildSpellLesson('first-1', seededRng(5), []).length, LESSON_LENGTH + 1);
 });
 
 test('skip-ahead quiz: 10 questions from the levels before', () => {
@@ -125,6 +129,10 @@ test('the A–Z keyboard: from level 5, only for spelling with no help', () => {
   for (const node of SPELL_PATH)
     for (const ex of buildSpellLesson(node.id, seededRng(9), ['cat', 'cake', 'hopping'])) {
       if (ex.kind !== 'build') continue;
+      if (ex.challenge) {
+        assert.equal(ex.keyboard, node.unitIndex >= KEYBOARD_FROM, `${node.id}: challenge ${ex.word}`);
+        continue;
+      }
       // Level 1 has picture words too (cake): look from level 2 on.
       const unit = SPELL_UNITS.findIndex((u, i) => i > 0 && u.words.some((w) => w.w === ex.word));
       assert.equal(ex.keyboard, ex.counts && unit >= KEYBOARD_FROM, `${node.id}: ${ex.word}`);
@@ -140,4 +148,33 @@ test('-ing and -ed words follow the rules', () => {
   assert.equal(by('played').kind, 'add');
   assert.equal(by('jumped').kind, 'add');
   assert.ok(wrongSpellings(ending, by('hopping')).includes('hoping'), 'the mistake to learn from');
+});
+
+test('rule intros: every level has a tip, and a button with no new rule starts with a reminder', () => {
+  for (const u of SPELL_UNITS) assert.ok(u.tip.length > 20, `${u.id}: tip`);
+  for (const node of SPELL_PATH) {
+    const list = buildSpellLesson(node.id, seededRng(11));
+    const intro = list.filter((e) => e.kind === 'rule');
+    const lesson = node.review ? undefined : node.unit.lessons[node.index];
+    if (lesson && lesson.rules.length > 0) assert.ok(intro.every((r) => r.kind === 'rule' && !r.recap), node.id);
+    else assert.ok(intro.length === 1 && intro[0].kind === 'rule' && intro[0].recap && intro[0].say === node.unit.tip, node.id);
+  }
+});
+
+test('challenge words: harder words, new to the path, 6 a level', () => {
+  const seen = new Set<string>();
+  for (const u of SPELL_UNITS.slice(1)) {
+    assert.ok(u.challenge.length >= CHALLENGE_LENGTH + 2, `${u.id}: challenge words`);
+    const longest = Math.max(...u.words.map((w) => w.w.length));
+    for (const w of u.challenge) {
+      assert.match(w, /^[a-z]+$/);
+      assert.ok(!ALL_WORDS.has(w), `${w} is already on the path`);
+      assert.ok(!seen.has(w) && !BAD.has(w), w);
+      seen.add(w);
+      assert.ok(w.length >= Math.min(5, longest), `${u.id}: ${w} is no harder than the level's words`);
+    }
+  }
+  assert.equal(CHALLENGE_WORDS.size, seen.size);
+  // Level 1: the last sound, in letters
+  for (const ex of buildSpellLesson('first-bee', seededRng(4)).filter((e) => e.challenge)) assert.ok(ex.kind === 'choice' && ex.style === 'letters' && ex.word.endsWith(ex.options[ex.right].text!));
 });

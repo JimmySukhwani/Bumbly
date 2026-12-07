@@ -32,6 +32,7 @@ test('buttons open in order; XP is full the first time, half after; the Bee roun
   r = finishLesson(d, 'a', 'first-1', NOW, []);
   assert.equal(r.xp, 5);
   assert.equal(finishLesson(emptySpelling(), 'a', 'first-bee', NOW, []).xp, 20);
+  assert.equal(finishLesson(emptySpelling(), 'a', 'first-bee', NOW, [], 3).xp, 35, 'challenge words right: +5 XP each');
   assert.equal(kidSpelling(r.data, 'b').xp, 0, 'other kids are separate');
 });
 

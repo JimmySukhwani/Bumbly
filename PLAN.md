@@ -66,7 +66,8 @@ A place to scribble while solving, with a finger, an Apple Pencil, a stylus or a
 | Impossible | 4-digit, to 10,000 | 3rd | This is real 3rd-grade work in Georgia |
 
 - **Make or break a ten** (carrying or borrowing): Off / On / Mixed.
-- **Strategies:** Ten frames, Number bonds, Number line, Number blocks, Stacking, Word problems, Mix.
+- **Strategies:** Ten frames, Number bonds, Number line, Number blocks, Stacking, Word problems, Tape diagram, Mix.
+  - **Tape diagram** (✅ done 2026-12-06, grades 1–5, from Easy): the Eureka Math² bar model. Adding shows two parts and a "?" whole; taking away shows the whole and one part, with a "?" part. On screen and on the worksheet.
   - **Pick one or more** (✅ done): tap several strategies (for example Number bonds + Stacking + Word problems) and the questions are shared evenly among them, on screen and on the worksheet. "Mixed (all)" uses every strategy that fits the level. Strategies that do not fit a new level are dropped.
   - Ten frames and number bonds are added because Georgia K–1 teaches "making 10".
   - Georgia does not require the standard column method (Stacking) in K–3. The app keeps it, as one strategy among several.
@@ -238,6 +239,10 @@ Agreed with the parent on 2026-12-06. **Both parts are built** (the Spelling tab
 | 4. Spell it | Hear the word and build it from letter tiles; from level 5, on an A–Z keyboard with no hints | None |
 
 Each level ends with a 🏆 **Spelling Bee round**: 10 spoken words, spelled with no help.
+
+**Added 2026-12-06 (✅ done):**
+- **Rule intro on every button.** A button with a new rule opens with its "New rule" cards. Every other button, the Bee round included, opens with one "Remember the rule" card (the level's rule in a sentence or two, with example words). A **Skip intro** button jumps straight to the questions.
+- **Challenge words.** Each Spelling Bee round ends with 3 harder words that use the level's rule (6 per level, such as *cupcake* for magic e and *celebration* for -tion). Level 1's challenge is the last sound instead. A challenge is tried once, is never counted as a miss, and earns +5 XP if right.
 
 **The levels:**
 

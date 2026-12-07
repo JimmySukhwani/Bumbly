@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { LevelId } from '../../curriculum';
 import { digitsOf } from '../../math/columns';
 import { formatNumber, type MathQuestion } from '../../math/generator';
+import { TapeView } from '../../topics/visuals/d';
+import { tapeFor } from '../tape';
 import { wordProblem } from '../words';
 
 export type AnswerState = 'idle' | 'wrong' | 'right' | 'shown';
@@ -346,6 +348,17 @@ export function WordView({ q, entry, answer }: ViewProps) {
       <div className="word-answer">
         Answer: <AnswerBox entry={entry} answer={answer} wide={q.answer >= 100} />
       </div>
+    </div>
+  );
+}
+
+// ---------- Tape diagram ----------
+
+export function TapeStrategyView({ q, entry, answer }: ViewProps) {
+  return (
+    <div className="tape-view">
+      <TapeView v={tapeFor(q)} />
+      <Equation q={q} entry={entry} answer={answer} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // The Spelling Bee path. Each level teaches one spelling rule in four steps:
-// meet the rule, spot it, finish it, spell it. Each level ends with a Spelling Bee round.
+// meet the rule, spot it, finish it, spell it. Each level ends with a Spelling Bee round and a few
+// harder challenge words. Every button starts with a short intro to the rule, which can be skipped.
 // Exercises are made fresh each time from the level's words.
 
 import { LETTER_SOUND } from '../english/bank';
@@ -49,6 +50,8 @@ interface Base {
   say: string;
   /** Short text for Progress when missed */
   text: string;
+  /** A bonus challenge at the end of a level: harder, tried once, never counted as a miss */
+  challenge?: boolean;
 }
 
 /** A new rule, with example words to tap and hear. */
@@ -58,6 +61,8 @@ export interface Rule extends Base {
   examples: { w: string; parts: string[]; hi: number[]; emoji?: string }[];
   /** Before and after: cap + e → cape, hop + ing → hopping */
   pairs?: { from: string; op: string; to: string }[];
+  /** A reminder of a rule met before ("Remember the rule"), not a new one */
+  recap?: boolean;
 }
 
 export interface Option {
@@ -106,6 +111,27 @@ const uniq = <T,>(items: T[]) => [...new Set(items)];
 const join = (parts: string[], at: number, chunk: string) => parts.map((p, i) => (i === at ? chunk : p)).join('');
 
 // ---------- level 1: first sounds ----------
+
+/** Pictures that end in one clear consonant after a vowel: cat, sun, frog. */
+const LAST_SOUND = (): SpellWord[] => FIRST_SOUND.filter((p) => /[aeiou][bdgmnpt]$/.test(p.w) && p.w.length <= 4);
+
+/** Level 1 challenge: the last sound, not the first. */
+const lastLetter: WordMaker = (rng, word) => {
+  const l = word.w.at(-1)!;
+  const others = shuffle(rng, 'bdgmnptlsf'.split('').filter((x) => !clash(l, x))).slice(0, 3);
+  const options = shuffle(rng, [l, ...others]);
+  return {
+    kind: 'choice',
+    prompt: 'What letter does it end with?',
+    say: `${word.w}. Listen to the end. What letter does ${word.w} end with?`,
+    text: `${word.w} ends with ${l}`,
+    word: word.w,
+    emoji: word.emoji,
+    options: options.map((text) => ({ text })),
+    right: options.indexOf(l),
+    style: 'letters',
+  };
+};
 
 /** Letters whose sound is easy to mix up with another letter's: never offered together. */
 const SOUND_ALIKE: Record<string, string> = { c: 'kqs', k: 'cq', q: 'ck', s: 'cz', z: 's', g: 'j', j: 'g', f: 'v', v: 'f', b: 'pd', p: 'b', d: 'bt', t: 'd', m: 'n', n: 'm' };
@@ -190,11 +216,15 @@ export interface SpellUnit {
   lessons: { id: string; title: string; rules: Rule[]; makers: WordMaker[]; words?: SpellWord[] }[];
   /** The Spelling Bee round */
   bee: WordMaker[];
+  /** The rule in a sentence or two: shown and read before practice when the lesson has no new rule */
+  tip: string;
+  /** Harder words that use the level's rule, for the challenge at the end of the level */
+  challenge: string[];
 }
 
 /** Wrong spellings for a word in its level: never the word, a real word or another right spelling. */
 export function wrongSpellings(unit: SpellUnit, word: SpellWord): string[] {
-  const ok = (x: string) => x !== word.w && !BLOCK.has(x) && !BAD.has(x) && !ALL_WORDS.has(x);
+  const ok = (x: string) => x !== word.w && !BLOCK.has(x) && !BAD.has(x) && !ALL_WORDS.has(x) && !CHALLENGE_WORDS.has(x);
   const real = unit.allowReal?.(word) ?? [];
   return uniq([...unit.wrongs(word), ...anyWrongs(word)]).filter((x) => ok(x) || (real.includes(x) && x !== word.w && !BAD.has(x)));
 }
@@ -306,12 +336,35 @@ function rule(title: string, say: string, examples: [string, number[]][], words:
   };
 }
 
+/** A one-card reminder of the level's rule, for buttons with no new rule card. */
+function recap(unit: SpellUnit): Rule {
+  const rules = unit.lessons.flatMap((l) => l.rules);
+  const examples: Rule['examples'] = [];
+  for (let i = 0; examples.length < 4 && rules.some((r) => r.examples[i]); i++)
+    for (const r of rules) if (r.examples[i] && examples.length < 4 && !examples.some((e) => e.w === r.examples[i].w)) examples.push(r.examples[i]);
+  return {
+    kind: 'rule',
+    recap: true,
+    title: unit.title,
+    prompt: `Remember: ${unit.title}`,
+    say: unit.tip,
+    text: unit.title,
+    examples,
+    pairs: rules.find((r) => r.pairs)?.pairs,
+  };
+}
+
 // ---------- the levels ----------
 
 const SPOT = [pickSpelling, fillGap];
 const FINISH = [fillGap, buildWord({ chunks: true, extra: 2 }), pickSpelling, buildWord({ chunks: true, extra: 2, fix: true })];
 const SPELL = [buildWord({ extra: 2 })];
 const BEE = [buildWord({ extra: 3 })];
+
+function firstSoundRule(): Rule {
+  const pick = ['sun', 'map', 'dog', 'ball'].map((w) => FIRST_SOUND.find((p) => p.w === w)).filter((p): p is SpellWord => !!p);
+  return rule('First sounds', 'Every word starts with a sound. Say the word slowly and listen to the very first sound. Sun starts with s. Map starts with m.', pick.map((p) => [p.w, [0]]), FIRST_SOUND);
+}
 
 const firstSounds: SpellUnit = {
   id: 'first',
@@ -323,8 +376,10 @@ const firstSounds: SpellUnit = {
   focus: () => 0,
   alts: () => [],
   wrongs: () => [],
+  tip: 'Say the word slowly. The first sound you hear tells you the first letter. Sun starts with s.',
+  challenge: [],
   lessons: [
-    { id: 'first-1', title: 'What letter?', rules: [], makers: [firstLetter(3)] },
+    { id: 'first-1', title: 'What letter?', rules: [firstSoundRule()], makers: [firstLetter(3)] },
     { id: 'first-2', title: 'Find the picture', rules: [], makers: [findPicture(3)] },
     { id: 'first-3', title: 'Letters and pictures', rules: [], makers: [firstLetter(4), findPicture(4)] },
   ],
@@ -336,6 +391,8 @@ const shortVowels: SpellUnit = {
   emoji: '🐱',
   title: 'Short-vowel words',
   about: 'Three sounds, three letters: c-a-t.',
+  tip: 'Short words have a vowel in the middle: a, e, i, o or u. Say the word slowly and listen for the middle sound: c, a, t, cat.',
+  challenge: ['sunset', 'picnic', 'napkin', 'cactus', 'magnet', 'insect'],
   color: '#2B9BD6',
   words: CVC,
   focus: (w) => w.parts.findIndex(isVowel),
@@ -368,6 +425,8 @@ const digraphs: SpellUnit = {
   emoji: '🚢',
   title: 'sh, ch, th and blends',
   about: 'Two letters can make one sound.',
+  tip: 's h, c h and t h are two letters that make one sound. In a blend, like f r in frog or s t in stop, you hear both letters.',
+  challenge: ['splash', 'crunch', 'shrimp', 'branch', 'sprint', 'chest'],
   color: '#7A3DD1',
   words: [...DIGRAPH, ...BLEND],
   focus: (w) => (w.parts.some(isDigraph) ? w.parts.findIndex(isDigraph) : blendSpot(w)),
@@ -405,6 +464,8 @@ const doubles: SpellUnit = {
   emoji: '🔔',
   title: 'Double letters and ck',
   about: 'After a short vowel: ll, ss, ff, zz and ck.',
+  tip: 'After a short vowel, l, s, f and z come in twins at the end: hill, kiss, puff, buzz. The k sound at the end is spelled c k: duck.',
+  challenge: ['backpack', 'rocket', 'jacket', 'chopstick', 'princess', 'across'],
   color: '#C92F6E',
   words: [...DOUBLE, ...CK],
   focus: (w) => w.parts.length - 1,
@@ -440,6 +501,8 @@ const magicE: SpellUnit = {
   emoji: '🪄',
   title: 'Magic e',
   about: 'An e at the end makes the vowel say its name.',
+  tip: 'Magic e at the end is quiet, but it makes the vowel say its name. Cap becomes cape. Kit becomes kite.',
+  challenge: ['cupcake', 'pancake', 'sunshine', 'inside', 'mistake', 'explode'],
   color: '#0E7C86',
   words: MAGIC_E,
   focus: magicVowel,
@@ -485,6 +548,8 @@ const teams: SpellUnit = {
   emoji: '🌧️',
   title: 'Vowel teams',
   about: 'Two vowels work together: ai, ay, ee, ea, oa, ow.',
+  tip: 'Two vowels can team up to make one long sound. a i and a y say a. e e and e a say e. o a and o w say o.',
+  challenge: ['rainbow', 'sailboat', 'seaweed', 'railway', 'peanut', 'snowflake'],
   color: '#2457D6',
   words: [...TEAM_A, ...TEAM_E, ...TEAM_O],
   focus: teamSpot,
@@ -542,6 +607,8 @@ const bossyR: SpellUnit = {
   emoji: '🚗',
   title: 'Bossy r',
   about: 'An r after a vowel changes its sound: car, corn, bird.',
+  tip: 'When r comes after a vowel, r is bossy and changes the sound: a r in car, o r in corn, and e r, i r, u r in her, bird and burn.',
+  challenge: ['garden', 'market', 'morning', 'thirsty', 'perfect', 'hamburger'],
   color: '#C2410C',
   words: [...AR, ...OR, ...ER],
   ...byChunk(R_ALT),
@@ -580,6 +647,8 @@ const oiOu: SpellUnit = {
   emoji: '🪙',
   title: 'oi, oy, ou, ow',
   about: 'Vowels that slide: coin and boy, cloud and cow.',
+  tip: 'o i and o y say oy: coin, boy. o u and o w say ow: cloud, cow. At the end of a word, use o y and o w.',
+  challenge: ['cowboy', 'mountain', 'thousand', 'oyster', 'flower', 'outside'],
   color: '#15803D',
   words: [...OI, ...OU],
   ...byChunk(OI_ALT),
@@ -610,6 +679,8 @@ const plurals: SpellUnit = {
   emoji: '📦',
   title: 'Adding -s and -es',
   about: 'More than one: dogs, boxes.',
+  tip: 'To mean more than one, add s: dogs. After s, x, s h and c h, add e s: boxes, dishes.',
+  challenge: ['sandwiches', 'paintbrushes', 'ostriches', 'toothbrushes', 'mailboxes', 'compasses'],
   color: '#0891B2',
   words: [...PLURAL_S, ...PLURAL_ES],
   focus: () => 1,
@@ -653,6 +724,8 @@ const ingEd: SpellUnit = {
   emoji: '🏃',
   title: 'Adding -ing and -ed',
   about: 'Endings with rules: hopping, baking, cried.',
+  tip: 'Before i n g or e d, check the end of the word. One short vowel and one last letter: double it, hopping. Magic e: drop it, baking. A y after a consonant: change it to i, cried.',
+  challenge: ['shopping', 'grabbed', 'hurried', 'carried', 'sliding', 'scraped'],
   color: '#A21CAF',
   words: [...ENDING_ADD, ...ENDING_DOUBLE, ...ENDING_DROP, ...ENDING_YI],
   focus: endingSpot,
@@ -722,6 +795,8 @@ const affixes: SpellUnit = {
   emoji: '🧩',
   title: 'Prefixes and suffixes',
   about: 'Word parts at the start or the end: unhappy, careful.',
+  tip: 'A prefix goes at the start of a word and a suffix goes at the end. They change what the word means: u n means not, f u l means full of.',
+  challenge: ['unhelpful', 'carelessly', 'hopefully', 'unlucky', 'cheerfully', 'reheated'],
   color: '#4F46E5',
   words: [...PREFIX, ...SUFFIX],
   ...byChunk(AFFIX_ALT),
@@ -757,6 +832,8 @@ const tricky: SpellUnit = {
   emoji: '🦉',
   title: 'Tricky words',
   about: 'Words that break the rules. Learn the tricky part by heart.',
+  tip: 'Tricky words do not follow the rules. Look at the tricky part, say the letters, and learn it by heart.',
+  challenge: ['enough', 'thought', 'through', 'answer', 'beautiful', 'island'],
   color: '#B45309',
   words: TRICKY_WORDS,
   focus: starSpot,
@@ -793,6 +870,8 @@ const tionSion = starUnit({
   emoji: '📺',
   title: '-tion and -sion',
   about: 'The shun and zhun sounds at the end of long words.',
+  tip: 'The shun sound at the end of a long word is usually spelled t i o n. The zhun sound, like in vision, is spelled s i o n.',
+  challenge: ['celebration', 'information', 'imagination', 'multiplication', 'permission', 'expression'],
   color: '#0369A1',
   words: [...TION, ...SION],
   lessons: [
@@ -807,6 +886,8 @@ const leElAl = starUnit({
   emoji: '🐢',
   title: '-le, -el, -al',
   about: 'Three ways to spell the ending in table, camel and animal.',
+  tip: 'The ending you hear in table, camel and animal can be spelled l e, e l or a l. l e is the most common. Learn which one each word uses.',
+  challenge: ['bicycle', 'vegetable', 'squirrel', 'hospital', 'festival', 'sparkle'],
   color: '#15803D',
   words: [...LE, ...EL_AL],
   lessons: [
@@ -821,6 +902,8 @@ const greekLatin = starUnit({
   emoji: '🔭',
   title: 'Greek and Latin roots',
   about: 'Word parts with meanings: tele (far), graph (write), port (carry).',
+  tip: 'A root is a word part with a meaning. tele means far, graph means write, port means carry. Spell a root the same way in every word.',
+  challenge: ['telegraph', 'paragraph', 'portable', 'disruption', 'spectator', 'auditorium'],
   color: '#6D28D9',
   words: ROOTS,
   lessons: [
@@ -835,6 +918,8 @@ const harderEndings = starUnit({
   emoji: '🍂',
   title: 'y to i, f to v',
   about: 'happy becomes happier; leaf becomes leaves.',
+  tip: 'A word that ends in a consonant and y changes the y to i before e r or e s t: happier. Many words that end in f change to v e s for more than one: leaves.',
+  challenge: ['friendliest', 'loneliest', 'laziest', 'angrier', 'ourselves', 'bookshelves'],
   color: '#C2410C',
   words: [...Y_IER, ...F_VES],
   lessons: [
@@ -849,6 +934,8 @@ export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, dou
 
 /** Every word a child spells on the path. */
 export const ALL_WORDS = new Set(SPELL_UNITS.slice(1).flatMap((u) => u.words.map((w) => w.w)));
+/** The challenge words, kept apart from the honeycomb words. */
+export const CHALLENGE_WORDS = new Set(SPELL_UNITS.flatMap((u) => u.challenge));
 const WORD_UNIT = new Map(SPELL_UNITS.slice(1).flatMap((u) => u.words.map((w) => [w.w, { unit: u, word: w }] as const)));
 
 // ---------- the path ----------
@@ -876,6 +963,9 @@ export const QUIZ_LENGTH = 10;
 /** Right answers (first try) needed to pass a skip-ahead quiz. */
 export const QUIZ_PASS = 8;
 export const LESSON_XP = 10;
+/** Challenge words at the end of each level's Spelling Bee round, and the bonus XP for each one right. */
+export const CHALLENGE_LENGTH = 3;
+export const CHALLENGE_XP = 5;
 export const BEE_XP = 20;
 /** Missed words brought back in one lesson, at most. */
 export const MAX_REVIEW = 2;
@@ -897,7 +987,10 @@ export function buildSpellLesson(nodeId: string, rng: Rng, due: string[] = []): 
   const node = spellNode(nodeId);
   if (!node) return [];
   const unit = node.unit;
-  if (node.review) return fromMakers(rng, unit, unit.bee, BEE_LENGTH);
+  if (node.review) {
+    const bee = fromMakers(rng, unit, unit.bee, BEE_LENGTH);
+    return [recap(unit), ...bee, ...challengeSet(rng, unit, new Set(bee.map((e) => (e.kind === 'rule' ? '' : e.word))))];
+  }
   const lesson = unit.lessons[node.index];
   const practice = fromMakers(rng, unit, lesson.makers, LESSON_LENGTH, lesson.words);
   const used = new Set(practice.map((e) => (e.kind === 'rule' ? '' : e.word)));
@@ -907,7 +1000,35 @@ export function buildSpellLesson(nodeId: string, rng: Rng, due: string[] = []): 
       const { unit: u, word } = WORD_UNIT.get(w)!;
       return { ...buildWord({ extra: 2 })(rng, word, u), prompt: 'Spell it again' };
     });
-  return [...lesson.rules, ...practice, ...review];
+  const intro = lesson.rules.length > 0 ? lesson.rules : [recap(unit)];
+  return [...intro, ...practice, ...review];
+}
+
+/** The challenge at the end of a level: harder words that use its rule (level 1: the last sound). */
+export function challengeSet(rng: Rng, unit: SpellUnit, used: Set<string> = new Set()): Exercise[] {
+  if (unit.challenge.length === 0) {
+    return fromMakers(rng, unit, [lastLetter], CHALLENGE_LENGTH, LAST_SOUND().filter((w) => !used.has(w.w))).map((e) => ({ ...e, challenge: true, prompt: 'Challenge: what letter does it end with?' }));
+  }
+  const keyboard = SPELL_UNITS.indexOf(unit) >= KEYBOARD_FROM;
+  return shuffle(rng, unit.challenge)
+    .slice(0, CHALLENGE_LENGTH)
+    .map((w): Build => {
+      const answer = w.split('');
+      // Tiles: the letters and a few spare ones, never more than 10 tiles in all.
+      const spare = shuffle(rng, 'aeioubdklmnprst'.split('').filter((l) => !answer.includes(l))).slice(0, Math.max(1, Math.min(3, 10 - answer.length)));
+      return {
+        kind: 'build',
+        challenge: true,
+        prompt: 'Challenge word',
+        say: `Challenge! Spell ${w}.`,
+        text: `${w} (challenge)`,
+        word: w,
+        tiles: shuffle(rng, [...answer, ...spare]),
+        answer,
+        counts: false,
+        keyboard,
+      };
+    });
 }
 
 /** The skip-ahead quiz for a level: spelling words from every level before it. */

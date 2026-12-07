@@ -129,7 +129,7 @@ export default function App() {
         <SpellLesson
           key={topic}
           task={t}
-          onFinished={(spelled, passed) => (t.kind === 'lesson' ? sp.lessonDone(kid.id, t.nodeId, spelled) : sp.quizDone(kid.id, t.unitIndex, passed, spelled))}
+          onFinished={(spelled, passed, challenges) => (t.kind === 'lesson' ? sp.lessonDone(kid.id, t.nodeId, spelled, challenges) : sp.quizDone(kid.id, t.unitIndex, passed, spelled))}
           onSetDone={(o: SetOutcome) => record(buildRecord({ ...o, grade: kid.grade, topic, label, kidId: kid.id, subject: 'spelling', endedAt: Date.now() }))}
           onExit={() => setScreen('setup')}
         />

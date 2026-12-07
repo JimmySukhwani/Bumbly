@@ -24,9 +24,9 @@ export function useSpelling() {
   }, []);
 
   const lessonDone = useCallback(
-    (kidId: string, nodeId: string, spelled: Spelled[]) => {
+    (kidId: string, nodeId: string, spelled: Spelled[], challenges = 0) => {
       const now = Date.now();
-      return keep(kidId, now, finishLesson(latest.current, kidId, nodeId, now, spelled));
+      return keep(kidId, now, finishLesson(latest.current, kidId, nodeId, now, spelled, challenges));
     },
     [keep],
   );

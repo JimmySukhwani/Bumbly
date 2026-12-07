@@ -9,7 +9,7 @@ import type { Answered, SetOutcome } from '../../progress/history';
 import { useSetReport } from '../../progress/useSetReport';
 import { praise } from '../../practice/ui/cheer';
 import { speak, stopSpeaking } from '../../practice/ui/speech';
-import { QUIZ_PASS, SPELL_UNITS, buildQuiz, buildSpellLesson, isBuildRight, spellNode, type Build, type Choice, type Exercise, type Rule } from '../course';
+import { CHALLENGE_XP, QUIZ_PASS, SPELL_UNITS, buildQuiz, buildSpellLesson, isBuildRight, spellNode, type Build, type Choice, type Exercise, type Rule } from '../course';
 import type { Spelled } from '../progress';
 import type { SpellEnd } from '../useSpelling';
 import '../../python/ui/python.css';
@@ -22,8 +22,8 @@ export type SpellTask = { kind: 'lesson'; nodeId: string; due: string[] } | { ki
 
 interface Props {
   task: SpellTask;
-  /** Saves the result; returns XP, streak and the words that got honey */
-  onFinished: (spelled: Spelled[], passed: boolean) => SpellEnd;
+  /** Saves the result; returns XP, streak and the words that got honey. challenges: challenge words right */
+  onFinished: (spelled: Spelled[], passed: boolean, challenges: number) => SpellEnd;
   onSetDone?: (o: SetOutcome) => void;
   onExit: () => void;
 }
@@ -40,10 +40,13 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
   const [pos, setPos] = useState(0);
   const [doneCount, setDoneCount] = useState(0);
   const [result, setResult] = useState<boolean | null>(null);
-  const [end, setEnd] = useState<(SpellEnd & { passed: boolean; right: number }) | null>(null);
+  const [end, setEnd] = useState<(SpellEnd & { passed: boolean; right: number; challenge: { right: number; of: number } }) | null>(null);
   const misses = useRef<number[]>(exercises.map(() => 0));
   const answered = useRef<Answered[]>([]);
   const spelled = useRef<Spelled[]>([]);
+  /** Challenge words: right on the first (and only) try */
+  const challengeRight = useRef(0);
+  const challengeCount = exercises.filter((e) => e.challenge).length;
   const finishedOnce = useRef(false);
 
   const leftEarly = useSetReport(end !== null, () => answered.current, false, onSetDone);
@@ -65,9 +68,10 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
   const judge = (ok: boolean) => {
     // The first try at spelling a word with no help is what counts for the honeycomb.
     if (ex.kind === 'build' && ex.counts && misses.current[index] === 0) spelled.current.push({ w: ex.word, ok });
+    if (ex.challenge && ok) challengeRight.current++;
     if (ok) {
       catchSound(0);
-      speak(praise(doneCount));
+      speak(ex.challenge ? `Challenge done! ${praise(doneCount)}` : praise(doneCount));
     } else {
       boopSound();
       misses.current[index]++;
@@ -82,11 +86,14 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
     let q = queue;
     let done = doneCount;
     const m = misses.current[index];
-    if (ok || quiz || m >= MAX_TRIES) {
+    // A challenge is tried once: it is a bonus, so a miss does not come back.
+    if (ok || quiz || ex.challenge || m >= MAX_TRIES) {
       done++;
-      if (ex.kind !== 'rule') answered.current.push({ misses: m, open: false, text: ex.text });
+      if (ex.kind !== 'rule' && !ex.challenge) answered.current.push({ misses: m, open: false, text: ex.text });
     } else {
-      q = [...queue, index]; // comes back at the end
+      // Comes back at the end, but before the challenge words, which stay last.
+      const firstChallenge = queue.findIndex((x, i) => i > pos && exercises[x].challenge);
+      q = firstChallenge < 0 ? [...queue, index] : [...queue.slice(0, firstChallenge), index, ...queue.slice(firstChallenge)];
     }
     setQueue(q);
     setDoneCount(done);
@@ -96,9 +103,9 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
         finishedOnce.current = true;
         const right = answered.current.filter((a) => a.misses === 0).length;
         const passed = !quiz || right >= QUIZ_PASS;
-        const r = onFinished(spelled.current, passed);
+        const r = onFinished(spelled.current, passed, challengeRight.current);
         if (passed) cheerSound();
-        setEnd({ ...r, passed, right });
+        setEnd({ ...r, passed, right, challenge: { right: challengeRight.current, of: challengeCount } });
         speak(
           (quiz ? (passed ? `You did it! Level ${task.unitIndex + 1} is open.` : 'Good try! Keep going on the path and try again later.') : `Lesson done! You earned ${r.xp} XP.`) +
             (r.rankUp ? ` You are now a ${r.rankUp.name}!` : ''),
@@ -107,6 +114,17 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
       return;
     }
     setPos(pos + 1);
+  };
+
+  /** Skip intro: past every rule card in a row, to the first question. */
+  const skipIntro = () => {
+    stopSpeaking();
+    let k = 0;
+    while (pos + k < queue.length && exercises[queue[pos + k]].kind === 'rule') k++;
+    if (pos + k >= queue.length) return;
+    setDoneCount(doneCount + k);
+    setResult(null);
+    setPos(pos + k);
   };
 
   if (end) {
@@ -128,8 +146,13 @@ export function SpellLesson({ task, onFinished, onSetDone, onExit }: Props) {
         </button>
       </div>
       {quiz && <div className="sp-quiz-tag">Skip-ahead quiz · get {QUIZ_PASS} of {exercises.length} right</div>}
+      {ex.challenge && (
+        <div className="sp-quiz-tag sp-challenge-tag">
+          ⭐ Challenge {challengeCount - queue.slice(pos + 1).filter((x) => exercises[x].challenge).length} of {challengeCount} · +{CHALLENGE_XP} XP if right
+        </div>
+      )}
       {ex.kind === 'rule' ? (
-        <RuleView key={pos} ex={ex} onNext={next} />
+        <RuleView key={pos} ex={ex} onNext={next} onSkip={skipIntro} />
       ) : ex.kind === 'choice' ? (
         <ChoiceView key={`${pos}-${index}`} ex={ex} result={result} onJudge={judge} onNext={next} />
       ) : ex.keyboard ? (
@@ -211,11 +234,11 @@ function Foot({ result, word, canCheck, onCheck, onNext }: { result: boolean | n
   );
 }
 
-function RuleView({ ex, onNext }: { ex: Rule; onNext: () => void }) {
+function RuleView({ ex, onNext, onSkip }: { ex: Rule; onNext: () => void; onSkip: () => void }) {
   return (
     <>
       <main className="py-body">
-        <div className="py-new">New rule</div>
+        <div className={`py-new${ex.recap ? ' sp-recap' : ''}`}>{ex.recap ? 'Remember the rule' : 'New rule'}</div>
         <h2 className="py-prompt sp-rule-title" translate="no">
           {ex.title}
         </h2>
@@ -250,7 +273,10 @@ function RuleView({ ex, onNext }: { ex: Rule; onNext: () => void }) {
         </div>
         <p className="sp-tip">Tap a word to hear it.</p>
       </main>
-      <footer className="py-foot">
+      <footer className="py-foot sp-intro-foot">
+        <button type="button" className="sp-skip" onClick={onSkip}>
+          Skip intro
+        </button>
         <button type="button" className="py-check" onClick={onNext}>
           Continue
         </button>
@@ -409,7 +435,7 @@ function KeyboardView({ ex, result, onJudge, onNext }: ViewProps<Build>) {
   );
 }
 
-function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { passed: boolean; right: number }; quiz: boolean; title: string; answered: Answered[]; onDone: () => void }) {
+function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { passed: boolean; right: number; challenge: { right: number; of: number } }; quiz: boolean; title: string; answered: Answered[]; onDone: () => void }) {
   const pct = answered.length ? Math.round((end.right / answered.length) * 100) : 100;
   const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
   const honey = end.mastered.length > 0 ? `🍯 ${end.mastered.join(', ')}: full!` : end.gained.length > 0 ? `🍯 ${end.gained.length} word${end.gained.length === 1 ? '' : 's'} got honey` : '';
@@ -448,6 +474,11 @@ function EndCard({ end, quiz, title, answered, onDone }: { end: SpellEnd & { pas
             <span>day{end.streak === 1 ? '' : 's'} in a row</span>
           </div>
         </div>
+        {end.challenge.of > 0 && (
+          <p className="sp-challenge-result">
+            ⭐ Challenge: {end.challenge.right} of {end.challenge.of} right{end.challenge.right > 0 ? ` (+${end.challenge.right * CHALLENGE_XP} XP)` : ''}
+          </p>
+        )}
         {honey && <p className="sp-honey">{honey}</p>}
         {end.rankUp && (
           <div className="sp-rankup" role="status">

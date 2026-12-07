@@ -4,7 +4,7 @@
 
 import type { KeyValueStore } from '../profiles/storage';
 import { dayKey, streak } from '../python/progress';
-import { ALL_WORDS, BEE_XP, LESSON_XP, SPELL_PATH, SPELL_UNITS, spellNode } from './course';
+import { ALL_WORDS, BEE_XP, CHALLENGE_XP, LESSON_XP, SPELL_PATH, SPELL_UNITS, spellNode } from './course';
 
 export { dayKey, streak };
 
@@ -151,11 +151,14 @@ function rankChange(before: KidSpelling, newlyMastered: number): Rank | null {
   return a === b ? null : b;
 }
 
-/** A button finished: count it, add XP, mark today, and record the words spelled. Practice again gives half XP. */
-export function finishLesson(data: SpellingData, kidId: string, nodeId: string, now: number, spelled: Spelled[]): LessonResult {
+/**
+ * A button finished: count it, add XP, mark today, and record the words spelled. Practice again gives half XP.
+ * `challenges`: challenge words spelled right, worth bonus XP each.
+ */
+export function finishLesson(data: SpellingData, kidId: string, nodeId: string, now: number, spelled: Spelled[], challenges = 0): LessonResult {
   const k = kidSpelling(data, kidId);
   const again = (k.done[nodeId] ?? 0) > 0;
-  const xp = again ? Math.ceil(xpFor(nodeId) / 2) : xpFor(nodeId);
+  const xp = (again ? Math.ceil(xpFor(nodeId) / 2) : xpFor(nodeId)) + Math.max(0, Math.floor(challenges)) * CHALLENGE_XP;
   const today = dayKey(now);
   const w = addWords(k.words, spelled, today);
   const next: KidSpelling = {

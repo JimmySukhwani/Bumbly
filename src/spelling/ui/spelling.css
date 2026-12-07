@@ -513,3 +513,41 @@
     animation: none;
   }
 }
+
+/* Rule intro: "Skip intro" next to Continue */
+.sp-intro-foot {
+  gap: 12px;
+  align-items: center;
+}
+.sp-intro-foot .py-check {
+  min-width: min(240px, 60%);
+}
+.sp-skip {
+  min-height: 58px;
+  padding: 0 20px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--muted, #5b6478);
+  font-weight: 800;
+  font-size: 18px;
+}
+.py-new.sp-recap {
+  background: #e3f0ff;
+  color: #1d4ed8;
+}
+
+/* Challenge words at the end of a level */
+.sp-challenge-tag {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+.sp-challenge-result {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #f5f3ff;
+  border: 2px solid #c4b5fd;
+  color: #4c1d95;
+  font-weight: 800;
+}
