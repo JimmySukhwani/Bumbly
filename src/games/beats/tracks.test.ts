@@ -5,7 +5,7 @@ import { seededRng } from '../../math/random';
 import { ABC_SONG, SONGS, noteFreq } from './songs';
 import { BEAT_PACE, gameTracks, type BeatsMode, type Track } from './tracks';
 
-const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3'];
+const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 const MODES: BeatsMode[] = ['math', 'letters'];
 const games = (g: GradeId, m: BeatsMode, n = 30) => Array.from({ length: n }, (_, i) => gameTracks(g, m, seededRng(i + 1)));
 const rightOf = (t: Track) => t.rows.map((r) => r.tiles[r.right]);

@@ -4,7 +4,7 @@ import type { GradeId } from '../../curriculum';
 import { seededRng, type Rng } from '../../math/random';
 import { PACE, fits, fromMinutes, gameRounds, nextCard, pickLane, toMinutes, type Card, type Target } from './rules';
 
-const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3'];
+const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 
 /** Every target in a game: 3 rounds, `n` targets each, as the screen makes them. */
 function targets(g: GradeId, rng: Rng, n = 6): Target[] {

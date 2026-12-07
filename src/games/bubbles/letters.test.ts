@@ -5,7 +5,7 @@ import { seededRng } from '../../math/random';
 import { LETTER_RULES, fitsLetter } from './letters';
 import { gameRules } from './rules';
 
-const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3'];
+const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 const games = (g: GradeId, n = 40) => Array.from({ length: n }, (_, i) => gameRules(g, seededRng(i + 1), LETTER_RULES));
 
 test('Letter Bubbles: every game has 3 different rules', () => {

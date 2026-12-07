@@ -18,6 +18,7 @@ export interface GameInfo {
 }
 
 const young = (g: GradeId) => g === 'prek' || g === 'k';
+const older = (g: GradeId) => g === 'g3' || g === 'g4' || g === 'g5';
 
 export const MATH_GAMES: GameInfo[] = [
   {
@@ -33,7 +34,7 @@ export const MATH_GAMES: GameInfo[] = [
     id: 'shop',
     emoji: '🐝',
     name: 'Bee Shop',
-    blurb: (g) => (young(g) ? 'Count fruit into the basket for bug customers.' : g === 'g3' ? 'Pay with bills and coins, and give the change.' : 'Help bug customers pay with coins.'),
+    blurb: (g) => (young(g) ? 'Count fruit into the basket for bug customers.' : older(g) ? 'Pay with bills and coins, and give the change.' : 'Help bug customers pay with coins.'),
     subject: 'math',
     topic: 'game:shop',
     label: 'Game · Bee Shop',
@@ -52,7 +53,7 @@ export const MATH_GAMES: GameInfo[] = [
     emoji: '🎵',
     name: 'Bee Beats',
     blurb: (g) =>
-      g === 'prek' ? 'Tap the numbers in order to play a song.' : g === 'g3' ? 'Count by 3s, 4s, 6s… and play a song.' : 'Count and skip count to play a song.',
+      g === 'prek' ? 'Tap the numbers in order to play a song.' : g === 'g3' ? 'Count by 3s, 4s, 6s… and play a song.' : g === 'g4' ? 'Count by 6s to 12s and play a song.' : g === 'g5' ? 'Count by 12s, 15s, 25s and 1,000s to play a song.' : 'Count and skip count to play a song.',
     subject: 'math',
     topic: 'game:beats',
     label: 'Game · Bee Beats',

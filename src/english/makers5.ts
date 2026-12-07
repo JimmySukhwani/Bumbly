@@ -108,7 +108,12 @@ function passageText(r: Reading): string {
 
 function readingMaker(focus: string): Maker<ReadingItem> {
   return {
-    pool: (grade) => READINGS.filter((r) => r.grades.includes(grade)).flatMap((r) => r.questions.filter((q) => q.focus === focus).map((q) => ({ r, q }))),
+    pool: (grade) => {
+      const of = (g: GradeId) => READINGS.filter((r) => r.grades.includes(g)).flatMap((r) => r.questions.filter((q) => q.focus === focus).map((q) => ({ r, q })));
+      // Grades 4–5 read grade 3 stories for a focus that has none of its own yet.
+      const own = of(grade);
+      return own.length || (grade !== 'g4' && grade !== 'g5') ? own : of('g3');
+    },
     id: (x) => `${x.r.id}-${x.r.questions.indexOf(x.q)}`,
     make: ({ r, q }, rng, grade) => {
       const opts: Option[] = q.options.map((o) =>
@@ -536,7 +541,8 @@ type ShadeItem = { quality: string; words: [string, string, string]; ask: 'stron
 
 const shades: Maker<ShadeItem> = {
   pool: (grade) => {
-    const g3 = grade === 'g3';
+    // Grades 4–5 use the grade 3 lists until their own are written.
+    const g3 = grade === 'g3' || grade === 'g4' || grade === 'g5';
     const asks: ShadeItem['ask'][] = g3 ? ['strongest', 'weakest', 'order'] : ['strongest', 'weakest'];
     return SHADES[g3 ? 'g3' : 'g1'].flatMap((s) => asks.map((ask) => ({ ...s, ask })));
   },
@@ -625,7 +631,7 @@ const phonicsPrefixSuffix: Maker<(typeof AFFIXED)[number]> = {
 
 function contextMaker(): Maker<(typeof CONTEXT)['g2'][number]> {
   return {
-    pool: (grade) => CONTEXT[grade === 'g3' ? 'g3' : 'g2'],
+    pool: (grade) => CONTEXT[grade === 'g3' || grade === 'g4' || grade === 'g5' ? 'g3' : 'g2'],
     id: (x) => x.word,
     make: (x, rng) => {
       const { options, answer } = withAnswer(rng, word(x.meanings[0], true), x.meanings.slice(1).map((m) => word(m, true)));

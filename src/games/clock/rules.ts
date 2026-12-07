@@ -331,6 +331,10 @@ export function gameRounds(grade: GradeId, rng: Rng): RoundPlan[] {
       return rng() < 0.5 ? [readClockPlan(5), ampmPlan, readClockPlan(5)] : [readClockPlan(5), readClockPlan(5), ampmPlan];
     case 'g3':
       return [readClockPlan(1), elapsedPlan, mixedPlan([readClockPlan(1), elapsedPlan, ampmPlan])];
+    case 'g4':
+      return [elapsedPlan, readClockPlan(1), mixedPlan([readClockPlan(1), elapsedPlan, ampmPlan])];
+    case 'g5':
+      return [elapsedPlan, mixedPlan([readClockPlan(1), elapsedPlan]), mixedPlan([readClockPlan(1), elapsedPlan, ampmPlan])];
   }
 }
 
@@ -343,6 +347,8 @@ export const PACE: Record<GradeId, { fallMs: number; everyMs: number; maxOnScree
   g1: { fallMs: 12500, everyMs: 2500, maxOnScreen: 4, rightShare: 0.4, goal: 5, lanes: 4 },
   g2: { fallMs: 11500, everyMs: 2300, maxOnScreen: 4, rightShare: 0.38, goal: 5, lanes: 4 },
   g3: { fallMs: 11000, everyMs: 2100, maxOnScreen: 4, rightShare: 0.36, goal: 5, lanes: 4 },
+  g4: { fallMs: 10500, everyMs: 2000, maxOnScreen: 4, rightShare: 0.35, goal: 6, lanes: 4 },
+  g5: { fallMs: 10000, everyMs: 1900, maxOnScreen: 4, rightShare: 0.35, goal: 6, lanes: 4 },
 };
 
 /** The next card: right about `share` of the time, never three wrong in a row, never one already on screen. */

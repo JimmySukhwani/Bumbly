@@ -3,5 +3,7 @@
   { "id": "k", "short": "K", "name": "Kindergarten" },
   { "id": "g1", "short": "1st", "name": "Grade 1" },
   { "id": "g2", "short": "2nd", "name": "Grade 2" },
-  { "id": "g3", "short": "3rd", "name": "Grade 3" }
+  { "id": "g3", "short": "3rd", "name": "Grade 3" },
+  { "id": "g4", "short": "4th", "name": "Grade 4" },
+  { "id": "g5", "short": "5th", "name": "Grade 5" }
 ]

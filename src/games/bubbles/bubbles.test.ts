@@ -4,7 +4,7 @@ import type { GradeId } from '../../curriculum';
 import { seededRng } from '../../math/random';
 import { PACE, fits, gameRules, nextBubble } from './rules';
 
-const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3'];
+const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 
 test('every game has 3 different rules', () => {
   for (const g of GRADES) {
@@ -69,4 +69,18 @@ test('never three wrong bubbles in a row; Pre-K is slowest', () => {
     assert.ok(run <= 2);
   }
   assert.ok(PACE.prek.riseMs > PACE.g3.riseMs);
+});
+
+test('grades 4 and 5: factors, primes and decimals rules are right', async () => {
+  const { gameRules, fits, nextBubble } = await import('./rules');
+  const { seededRng } = await import('../../math/random');
+  for (const grade of ['g4', 'g5'] as const) {
+    const rng = seededRng(5);
+    for (let g = 0; g < 40; g++)
+      for (const rule of gameRules(grade, rng))
+        for (let i = 0; i < 30; i++) {
+          const b = nextBubble(rule, rng, 0.5, 0);
+          assert.equal(fits(rule, b), b.right, `${rule.id}: ${b.label}`);
+        }
+  }
 });

@@ -62,6 +62,8 @@ export const BEAT_PACE: Record<GradeId, { lanes: number; tiles: number; rowsPerS
   g1: { lanes: 4, tiles: 3, rowsPerSec: 0.7, visible: 4, wait: false },
   g2: { lanes: 4, tiles: 3, rowsPerSec: 0.8, visible: 4.2, wait: false },
   g3: { lanes: 4, tiles: 3, rowsPerSec: 0.9, visible: 4.4, wait: false },
+  g4: { lanes: 4, tiles: 4, rowsPerSec: 0.95, visible: 4.6, wait: false },
+  g5: { lanes: 4, tiles: 4, rowsPerSec: 1, visible: 4.8, wait: false },
 };
 
 interface Step {
@@ -166,6 +168,22 @@ const MATH: Record<GradeId, SeqMaker[]> = {
       () =>
         counting(`times-${t}`, `Count by ${t}s`, `Count by ${t}s. These are the ${t} times table answers!`, twice(range(t, t * 10, t)), true),
   ),
+  g4: [6, 7, 8, 9, 11, 12].map(
+    (t): SeqMaker =>
+      () =>
+        counting(`times-${t}`, `Count by ${t}s`, `Count by ${t}s, all the way to ${t * 12}!`, twice(range(t, t * 12, t)), true),
+  ),
+  g5: [
+    ...[12, 15, 25].map(
+      (t): SeqMaker =>
+        () =>
+          counting(`times-${t}`, `Count by ${t}s`, `Count by ${t}s, all the way to ${t * 12}!`, twice(range(t, t * 12, t)), true),
+    ),
+    (rng) => {
+      const from = 1000 * randInt(rng, 1, 20);
+      return counting(`skip-1000-${from}`, `Count by 1,000s from ${from.toLocaleString('en-US')}`, `Start at ${from} and count by thousands!`, range(from, from + 23000, 1000), true);
+    },
+  ],
 };
 
 // ---------- letters, words and sentences ----------
@@ -294,6 +312,16 @@ const LETTERS: Record<GradeId, SeqMaker[]> = {
     spelling('spell-affix', 'Spell words with prefixes and suffixes', 'Spell the word, with its prefix or suffix.', plainWords(AFFIXED.map((a) => a.word)), 28, false),
     spelling('spell-team', 'Spell vowel team words', SPELL_SAY, tagged('team', 'r', 'diph'), 28, false),
     sentences(26, false),
+  ],
+  g4: [
+    spelling('spell-affix', 'Spell words with prefixes and suffixes', 'Spell the word, with its prefix or suffix.', plainWords(AFFIXED.map((a) => a.word)), 30, false),
+    spelling('spell-team', 'Spell vowel team words', SPELL_SAY, tagged('team', 'r', 'diph'), 30, false),
+    sentences(28, false),
+  ],
+  g5: [
+    spelling('spell-affix', 'Spell words with prefixes and suffixes', 'Spell the word, with its prefix or suffix.', plainWords(AFFIXED.map((a) => a.word)), 32, false),
+    spelling('spell-team', 'Spell vowel team words', SPELL_SAY, tagged('team', 'r', 'diph'), 32, false),
+    sentences(30, false),
   ],
 };
 

@@ -133,3 +133,9 @@ test('ago reads naturally', () => {
   assert.equal(ago(daysAgo(3), NOW), '3 days ago');
   assert.match(ago(daysAgo(20), NOW), /Nov/);
 });
+
+test('grade 4 and 5 records are kept, and every subject is kept', () => {
+  const base = buildRecord({ kidId: 'k', subject: 'math', grade: 'g4', topic: 't', label: 'T', items: [{ misses: 0, open: false, text: 'a' }], startedAt: 0, endedAt: 1000, complete: true, retry: false })!;
+  const sets = [base, { ...base, id: 'b', grade: 'g5' }, { ...base, id: 'c', subject: 'python' }, { ...base, id: 'd', subject: 'spelling' }];
+  assert.equal(normalizeHistory({ sets }).sets.length, 4);
+});

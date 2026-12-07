@@ -1,7 +1,7 @@
 // Shapes of a curriculum. A new state or school district is a new data folder
 // with these same shapes, not new code.
 
-export type GradeId = 'prek' | 'k' | 'g1' | 'g2' | 'g3';
+export type GradeId = 'prek' | 'k' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5';
 
 export interface Grade {
   id: GradeId;
@@ -12,7 +12,7 @@ export interface Grade {
 }
 
 export type OperationId = 'add' | 'sub' | 'mix';
-export type LevelId = 'starter' | 'easy' | 'medium' | 'hard' | 'impossible';
+export type LevelId = 'starter' | 'easy' | 'medium' | 'hard' | 'impossible' | 'super';
 export type RegroupId = 'off' | 'on' | 'mix';
 export type StrategyId = 'frame' | 'bond' | 'line' | 'blocks' | 'stack' | 'word' | 'mix';
 export type QuestionCount = 10 | 20 | 30 | 40;

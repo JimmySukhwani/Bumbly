@@ -181,6 +181,8 @@ export const LETTER_RULES: Record<GradeId, RuleMaker[]> = {
   g1: [sightWord('k'), rhymesWith(true), shortVowel],
   g2: [sightWord('g1'), longVowel, shortVowel, plural],
   g3: [sightWord('g2'), affix, plural, longVowel],
+  g4: [affix, plural, longVowel],
+  g5: [affix, plural, longVowel],
 };
 
 /** Does a bubble really fit the rule? Checked from the word bank, for tests. */

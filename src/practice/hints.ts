@@ -3,7 +3,7 @@ import { formatNumber, type MathQuestion } from '../math/generator';
 import type { ViewStrategy } from './session';
 
 const f = formatNumber;
-const PLACE = ['ones', 'tens', 'hundreds', 'thousands'];
+const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
 
 /** Make a ten (Georgia K-1): 8 + 5 -> break 5 into 2 and 3; 8 + 2 = 10; 10 + 3 = 13. */
 function makeTenHint(q: MathQuestion): string {
@@ -39,7 +39,7 @@ function columnHint(q: MathQuestion): string {
   if (q.acrossZero) {
     // The first place that needs a break where the next place up is a zero.
     const i = columnInfo(q.a, q.b, '-').regroupPlaces.find((p) => a[p + 1] === 0) ?? 0;
-    const unit = ['one', 'ten', 'hundred', 'thousand'];
+    const unit = ['one', 'ten', 'hundred', 'thousand', 'ten thousand', 'hundred thousand', 'million'];
     return `The ${PLACE[i]} need more, but there are 0 ${PLACE[i + 1]}. Break 1 ${unit[i + 2]} into 10 ${PLACE[i + 1]} first. Then break 1 ${unit[i + 1]} into 10 ${PLACE[i]}.`;
   }
   if (ao < bo) return `Ones first: ${ao} is less than ${bo}, so break a ten (decompose a ten into 10 ones). ${ao + 10} − ${bo} = ${ao + 10 - bo}.`;

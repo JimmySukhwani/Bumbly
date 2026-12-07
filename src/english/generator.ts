@@ -461,6 +461,8 @@ export function generateEnglishSet(o: EnglishSetOptions): EnglishQuestion[] {
   const rng = seededRng(o.seed);
   const ctx = { kidName: realName(o.kidName) };
   const pool = maker.pool(o.grade, ctx);
+  // An empty pool (a focus with no items for this grade) gives an empty set, never an endless loop.
+  if (pool.length === 0) return [];
   const order: unknown[] = [];
   while (order.length < o.count) {
     let round = shuffle(rng, pool);

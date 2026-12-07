@@ -122,7 +122,9 @@ export function mathWorksheet(kid: Kid, seed: number): Worksheet {
   let list = qs.map((q, i) => ({ q, strategy: strategies[i] }));
   // A mixed sheet groups each kind together, so same-size problems fill whole rows.
   if (m.strategy === 'mix') list = [...list].sort((x, y) => MIX_ORDER.indexOf(x.strategy) - MIX_ORDER.indexOf(y.strategy));
-  const items: MathItem[] = list.map(({ q, strategy }, i) => ({ kind: 'math', n: i + 1, q, strategy, size: strategy === 'blocks' && Math.max(q.a, q.b) >= 100 ? 'full' : MATH_SIZE[strategy] }));
+  // 5–6 digit stacked problems need a wider cell than the usual quarter.
+  const sizeOf = (q: MathQuestion, s: ViewStrategy): Size => (s === 'blocks' && Math.max(q.a, q.b) >= 100 ? 'full' : s === 'stack' && Math.max(q.a, q.b) >= 10000 ? 'third' : MATH_SIZE[s]);
+  const items: MathItem[] = list.map(({ q, strategy }, i) => ({ kind: 'math', n: i + 1, q, strategy, size: sizeOf(q, strategy) }));
   const strategy = strategyLabel(m);
   return {
     subject: 'math',

@@ -46,7 +46,13 @@
       "id": "impossible",
       "label": "Impossible",
       "digits": "4-digit · to 10,000",
-      "fits": "Grade 3"
+      "fits": "Grades 3 to 4"
+    },
+    {
+      "id": "super",
+      "label": "Super",
+      "digits": "5–6 digits · to 1,000,000",
+      "fits": "Grades 4 to 5"
     }
   ],
   "regroup": [
@@ -112,7 +118,8 @@
         "easy",
         "medium",
         "hard",
-        "impossible"
+        "impossible",
+        "super"
       ]
     },
     {
@@ -123,7 +130,8 @@
         "easy",
         "medium",
         "hard",
-        "impossible"
+        "impossible",
+        "super"
       ]
     },
     {
@@ -134,7 +142,8 @@
         "easy",
         "medium",
         "hard",
-        "impossible"
+        "impossible",
+        "super"
       ]
     }
   ],
@@ -167,6 +176,16 @@
     },
     "g3": {
       "level": "hard",
+      "regroup": "on",
+      "strategy": "stack"
+    },
+    "g4": {
+      "level": "impossible",
+      "regroup": "on",
+      "strategy": "stack"
+    },
+    "g5": {
+      "level": "super",
       "regroup": "on",
       "strategy": "stack"
     }
@@ -246,6 +265,36 @@
         "bond",
         "line",
         "blocks",
+        "stack",
+        "word",
+        "mix"
+      ],
+      "regroup": true
+    },
+    "g4": {
+      "levels": [
+        "medium",
+        "hard",
+        "impossible",
+        "super"
+      ],
+      "strategies": [
+        "line",
+        "blocks",
+        "stack",
+        "word",
+        "mix"
+      ],
+      "regroup": true
+    },
+    "g5": {
+      "levels": [
+        "hard",
+        "impossible",
+        "super"
+      ],
+      "strategies": [
+        "line",
         "stack",
         "word",
         "mix"

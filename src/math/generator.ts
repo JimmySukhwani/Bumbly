@@ -52,6 +52,8 @@ export function rangeFor(level: LevelId, op: Op, regroup: boolean): Range {
       return { aMin: 100, aMax: 999, bMin: 100, bMax: 999, max: 999 };
     case 'impossible':
       return { aMin: 1000, aMax: 9999, bMin: 1000, bMax: 9999, max: 9999 };
+    case 'super':
+      return { aMin: 10000, aMax: 999999, bMin: 1000, bMax: 999999, max: 999999 };
   }
 }
 
@@ -138,8 +140,8 @@ function plan(o: SetOptions, rng: Rng): Want[] {
   const sRegroups = shuffle(rng, regroups);
   const wants: Want[] = sOps.map((op, i) => ({ op, regroup: sRegroups[i] }));
 
-  // Hard and Impossible: some subtraction must break a ten across a zero.
-  if (o.level === 'hard' || o.level === 'impossible') {
+  // Hard, Impossible and Super: some subtraction must break a ten across a zero.
+  if (o.level === 'hard' || o.level === 'impossible' || o.level === 'super') {
     const slots = wants.filter((w) => w.op === '-' && w.regroup);
     const howMany = Math.min(slots.length, Math.max(1, Math.round(slots.length / 4)));
     shuffle(rng, slots)

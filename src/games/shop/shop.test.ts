@@ -20,7 +20,7 @@ import {
   type Piece,
 } from './rules';
 
-const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3'];
+const GRADES: GradeId[] = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
 
 const games = (g: GradeId, seeds = 80): Order[][] => Array.from({ length: seeds }, (_, s) => gameOrders(g, seededRng(s + 1)));
 

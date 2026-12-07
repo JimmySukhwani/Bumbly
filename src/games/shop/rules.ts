@@ -201,8 +201,8 @@ export function gameOrders(grade: GradeId, rng: Rng): Order[] {
   while (customers.length < ORDERS) customers.push(...shuffle(rng, CUSTOMERS));
   const used = new Set<string>();
   const out: Order[] = [];
-  // 3rd grade: two of the six (never the first) are "pick the change".
-  const changeAt = new Set(shuffle(rng, [1, 2, 3, 4, 5]).slice(0, 2));
+  // 3rd grade: two of the six (never the first) are "pick the change"; 4th grade three, 5th grade four.
+  const changeAt = new Set(shuffle(rng, [1, 2, 3, 4, 5]).slice(0, grade === 'g5' ? 4 : grade === 'g4' ? 3 : 2));
   for (let i = 0; i < ORDERS; i++) {
     const who = customers[i];
     switch (grade) {
@@ -224,7 +224,9 @@ export function gameOrders(grade: GradeId, rng: Rng): Order[] {
         break;
       }
       case 'g3':
-        out.push(changeAt.has(i) ? changeOrder(rng, who) : payOrder(rng, who, price(rng, i < 1 ? 100 : 120, 500), ['bill1', 'quarter', 'dime', 'nickel', 'penny'], false));
+      case 'g4':
+      case 'g5':
+        out.push(changeAt.has(i) ? changeOrder(rng, who) : payOrder(rng, who, price(rng, i < 1 ? 100 : grade === 'g3' ? 120 : 250, 500), ['bill1', 'quarter', 'dime', 'nickel', 'penny'], false));
         break;
     }
   }

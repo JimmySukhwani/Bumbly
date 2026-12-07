@@ -12,7 +12,7 @@ export function EnglishSetup({ settings: e, onChange }: Props) {
   return (
     <div className="settings-card">
       <ChoiceGroup id="e-grade" title="1. Grade">
-        <div className="row">
+        <div className="row wrap">
           {curriculum.grades.map((g) => (
             <Choice key={g.id} className="grow big fredoka" selected={e.grade === g.id} onSelect={() => onChange({ grade: g.id })}>
               {g.short}

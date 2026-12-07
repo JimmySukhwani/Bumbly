@@ -167,8 +167,9 @@ const skipCount =
   };
 
 /** "Pop the ones that equal 24": times facts. */
-const timesEquals: RuleMaker = (rng) => {
-  const products = [12, 16, 18, 20, 24, 30, 36];
+const timesEquals: RuleMaker = (rng) => timesOf(rng, [12, 16, 18, 20, 24, 30, 36]);
+const timesBig: RuleMaker = (rng) => timesOf(rng, [24, 36, 48, 54, 56, 63, 72]);
+function timesOf(rng: Rng, products: number[]): Rule {
   const t = products[randInt(rng, 0, products.length - 1)];
   const pairs: [number, number][] = [];
   for (let a = 2; a <= 10; a++) if (t % a === 0 && t / a <= 10) pairs.push([a, t / a]);
@@ -185,6 +186,65 @@ const timesEquals: RuleMaker = (rng) => {
         const b = randInt(r, 2, 9);
         if (a * b !== t) return expr(a, '×', b, false);
       }
+    },
+  };
+}
+
+/** "Pop the factors of 24" (4.PAR.3). */
+const factorsOf: RuleMaker = (rng) => {
+  const t = [12, 18, 20, 24, 30, 36, 48][randInt(rng, 0, 6)];
+  const fs: number[] = [];
+  for (let d = 1; d <= t; d++) if (t % d === 0) fs.push(d);
+  return {
+    id: `factor-${t}`,
+    text: `Pop the factors of ${t}`,
+    say: `Pop numbers that divide ${t} with nothing left over`,
+    yes: (r) => num(fs[randInt(r, 0, fs.length - 1)], true),
+    no: (r) => num(other(r, 2, t, (n) => t % n !== 0), false),
+  };
+};
+
+const isPrime = (n: number) => n > 1 && Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).every((d) => n % d !== 0);
+
+/** "Pop the prime numbers" (4.PAR.3). */
+const primes: RuleMaker = () => ({
+  id: 'prime-0',
+  text: 'Pop the prime numbers',
+  say: 'Pop the prime numbers: numbers with exactly two factors, 1 and itself',
+  yes: (r) => num(other(r, 2, 50, isPrime), true),
+  no: (r) => num(other(r, 4, 50, (n) => !isPrime(n)), false),
+});
+
+/** "Pop numbers that round to 600" (nearest hundred). */
+const roundsTo100: RuleMaker = (rng) => {
+  const t = randInt(rng, 2, 9) * 100;
+  return {
+    id: `round100-${t}`,
+    text: `Pop numbers that round to ${t}`,
+    say: `Pop numbers that round to ${t}, to the nearest hundred`,
+    yes: (r) => num(randInt(r, t - 50, t + 49), true),
+    no: (r) => num(other(r, Math.max(1, t - 250), t + 250, (n) => Math.round(n / 100) * 100 !== t), false),
+  };
+};
+
+/** "Pop decimals greater than 0.5" (4.NR.5, 5.NR.4). */
+const decimalsOver: RuleMaker = (rng) => {
+  const t = randInt(rng, 3, 7);
+  const dec = (r: Rng, lo: number, hi: number) => {
+    const n = randInt(r, lo, hi);
+    return n % 10 === 0 ? (n / 100).toFixed(1) : (n / 100).toFixed(2);
+  };
+  return {
+    id: `dec-${t}`,
+    text: `Pop decimals greater than 0.${t}`,
+    say: `Pop decimals greater than ${t} tenths`,
+    yes: (r) => {
+      const s = dec(r, t * 10 + 1, 99);
+      return { label: s, say: s, right: true };
+    },
+    no: (r) => {
+      const s = dec(r, 1, t * 10);
+      return { label: s, say: s, right: false };
     },
   };
 };
@@ -207,6 +267,8 @@ const RULES: Record<GradeId, RuleMaker[]> = {
   g1: [makes(10, 10), equals(5, 12, 18), placeDigit('tens'), bigger(50, 99)],
   g2: [even(10, 99), makes(20, 100, 10), skipCount([5, 10], 100), placeDigit('hundreds'), equals(8, 18, 20)],
   g3: [timesEquals, skipCount([3, 4, 6], 60), roundsTo, even(100, 999), makes(100, 100, 5)],
+  g4: [timesBig, factorsOf, primes, skipCount([6, 7, 8, 9], 90), roundsTo100],
+  g5: [decimalsOver, timesBig, factorsOf, primes, roundsTo100],
 };
 
 /** Three different rules for one game (math rules unless another set is given, such as Letter Bubbles). */
@@ -232,6 +294,8 @@ export const PACE: Record<GradeId, { riseMs: number; everyMs: number; maxOnScree
   g1: { riseMs: 9000, everyMs: 1100, maxOnScreen: 7, rightShare: 0.38, goal: 8 },
   g2: { riseMs: 8500, everyMs: 1000, maxOnScreen: 7, rightShare: 0.38, goal: 8 },
   g3: { riseMs: 8000, everyMs: 950, maxOnScreen: 8, rightShare: 0.36, goal: 8 },
+  g4: { riseMs: 7600, everyMs: 900, maxOnScreen: 8, rightShare: 0.35, goal: 9 },
+  g5: { riseMs: 7200, everyMs: 850, maxOnScreen: 8, rightShare: 0.35, goal: 9 },
 };
 
 /** The next bubble: right about `share` of the time, and never three wrong in a row. */
@@ -265,6 +329,14 @@ export function fits(rule: Rule, b: Bubble): boolean {
       return n % arg === 0;
     case 'round':
       return Math.round(n / 10) * 10 === arg;
+    case 'round100':
+      return Math.round(n / 100) * 100 === arg;
+    case 'factor':
+      return Number.isInteger(n) && n > 0 && arg % n === 0;
+    case 'prime':
+      return isPrime(n);
+    case 'dec':
+      return n > arg / 10;
     default:
       throw new Error(`unknown rule ${id}`);
   }
