@@ -10,6 +10,7 @@
   --english: #7a3dd1;
   --python: #0e7c86;
   --spelling: #b25e09;
+  --science: #2e7d32;
   --action: #ff9f43;
   --focus: #ff9f43;
   --radius-card: 28px;
@@ -37,6 +38,14 @@
   --panel: #10333a;
   --panel-label: #9fd8de;
   --panel-text: #d2eef1;
+}
+.theme-science {
+  --accent: var(--science);
+  /* Science sets use the Math topic screen; this paints it green. */
+  --math: var(--science);
+  --panel: #14341a;
+  --panel-label: #a8d8ac;
+  --panel-text: #d6eed8;
 }
 .theme-spelling {
   --accent: var(--spelling);
@@ -147,6 +156,9 @@ p {
 }
 .subject-spelling[aria-pressed='true'] {
   background: var(--spelling);
+}
+.subject-science[aria-pressed='true'] {
+  background: var(--science);
 }
 .curriculum-chip {
   font-size: 13px;
@@ -830,9 +842,14 @@ p {
   }
   .subject-switch {
     flex: 1;
+    min-width: 0;
   }
+  /* Five subjects share one row on a phone. */
   .subject-btn {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 14px;
   }
   .curriculum-chip {
     display: none;

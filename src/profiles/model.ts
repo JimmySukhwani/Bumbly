@@ -13,8 +13,10 @@ import {
   type StrategyId,
 } from '../curriculum';
 import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
+import { scienceFocusList, scienceTopicsForGrade } from '../science/registry';
 
-export type Subject = 'math' | 'english' | 'python' | 'spelling';
+export type Subject = 'math' | 'english' | 'python' | 'spelling' | 'science';
+export const SUBJECTS: readonly Subject[] = ['math', 'english', 'python', 'spelling', 'science'];
 
 export interface MathSettings {
   /** What to practice: "addsub" (the settings below) or a Phase 8 topic such as "time" */
@@ -37,6 +39,13 @@ export interface EnglishSettings {
   count: QuestionCount;
 }
 
+/** Science: a topic, a focus and how many (PLAN.md section 7b). */
+export interface ScienceSettings {
+  topic: string;
+  focus: string;
+  count: QuestionCount;
+}
+
 export interface Kid {
   id: string;
   name: string;
@@ -45,6 +54,7 @@ export interface Kid {
   subject: Subject;
   math: MathSettings;
   english: EnglishSettings;
+  science: ScienceSettings;
 }
 
 export interface AppData {
@@ -96,6 +106,18 @@ export function normalizeEnglish(
   const focus = list.find((f) => f.id === input?.focus)?.id ?? list[0].id;
   const count = isOneOf(input?.count, c.math.counts) ? input!.count! : 20;
   return { grade, skill, focus, count };
+}
+
+// ---------- Science helpers ----------
+
+/** Keeps Science settings valid for the grade: a topic the grade sees and a focus from its list. */
+export function normalizeScience(input: Partial<ScienceSettings> | undefined, grade: GradeId, c: Curriculum = defaultCurriculum): ScienceSettings {
+  const topics = scienceTopicsForGrade(grade, c);
+  const topic = topics.find((t) => t.id === input?.topic)?.id ?? topics[0]?.id ?? '';
+  const list = scienceFocusList(topic, grade, c);
+  const focus = list.find((f) => f.id === input?.focus)?.id ?? list[0]?.id ?? '';
+  const count = isOneOf(input?.count, c.math.counts) ? input!.count! : 10;
+  return { topic, focus, count };
 }
 
 // ---------- Math helpers ----------
@@ -220,6 +242,7 @@ export function makeKid(
     subject: 'math',
     math: defaultMath(grade, c),
     english: normalizeEnglish(undefined, grade, c),
+    science: normalizeScience(undefined, grade, c),
   };
 }
 
@@ -234,9 +257,11 @@ export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaul
     name: cleanName(k.name, `Kid ${index + 1}`),
     grade,
     color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
-    subject: k.subject === 'english' || k.subject === 'python' || k.subject === 'spelling' ? k.subject : 'math',
+    subject: isOneOf(k.subject, SUBJECTS) ? k.subject! : 'math',
     math: normalizeMath(k.math, grade, c),
     english: normalizeEnglish(k.english, grade, c),
+    // Kids saved before Science existed get it at its first topic.
+    science: normalizeScience(k.science, grade, c),
   };
 }
 
@@ -272,6 +297,7 @@ export function changeGrade(kid: Kid, grade: GradeId, c: Curriculum = defaultCur
     grade,
     math: normalizeMath({ ...kid.math, level: d.level, regroup: d.regroup, strategy: d.strategy }, grade, c),
     english: normalizeEnglish({ ...kid.english, grade }, grade, c),
+    science: normalizeScience(kid.science, grade, c),
   };
 }
 

@@ -6,11 +6,13 @@ import {
   makeKid,
   normalizeEnglish,
   normalizeMath,
+  normalizeScience,
   type AppData,
   type EnglishSettings,
   type Kid,
   type KidColorId,
   type MathSettings,
+  type ScienceSettings,
   type Subject,
 } from './model';
 
@@ -19,6 +21,7 @@ export type Action =
   | { type: 'setSubject'; subject: Subject }
   | { type: 'updateMath'; patch: Partial<MathSettings> }
   | { type: 'updateEnglish'; patch: Partial<EnglishSettings> }
+  | { type: 'updateScience'; patch: Partial<ScienceSettings> }
   | { type: 'addKid'; name: string; grade: GradeId; color: KidColorId; id?: string }
   | { type: 'editKid'; id: string; name: string; grade: GradeId; color: KidColorId }
   | { type: 'removeKid'; id: string };
@@ -54,6 +57,14 @@ export function reducer(data: AppData, action: Action): AppData {
         // A new grade or skill starts at the first focus of its list.
         if (action.patch.grade || action.patch.skill) next.focus = '';
         return { ...k, english: normalizeEnglish(next, k.grade) };
+      });
+
+    case 'updateScience':
+      return updateActive(data, (k) => {
+        const next = { ...k.science, ...action.patch };
+        // A new topic starts at the first focus of its list.
+        if (action.patch.topic && action.patch.topic !== k.science.topic && !action.patch.focus) next.focus = '';
+        return { ...k, science: normalizeScience(next, k.grade) };
       });
 
     case 'addKid': {

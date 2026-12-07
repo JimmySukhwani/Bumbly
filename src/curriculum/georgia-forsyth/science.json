@@ -1,0 +1,494 @@
+{
+  "topics": [
+    {
+      "id": "senses",
+      "label": "My senses",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-senses",
+            "label": "Which body part?",
+            "std": "CD-SC3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sky",
+      "label": "Sky and space",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-daynight",
+            "label": "Day or night",
+            "std": "CD-SC2"
+          }
+        ],
+        "k": [
+          {
+            "id": "sci-sky-k",
+            "label": "Day sky and night sky",
+            "std": "SKE1"
+          }
+        ],
+        "g2": [
+          {
+            "id": "sci-stars",
+            "label": "Stars and the sun",
+            "std": "S2E1"
+          },
+          {
+            "id": "sci-shadows2",
+            "label": "Shadows through the day",
+            "std": "S2E2"
+          },
+          {
+            "id": "sci-moon",
+            "label": "Moon shapes",
+            "std": "S2E2"
+          }
+        ],
+        "g4": [
+          {
+            "id": "sci-planets",
+            "label": "Stars and planets",
+            "std": "S4E1"
+          },
+          {
+            "id": "sci-earth-moon",
+            "label": "Day, year and seasons",
+            "std": "S4E2"
+          },
+          {
+            "id": "sci-phases",
+            "label": "Moon phases",
+            "std": "S4E2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "weather",
+      "label": "Weather and water",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-wear",
+            "label": "What to wear",
+            "std": "CD-SC2"
+          }
+        ],
+        "g1": [
+          {
+            "id": "sci-weather-tools",
+            "label": "Weather tools",
+            "std": "S1E1"
+          },
+          {
+            "id": "sci-precip",
+            "label": "Rain, snow, sleet, hail",
+            "std": "S1E1"
+          },
+          {
+            "id": "sci-seasons",
+            "label": "Seasons",
+            "std": "S1E1"
+          }
+        ],
+        "g4": [
+          {
+            "id": "sci-watercycle",
+            "label": "Water cycle",
+            "std": "S4E3"
+          },
+          {
+            "id": "sci-weather4",
+            "label": "Weather tools",
+            "std": "S4E4"
+          },
+          {
+            "id": "sci-fronts",
+            "label": "Fronts and clouds",
+            "std": "S4E4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth",
+      "label": "Rocks, soil and land",
+      "focus": {
+        "k": [
+          {
+            "id": "sci-earth-k",
+            "label": "Rocks, soil, water and air",
+            "std": "SKE2"
+          }
+        ],
+        "g2": [
+          {
+            "id": "sci-land",
+            "label": "What changes the land",
+            "std": "S2E3"
+          }
+        ],
+        "g3": [
+          {
+            "id": "sci-rocks",
+            "label": "Testing rocks",
+            "std": "S3E1"
+          },
+          {
+            "id": "sci-soil",
+            "label": "Sand, clay and loam",
+            "std": "S3E1"
+          },
+          {
+            "id": "sci-fossils",
+            "label": "Fossils",
+            "std": "S3E2"
+          }
+        ],
+        "g5": [
+          {
+            "id": "sci-landforms",
+            "label": "Landforms",
+            "std": "S5E1"
+          },
+          {
+            "id": "sci-weathering",
+            "label": "Weathering, erosion, deposition",
+            "std": "S5E1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "matter",
+      "label": "Matter and materials",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-sinkfloat",
+            "label": "Sink or float",
+            "std": "CD-SC4"
+          }
+        ],
+        "k": [
+          {
+            "id": "sci-materials",
+            "label": "What it's made of",
+            "std": "SKP1"
+          },
+          {
+            "id": "sci-feel",
+            "label": "How it looks and feels",
+            "std": "SKP1"
+          },
+          {
+            "id": "sci-sinkfloat",
+            "label": "Sink or float",
+            "std": "SKP1"
+          }
+        ],
+        "g2": [
+          {
+            "id": "sci-properties",
+            "label": "Sort by properties",
+            "std": "S2P1"
+          },
+          {
+            "id": "sci-states",
+            "label": "Solid, liquid or gas",
+            "std": "S2P1"
+          },
+          {
+            "id": "sci-heatcool",
+            "label": "Heating and cooling",
+            "std": "S2P1"
+          }
+        ],
+        "g5": [
+          {
+            "id": "sci-changes",
+            "label": "Physical or chemical change",
+            "std": "S5P1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forces",
+      "label": "Forces and motion",
+      "focus": {
+        "k": [
+          {
+            "id": "sci-pushpull",
+            "label": "Push or pull",
+            "std": "SKP2"
+          },
+          {
+            "id": "sci-motion",
+            "label": "How it moves",
+            "std": "SKP2"
+          }
+        ],
+        "g2": [
+          {
+            "id": "sci-forces2",
+            "label": "Speed and direction",
+            "std": "S2P2"
+          }
+        ],
+        "g4": [
+          {
+            "id": "sci-gravity",
+            "label": "Forces and gravity",
+            "std": "S4P3"
+          },
+          {
+            "id": "sci-machines",
+            "label": "Simple machines",
+            "std": "S4P3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-sound",
+      "label": "Light and sound",
+      "focus": {
+        "g1": [
+          {
+            "id": "sci-light",
+            "label": "Light sources",
+            "std": "S1P1"
+          },
+          {
+            "id": "sci-shadows1",
+            "label": "Light and shadows",
+            "std": "S1P1"
+          },
+          {
+            "id": "sci-sound",
+            "label": "Sound and vibration",
+            "std": "S1P1"
+          }
+        ],
+        "g4": [
+          {
+            "id": "sci-see-through",
+            "label": "Transparent, translucent, opaque",
+            "std": "S4P1"
+          },
+          {
+            "id": "sci-reflect",
+            "label": "Reflection and refraction",
+            "std": "S4P1"
+          },
+          {
+            "id": "sci-pitch",
+            "label": "Pitch and vibration",
+            "std": "S4P2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "energy",
+      "label": "Heat and electricity",
+      "focus": {
+        "g3": [
+          {
+            "id": "sci-heat",
+            "label": "Heat and sunlight",
+            "std": "S3P1"
+          }
+        ],
+        "g5": [
+          {
+            "id": "sci-circuits",
+            "label": "Circuits",
+            "std": "S5P2"
+          },
+          {
+            "id": "sci-conductors",
+            "label": "Conductors and insulators",
+            "std": "S5P2"
+          },
+          {
+            "id": "sci-static",
+            "label": "Static electricity",
+            "std": "S5P2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magnets",
+      "label": "Magnets",
+      "focus": {
+        "g1": [
+          {
+            "id": "sci-magnetic",
+            "label": "Magnetic or not",
+            "std": "S1P2"
+          },
+          {
+            "id": "sci-poles",
+            "label": "Pull together or push apart",
+            "std": "S1P2"
+          }
+        ],
+        "g5": [
+          {
+            "id": "sci-electromagnets",
+            "label": "Magnets and electromagnets",
+            "std": "S5P3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "living",
+      "label": "Living things",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-living-p",
+            "label": "Living or not living",
+            "std": "CD-SC3"
+          }
+        ],
+        "k": [
+          {
+            "id": "sci-living-k",
+            "label": "Living or not living",
+            "std": "SKL1"
+          },
+          {
+            "id": "sci-plant-animal",
+            "label": "Plant or animal",
+            "std": "SKL2"
+          },
+          {
+            "id": "sci-animal-move",
+            "label": "How animals move",
+            "std": "SKL2"
+          },
+          {
+            "id": "sci-babies",
+            "label": "Babies and parents",
+            "std": "SKL2"
+          }
+        ],
+        "g1": [
+          {
+            "id": "sci-needs",
+            "label": "What plants and animals need",
+            "std": "S1L1"
+          },
+          {
+            "id": "sci-plant-parts",
+            "label": "Parts of a plant",
+            "std": "S1L1"
+          }
+        ],
+        "g2": [
+          {
+            "id": "sci-cycles",
+            "label": "Life cycles",
+            "std": "S2L1"
+          },
+          {
+            "id": "sci-seeds",
+            "label": "Seeds and pollination",
+            "std": "S2L1"
+          }
+        ],
+        "g5": [
+          {
+            "id": "sci-vertebrates",
+            "label": "Vertebrates and invertebrates",
+            "std": "S5L1"
+          },
+          {
+            "id": "sci-groups",
+            "label": "Animal and plant groups",
+            "std": "S5L1"
+          },
+          {
+            "id": "sci-traits",
+            "label": "Inherited or learned",
+            "std": "S5L2"
+          },
+          {
+            "id": "sci-cells",
+            "label": "Plant and animal cells",
+            "std": "S5L3"
+          },
+          {
+            "id": "sci-microbes",
+            "label": "Helpful and harmful microbes",
+            "std": "S5L4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "habitats",
+      "label": "Habitats and ecosystems",
+      "focus": {
+        "g3": [
+          {
+            "id": "sci-regions",
+            "label": "Georgia's regions",
+            "std": "S3L1"
+          },
+          {
+            "id": "sci-adapt",
+            "label": "Adaptations",
+            "std": "S3L1"
+          }
+        ],
+        "g4": [
+          {
+            "id": "sci-roles",
+            "label": "Producers, consumers, decomposers",
+            "std": "S4L1"
+          },
+          {
+            "id": "sci-foodweb",
+            "label": "Food chains and webs",
+            "std": "S4L1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "care",
+      "label": "Caring for Earth",
+      "focus": {
+        "prek": [
+          {
+            "id": "sci-care",
+            "label": "Good for Earth?",
+            "std": "CD-SC5"
+          }
+        ],
+        "g3": [
+          {
+            "id": "sci-pollution",
+            "label": "Pollution",
+            "std": "S3L2"
+          },
+          {
+            "id": "sci-conserve",
+            "label": "Conservation and recycling",
+            "std": "S3L2"
+          }
+        ]
+      }
+    }
+  ]
+}

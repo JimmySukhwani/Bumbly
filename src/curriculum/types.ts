@@ -79,6 +79,18 @@ export interface EnglishCurriculum {
   skills: EnglishSkill[];
 }
 
+/** A Science topic (sky, weather, living things…). A grade with no focus list does not see it. PLAN.md section 7b. */
+export interface ScienceTopic {
+  id: string;
+  label: string;
+  /** Focus lists by grade, in the order taught. std: the Georgia standard ("SKP1", "CD-SC4"). */
+  focus: Partial<Record<GradeId, (Focus & { std: string })[]>>;
+}
+
+export interface ScienceCurriculum {
+  topics: ScienceTopic[];
+}
+
 export interface Curriculum {
   id: string;
   /** Shown in the header chip */
@@ -86,4 +98,5 @@ export interface Curriculum {
   grades: Grade[];
   math: MathCurriculum;
   english: EnglishCurriculum;
+  science: ScienceCurriculum;
 }

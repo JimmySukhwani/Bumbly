@@ -8,7 +8,7 @@ import type { EnglishQuestion, Passage } from '../english/types';
 import { formatNumber, generateSet, type MathQuestion } from '../math/generator';
 import { strategyLabel, type Kid } from '../profiles/model';
 import { assignStrategies, type ViewStrategy } from '../practice/session';
-import { englishTopic, mathTopic } from '../progress/labels';
+import { englishTopic, mathTopic, scienceTopic } from '../progress/labels';
 import { ADD_SUB, generateTopicSet } from '../topics/registry';
 import type { TopicQuestion, VisualKind } from '../topics/types';
 
@@ -46,7 +46,7 @@ export interface TopicItem {
 export type Item = MathItem | EnglishItem | TopicItem;
 
 export interface Worksheet {
-  subject: 'math' | 'english';
+  subject: 'math' | 'english' | 'science';
   /** "Addition · Medium" */
   title: string;
   /** "Grade 2 · Stacking" */
@@ -185,15 +185,16 @@ function topicSize(q: TopicQuestion): Size {
 }
 
 export function topicWorksheet(kid: Kid, seed: number): Worksheet {
-  const m = kid.math;
+  const science = kid.subject === 'science';
+  const m = science ? kid.science : kid.math;
   // On paper the same question twice looks like a mistake, so no repeats.
   const qs = generateTopicSet({ focus: m.focus, count: m.count, seed, repeats: false });
   // Same-size questions sit together, so half-width ones fill whole rows.
   const ordered = [...qs.filter((q) => topicSize(q) === 'half'), ...qs.filter((q) => topicSize(q) === 'full')];
   const items: TopicItem[] = ordered.map((q, i) => ({ kind: 'topic', n: i + 1, q, size: topicSize(q) }));
-  const t = mathTopic(m, kid.grade);
+  const t = science ? scienceTopic(kid.science, kid.grade) : mathTopic(kid.math, kid.grade);
   return {
-    subject: 'math',
+    subject: science ? 'science' : 'math',
     title: t.label,
     detail: gradeName(kid.grade),
     items,
@@ -203,6 +204,7 @@ export function topicWorksheet(kid: Kid, seed: number): Worksheet {
 }
 
 export function makeWorksheet(kid: Kid, seed: number): Worksheet {
+  if (kid.subject === 'science') return topicWorksheet(kid, seed);
   if (kid.subject === 'math') return kid.math.topic && kid.math.topic !== ADD_SUB ? topicWorksheet(kid, seed) : mathWorksheet(kid, seed);
   return englishWorksheet(kid, seed);
 }

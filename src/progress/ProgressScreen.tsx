@@ -7,7 +7,7 @@ import type { History, SetRecord } from './history';
 import { ago, kidStats, nextStep, type DayStats, type SubjectFilter, type TopicStats, type WeekStats } from './stats';
 import './progress.css';
 
-const SUBJECT_NAME = { math: 'Math', english: 'English', python: 'Python', spelling: 'Spelling' } as const;
+const SUBJECT_NAME = { math: 'Math', english: 'English', python: 'Python', spelling: 'Spelling', science: 'Science' } as const;
 
 interface Props {
   kids: Kid[];
@@ -48,7 +48,7 @@ export function ProgressScreen({ kids, initialKidId, history, onClear, onBack }:
       </header>
 
       <div className="pg-filters" role="group" aria-label="Subject">
-        {(['all', 'math', 'english', 'python', 'spelling'] as const).map((s) => (
+        {(['all', 'math', 'english', 'science', 'python', 'spelling'] as const).map((s) => (
           <button key={s} type="button" className={`pg-filter pg-${s}`} aria-pressed={subject === s} onClick={() => setSubject(s)}>
             {s === 'all' ? 'All' : SUBJECT_NAME[s]}
           </button>

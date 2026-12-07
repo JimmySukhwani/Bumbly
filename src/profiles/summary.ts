@@ -3,7 +3,7 @@ import { generateTopicSet } from '../topics/registry';
 import { answerOf } from '../topics/session';
 import { englishReady, generateEnglishSet, sayText } from '../english/generator';
 import { formatNumber, generateSet } from '../math/generator';
-import { focusList, pickedStrategies, strategyLabel, type EnglishSettings, type MathSettings } from './model';
+import { focusList, pickedStrategies, strategyLabel, type EnglishSettings, type MathSettings, type ScienceSettings } from './model';
 
 export interface SetSummary {
   title: string;
@@ -36,6 +36,13 @@ export function topicSummary(m: MathSettings, grade: GradeId, c: Curriculum = de
   const f = t?.focus?.[grade]?.find((x) => x.id === m.focus);
   const g = c.grades.find((x) => x.id === grade);
   return { title: `${m.count} questions · ${t?.label ?? m.topic}`, detail: `${f?.label ?? m.focus} · ${g?.name ?? grade}` };
+}
+
+export function scienceSummary(s: ScienceSettings, grade: GradeId, c: Curriculum = defaultCurriculum): SetSummary {
+  const t = c.science.topics.find((x) => x.id === s.topic);
+  const f = t?.focus[grade]?.find((x) => x.id === s.focus);
+  const g = c.grades.find((x) => x.id === grade);
+  return { title: `${s.count} questions · ${t?.label ?? s.topic}`, detail: `${f?.label ?? s.focus} · ${g?.name ?? grade}` };
 }
 
 /** One real question from a topic focus, with its answer. */

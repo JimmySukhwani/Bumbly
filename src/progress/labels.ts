@@ -1,5 +1,5 @@
 import { curriculum, type GradeId } from '../curriculum';
-import type { EnglishSettings, MathSettings } from '../profiles/model';
+import type { EnglishSettings, MathSettings, ScienceSettings } from '../profiles/model';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -18,4 +18,10 @@ export function englishTopic(e: EnglishSettings) {
   const skill = curriculum.english.skills.find((s) => s.id === e.skill);
   const focus = skill?.focus[e.grade]?.find((f) => f.id === e.focus);
   return { grade: e.grade, topic: `${e.skill}:${e.focus}`, label: `${skill?.label ?? e.skill} · ${focus?.label ?? e.focus}` };
+}
+
+export function scienceTopic(s: ScienceSettings, grade: GradeId) {
+  const t = curriculum.science.topics.find((x) => x.id === s.topic);
+  const f = t?.focus[grade]?.find((x) => x.id === s.focus);
+  return { grade, topic: `science:${s.focus}`, label: `${t?.label ?? s.topic} · ${f?.label ?? s.focus}` };
 }

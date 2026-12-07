@@ -6,6 +6,7 @@ import { GridView, PolygonView, RectView } from './c';
 import { LinePlotView, LShapeView, TallyView, TapeView } from './d';
 import { AngleView, AreaModelView, CoordsView, PrismView, PvChartView } from './e';
 import { ArrayView, ClockView, EqualGroupsView, NumberLineView, ObjectsView, PartsView, SceneView, SequenceView, TenFramesView } from './core';
+import { SciView } from '../../science/ui/SciView';
 import './visuals.css';
 
 /** small: inside an answer button or a worksheet choice. */
@@ -73,5 +74,7 @@ export function VisualView({ v, small }: { v: Visual; small?: boolean }) {
       return <CoordsView v={v} small={small} />;
     case 'prism':
       return <PrismView v={v} small={small} />;
+    case 'sci':
+      return <SciView d={v.sci} small={small} />;
   }
 }

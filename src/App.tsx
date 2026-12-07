@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ComingSoon } from './components/ComingSoon';
 import { EnglishSetup } from './components/EnglishSetup';
+import { ScienceSetup } from './components/ScienceSetup';
 import { Header } from './components/Header';
 import { VoiceDialog } from './components/VoiceDialog';
 import { GameDialog } from './components/GameDialog';
@@ -23,7 +24,7 @@ import { PracticeScreen } from './practice/ui/PracticeScreen';
 import { ADD_SUB } from './topics/registry';
 import { TopicPractice } from './topics/ui/TopicPractice';
 import { buildRecord, type SetOutcome } from './progress/history';
-import { englishTopic, mathTopic } from './progress/labels';
+import { englishTopic, mathTopic, scienceTopic } from './progress/labels';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { useHistory } from './progress/useHistory';
 import { WorksheetScreen } from './worksheet/WorksheetScreen';
@@ -58,7 +59,8 @@ export default function App() {
   const [lessonId, setLessonId] = useState('bee-1');
   const sp = useSpelling();
   const [spellTask, setSpellTask] = useState<SpellTask>({ kind: 'lesson', nodeId: 'first-1', due: [] });
-  const topicNow = () => (subject === 'math' ? mathTopic(kid.math, kid.grade) : englishTopic(kid.english));
+  const topicNow = () =>
+    subject === 'math' ? mathTopic(kid.math, kid.grade) : subject === 'science' ? scienceTopic(kid.science, kid.grade) : englishTopic(kid.english);
   const onSetDone = (o: SetOutcome) => {
     record(buildRecord({ ...o, ...topicNow(), kidId: kid.id, subject, endedAt: Date.now() }));
   };
@@ -171,6 +173,21 @@ export default function App() {
     );
   }
 
+  if (screen === 'practice' && subject === 'science' && kid.science.focus) {
+    return (
+      <div className="app theme-science practice-app">
+        <TopicPractice
+          focus={kid.science.focus}
+          count={kid.science.count}
+          autoRead={kid.grade === 'prek' || kid.grade === 'k'}
+          onSetDone={onSetDone}
+          onRate={onRate}
+          onExit={() => setScreen('setup')}
+        />
+      </div>
+    );
+  }
+
   if (screen === 'practice' && subject === 'math') {
     return (
       <div className="app theme-math practice-app">
@@ -187,7 +204,7 @@ export default function App() {
     );
   }
 
-  if (screen === 'worksheet' && (subject === 'math' || englishReady(kid.english))) {
+  if (screen === 'worksheet' && (subject === 'math' || (subject === 'science' && kid.science.focus) || (subject === 'english' && englishReady(kid.english)))) {
     return (
       <div className={`app theme-${subject} theme-worksheet`}>
         <WorksheetScreen kid={kid} onBack={() => setScreen('setup')} />
@@ -263,15 +280,17 @@ export default function App() {
       <main className="main">
         {subject === 'math' ? (
           <MathSetup settings={kid.math} grade={kid.grade} onChange={(patch) => dispatch({ type: 'updateMath', patch })} />
+        ) : subject === 'science' ? (
+          <ScienceSetup settings={kid.science} grade={kid.grade} onChange={(patch) => dispatch({ type: 'updateScience', patch })} />
         ) : (
           <EnglishSetup settings={kid.english} onChange={(patch) => dispatch({ type: 'updateEnglish', patch })} />
         )}
         <SetPanel kid={kid} onPractice={() => {
             // Inside the tap, so sound can play on iPhone and iPad.
             if (subject === 'english') unlockAudio();
-            else if (kid.math.topic !== ADD_SUB) primeSpeech();
+            else if (subject === 'science' || kid.math.topic !== ADD_SUB) primeSpeech();
             setScreen('practice');
-          }} onWorksheet={() => setScreen('worksheet')} onGame={() => {
+          }} onWorksheet={() => setScreen('worksheet')} onGame={subject === 'science' ? undefined : () => {
             primeSpeech();
             setPickingGame(true);
           }} />

@@ -22,6 +22,7 @@ import { makers as skip } from './makers/skip';
 import { makers as stories } from './makers/stories';
 import { makers as time } from './makers/time';
 import { makers as upper } from './makers/upper';
+import { SCIENCE_MAKERS } from '../science/registry';
 
 /** Makes one random question for a focus. Must be pure for a given rng. */
 export type Maker = (rng: Rng) => TopicQuestion;
@@ -48,6 +49,8 @@ export const MAKERS: Record<string, Maker> = {
   ...stories,
   ...gaps,
   ...upper,
+  // Science focuses (src/science): same question shapes, so the same screens.
+  ...SCIENCE_MAKERS,
 };
 
 /** Focus list for a topic in a grade, keeping only focuses that have a maker. */

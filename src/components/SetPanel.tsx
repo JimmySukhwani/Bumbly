@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Kid } from '../profiles/model';
-import { englishExample, englishSummary, mathExample, mathSummary, topicExample, topicSummary } from '../profiles/summary';
+import { englishExample, englishSummary, mathExample, mathSummary, scienceSummary, topicExample, topicSummary } from '../profiles/summary';
 import { ADD_SUB } from '../topics/registry';
 import { FracText } from '../topics/visuals/core';
 import { VisualView } from '../topics/visuals/VisualView';
@@ -17,8 +17,16 @@ interface Props {
 /** The dark "Your set" panel: a summary, an example and the two start buttons. */
 export function SetPanel({ kid, onPractice, onWorksheet, onGame }: Props) {
   const isMath = kid.subject === 'math';
-  const isTopic = isMath && kid.math.topic !== ADD_SUB;
-  const summary = isTopic ? topicSummary(kid.math, kid.grade) : isMath ? mathSummary(kid.math) : englishSummary(kid.english);
+  const isScience = kid.subject === 'science';
+  // Science sets are topic sets too (same questions, screen and worksheet).
+  const isTopic = isScience || (isMath && kid.math.topic !== ADD_SUB);
+  const summary = isScience
+    ? scienceSummary(kid.science, kid.grade)
+    : isTopic
+      ? topicSummary(kid.math, kid.grade)
+      : isMath
+        ? mathSummary(kid.math)
+        : englishSummary(kid.english);
   return (
     <aside className="set-panel" aria-labelledby="set-title">
       <div className="set-label">Your set</div>
@@ -29,7 +37,7 @@ export function SetPanel({ kid, onPractice, onWorksheet, onGame }: Props) {
 
       <div className="example">
         <div className="example-label">Example question</div>
-        {isTopic ? <TopicExample kid={kid} /> : isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
+        {isTopic ? <TopicExample focus={isScience ? kid.science.focus : kid.math.focus} /> : isMath ? <MathExample kid={kid} /> : <EnglishExample kid={kid} />}
       </div>
 
       {(!isMath || isTopic) && (
@@ -98,9 +106,9 @@ function EnglishExample({ kid }: { kid: Kid }) {
   );
 }
 
-function TopicExample({ kid }: { kid: Kid }) {
+function TopicExample({ focus }: { focus: string }) {
   const [seed, setSeed] = useState(1);
-  const ex = topicExample(kid.math.focus, seed);
+  const ex = topicExample(focus, seed);
   if (!ex) return <div className="english-example-soon">Practice for this one is coming soon.</div>;
   return (
     <>

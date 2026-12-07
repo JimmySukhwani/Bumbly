@@ -2,6 +2,8 @@
 // shapes, fractions and the rest. Every topic makes questions in these two shapes,
 // so one practice screen and one worksheet layout serve them all.
 
+import type { Diagram } from '../science/types';
+
 export type CoinId = 'penny' | 'nickel' | 'dime' | 'quarter';
 
 export type ShapeId =
@@ -109,7 +111,10 @@ export type Visual =
   /** A first-quadrant coordinate grid from 0 to max with labelled points. */
   | { kind: 'coords'; max: number; points: { x: number; y: number; label: string }[] }
   /** A box (rectangular prism) l × w × h; cubes draws the unit cubes; labels shows the edge lengths. */
-  | { kind: 'prism'; l: number; w: number; h: number; cubes: boolean; labels: boolean; unit?: string };
+  | { kind: 'prism'; l: number; w: number; h: number; cubes: boolean; labels: boolean; unit?: string }
+  // ---- Science (src/science/ui/SciView.tsx) ----
+  /** A Science diagram: plant parts, moon shapes, shadows, magnets, life cycles… */
+  | { kind: 'sci'; sci: Diagram };
 
 export type VisualKind = Visual['kind'];
 

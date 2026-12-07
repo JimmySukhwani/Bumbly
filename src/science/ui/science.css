@@ -1,0 +1,14 @@
+/* Science pictures (src/science/ui/SciView.tsx) */
+.sci-svg {
+  margin: 0 auto;
+}
+.sci-svg.sci-wide {
+  width: 100%;
+  max-width: 560px;
+}
+.sci-svg.small {
+  max-width: 120px;
+}
+.sci-svg.sci-wide.small {
+  max-width: 260px;
+}

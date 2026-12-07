@@ -3,7 +3,8 @@
 A web app for practicing **Math and English** at home, from Pre-K through 3rd grade.
 It works on a computer, a phone and an iPad.
 v1 follows the curriculum of **Johns Creek Elementary (Forsyth County Schools, Georgia)**.
-A curriculum picker for other schools and states comes later (section 9).
+Other US states come later (section 12e).
+**Sharing, hosting, sync, app stores and marketing: section 12 (approved 2026-12-07).**
 
 Mockups: https://claude.ai/artifact/AK9HwBp9y7L7TgZKNqm6nU (two pages: Math and English)
 
@@ -183,9 +184,9 @@ Grammar, vocabulary and word study come from question banks (`src/english/data/u
 
 ## 6. Tech (recommended)
 
-**Vite + React + TypeScript, set up as an installable web app (PWA), hosted free on Netlify.**
+**Vite + React + TypeScript, set up as an installable web app (PWA), hosted free.** (Decided 2026-12-07: Cloudflare Pages instead of Netlify, section 12b.)
 
-- No accounts in v1. Settings and scores are saved on each device.
+- No accounts in v1. Settings and scores are saved on each device. (Decided 2026-12-07: sync with a family code comes in Stage 3, section 12c.)
 - Question generators are plain functions with unit tests.
 - "Read to me" uses the browser's built-in speech. Letter sounds (/b/) use short recorded clips, because built-in speech says letter names, not sounds.
 - Curriculum is stored as data files (`curriculum/georgia-forsyth/*.json`): grades → skills → focus lists → question generators. A new state or school becomes a new data folder, not new code.
@@ -221,7 +222,9 @@ Grammar, vocabulary and word study come from question banks (`src/english/data/u
 | 10B. Grades 4 and 5, part B: math topics ✅ done | New topics: Factors & multiples, Decimals, Expressions & patterns (in-out tables, expressions with ( ), two patterns, coordinate grid), Angles (acute/right/obtuse, protractor, adding angles), Volume (unit cubes, l × w × h). Extended: place value to the hundred thousands with a place value chart, powers of 10, compare and round big numbers, multiply with the area model (4×1, 2×2, 3×2), divide with remainders and by 2-digit numbers, fractions (equivalent, compare, add and subtract like and unlike, mixed numbers, fraction × whole, fractions and division), metric and customary conversions, elapsed time, dot plots, lines and rays, classify shapes, area and perimeter. New pictures: place value chart, area model, protractor, coordinate grid, box of unit cubes | 2 sessions |
 | 10C. Grades 4 and 5, part C: English ✅ done | Own grade 4 and 5 focus lists (section 4a): Greek and Latin roots, affixes, commonly confused words, 20 new reading passages (theme, summarize, point of view, text structure, inference; firsthand and secondhand accounts, quote the evidence), 11 grammar focuses, 6 vocabulary focuses; 264 fresh bank questions | 2 sessions |
 | 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 ✅ done | Spelling levels 13 -tion and -sion, 14 -le/-el/-al, 15 Greek and Latin roots, 16 y to i and f to ves (about 110 more words). Python levels 10 Keep going (while loops), 11 Talking text (f-strings), 12 Dictionaries; the Python runner learned f-strings and dictionaries. Homophones in context were left out of Spelling: the path shows no sentence, so they belong in English (Commonly confused words) | 1 session |
-| 7. Install on iPad + deploy (deferred) | A link both kids can use. Waits until home testing is done (section 8, decision 4) | 1 session |
+| 11A. Science, part 1: the subject, Pre-K to 2nd ✅ done | A **Science** tab (section 7b): topics and focuses by Georgia science standard, picture and word questions, sorting, true or false, labelled diagrams; practice, worksheets and Progress | 1 session |
+| 11B. Science, part 2: 3rd to 5th | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
+| 7. Install on iPad + deploy (approved 2026-12-07, next to build) | A link to share, and Bumbly on the iPad home screen. Now Stage 1 of the sharing roadmap; the later stages (sync, other states, app stores) are in section 12 | About 1.5 sessions |
 
 ### 7a. Spelling Bee path ✅ built
 
@@ -302,6 +305,61 @@ Part 1 alone is playable for both kids.
 - Bee ranks by full honeycomb cells: 🥚 Egg 0, 🐛 Larva 3, 🐝 Busy Bee 10, 🌼 Worker Bee 25, 🍯 Honey Maker 50, 👑 Queen Bee 100. The rank shows on the map (tap it for the honeycomb and the rank ladder) and a lesson's end card says when a new rank is reached.
 
 
+### 7b. Science (a fifth subject)
+
+Agreed with the parent on 2026-12-07.
+
+**The idea:** a **Science** tab next to Math, English, Python and Spelling, for every grade from Pre-K to 5th. It works like the Math topics, not like a map: pick a topic, then a focus, then 10, 20, 30 or 40 questions, then **Practice on screen** or **Make worksheet (PDF)**. Science topics stand on their own (magnets do not need weather first), so a map would only get in the way. It uses the Math topic practice screen, worksheet, answer key, read-aloud and Progress page.
+
+**Standards:** Georgia Standards of Excellence for Science (2016, still current in 2026; checked against Common Planner copies of the K–5 standards) and GELDS for Pre-K (CD-SC2 earth and sky, CD-SC3 living things, CD-SC4 physical science, CD-SC5 caring for the environment). Forsyth County's science page points to the same standards; nothing from STEMscopes, Kide Science or any other program is used.
+
+**Question types (all tap, no typing):**
+
+| Type | Example | Grades |
+|---|---|---|
+| Pick the picture | "Which one is living?" 🐶 🪨 🚗 | Pre-K up |
+| Sort into one of two or three bins | "A paper clip: magnetic or not magnetic?" | Pre-K up |
+| True or false (Yes / No for Pre-K and K) | "The sun is a star." | K up |
+| Pick the word | "Ice melting turns a solid into a …" | 1st up |
+| Label a diagram (original SVG, one part marked) | Plant parts, moon shapes, shadows, magnets, life cycles; later the water cycle, circuits and cells | 1st up |
+| What comes next | Life cycles, seasons, moon shapes | 1st up |
+
+Pre-K and K hear every question read aloud and answer with pictures. Every question has a hint after two misses and the answer after three, like Math.
+
+**Topics and focuses by grade (standard in brackets):**
+
+| Grade | Focuses |
+|---|---|
+| Pre-K | My five senses · Living or not living · Day or night · What to wear for the weather · Sink or float · Caring for Earth |
+| K | Day sky and night sky (SKE1) · Rocks, soil, water and air (SKE2) · What it's made of: clay, cloth, plastic, wood, paper, metal (SKP1) · How it looks and feels (SKP1) · Sink or float (SKP1) · Push or pull, how it moves: straight, round and round, back and forth, fast or slow (SKP2) · Living or not living (SKL1) · Plant or animal, how animals move, babies and parents (SKL2) |
+| 1st | Weather tools: thermometer, wind vane, rain gauge · Rain, snow, sleet, hail · Seasons (S1E1) · Light sources · Light and shadows · Sound and vibration (S1P1) · Magnetic or not · Pull together or push apart (S1P2) · What plants and animals need · Parts of a plant (S1L1) |
+| 2nd | Stars and the sun (S2E1) · Shadows through the day · Moon shapes (S2E2) · What changes the land: weather, plants, animals, people (S2E3) · Sort by properties · Solid, liquid or gas · Heating and cooling, can it change back? (S2P1) · Speed and direction (S2P2) · Life cycles: butterfly, frog, chicken, cat, dog, plants · Seeds and pollination (S2L1) |
+| 3rd | Testing rocks: color, texture, luster, hardness · Sand, clay and loam (S3E1) · Fossils (S3E2) · Heat and sunlight (S3P1) · Georgia's regions: Blue Ridge, Valley and Ridge, Appalachian Plateau, Piedmont, Coastal Plain · Adaptations: camouflage, hibernation, migration, mimicry (S3L1) · Pollution · Conservation and recycling (S3L2) |
+| 4th | Stars and planets (S4E1) · Day, year and seasons · Moon phases (S4E2) · Water cycle (S4E3) · Weather tools · Fronts and clouds (S4E4) · Transparent, translucent, opaque · Reflection and refraction (S4P1) · Pitch and vibration (S4P2) · Forces and gravity · Simple machines (S4P3) · Producers, consumers, decomposers · Food chains and webs (S4L1) |
+| 5th | Landforms · Weathering, erosion, deposition (S5E1) · Physical or chemical change (S5P1) · Circuits · Conductors and insulators · Static electricity (S5P2) · Magnets and electromagnets (S5P3) · Vertebrates and invertebrates · Animal and plant groups (S5L1) · Inherited or learned (S5L2) · Plant and animal cells (S5L3) · Helpful and harmful microbes (S5L4) |
+
+**Pictures:** everyday things are emoji with a caption ("metal spoon", "wooden block"), the same as English, so a picture never has two right answers. Diagrams are drawn for Bumbly as SVG. Nothing is copied.
+
+**Decisions:**
+- Practice sets and worksheets, not a map.
+- No Science game yet; a Science Bubble Pop ("Pop the living things") can come later (section 9b).
+- Kids keep their Science choices in their profile (topic, focus, how many); old saved kids load with Science at its first topic.
+- Every fact has one right answer. Items that could go either way (a duck flies and swims; the moon is seen by day too; stainless steel may not stick to a magnet) are left out of sorting questions.
+
+**Build in two parts:**
+
+| Part | What's in it | Size |
+|---|---|---|
+| 1 | The Science tab, setup, set panel, practice, worksheet, Progress labels; Pre-K, K, 1st and 2nd | 1 session |
+| 2 | 3rd, 4th and 5th (water cycle, circuits, cells, food webs and simple machines diagrams) | 1 session |
+
+**How part 1 was built (2026-12-07):**
+- Topics and focuses (with each one's Georgia standard) are in `src/curriculum/georgia-forsyth/science.json`, for all seven grades. A focus shows up only once it has a maker, so 3rd to 5th stay hidden until part 2.
+- Code in `src/science/`: `kit.ts` (the question shapes: sort into bins, which one, true or false / yes or no, word questions, picture questions), `makers/early.ts` (Pre-K and K, 16 focuses), `makers/primary.ts` (1st and 2nd, 20 focuses), `registry.ts`, `ui/SciView.tsx` (the drawings: plant with an arrow on a part, moon shapes, a stick's shadow at morning, noon and afternoon, two bar magnets, a thermometer, weather tools, a light and a shadow, life-cycle stages and cycles with a "?" box, rocks by size, colour and texture).
+- Science questions are Math topic questions (`TopicQuestion`), so Science reuses the topic practice screen, worksheet and answer key unchanged; the green theme repaints that screen.
+- Each kid keeps `science: { topic, focus, count }`; kids saved before Science load with its first topic. A new **Science** tab sits after English; on a phone the five tabs share one row.
+- One right answer: a thing can sit in only one bin (checked when the app loads), and tests check every focus over 400 seeds (well-formed, pure, the same question always has the same answer, at least 10 different questions, the answer not always in one spot).
+
 ---
 
 ## 8. Open decisions (my defaults in brackets)
@@ -309,15 +367,15 @@ Part 1 alone is playable for both kids.
 1. Kid names on the profiles ["Kid 1", "Kid 2"]. A real name turns on "Find your name" in Pre-K sight words.
 2. Sight-word list [Dolch grade bands (src/english/data/sight.ts), until the school’s list is known].
 3. Voice for letter sounds [42 clips made with Windows speech by `node scripts/make-sounds.mjs`; swap in your own recordings by dropping <id>.wav files into public/sounds/].
-4. Hosting [Netlify, free]. **Decided 2026-12-04: not yet.** Test at home on the local network first; plan hosting after that, aiming to share with a small group of families for testing.
-5. Progress across devices. **Decided 2026-12-04: local only for now.** Each device keeps its own history; sign-in and sync come with hosting.
+4. Hosting [Netlify, free]. **Decided 2026-12-04: not yet.** Test at home on the local network first; plan hosting after that, aiming to share with a small group of families for testing. **Decided 2026-12-07: host now on Cloudflare Pages, section 12b.**
+5. Progress across devices. **Decided 2026-12-04: local only for now.** Each device keeps its own history; sign-in and sync come with hosting. **Decided 2026-12-07: sync with a family code, no accounts, section 12c.**
 6. Progress page is open to the kids on purpose (no grown-up lock), so they can see their own progress and keep their streak going.
 
 ---
 
 ## 9. Later
 
-- **Curriculum picker:** choose state and school district. Common Core comes next, since most states use something close to it.
+- **Curriculum picker:** choose state and school district. Common Core comes next, since most states use something close to it. Now planned in section 12e (USA only, decided 2026-12-07).
 - ~~A progress view for parents~~ ✅ done (5b). Still to add: misses grouped by Georgia standard.
 - Writing practice (sentences, then paragraphs) and cursive (3rd grade).
 - ~~More reading stories~~ ✅ done: every reading skill now has 16 or more different questions (39 new stories and articles). Still thin: some grammar and vocabulary skills have 12–16 (list commas, context clues, r-controlled and diphthong spelling), so a 20-question set repeats a few.
@@ -336,6 +394,7 @@ Part 1 alone is playable for both kids.
 - Georgia Math standards, grades 4 and 5 (Common Planner copies): https://www.commonplanner.com/standards/georgia-172f1305/mathematics/grade-4-c36e34bf and .../grade-5-ef084e0b. Georgia ELA standards, grades 4 and 5: https://www.commonplanner.com/standards/georgia-172f1305/english-language-arts/grade-4-db1c87e2 and .../grade-5-fc4a7ab8
 - Forsyth County Schools, Instructional Resources (ELA and Math K–5 resource lists, FY27): https://www.forsyth.k12.ga.us/district-services/teaching-learning/list-of-instructional-resources
 - GELDS (Pre-K): https://gelds.decal.ga.gov/
+- Georgia Science standards (GSE 2016), K–5 (Common Planner copies; georgiastandards.org now redirects to a sunset notice): https://www.commonplanner.com/standards/georgia-172f1305/science . Forsyth County Schools science page: https://www.forsyth.k12.ga.us/district-services/teaching-learning/academics/science
 - Georgia Public Broadcasting, ELA standards overview: https://www.gpb.org/education/learn/lets-learn-ga/instructional-support/english-language-arts
 
 ---
@@ -395,3 +454,176 @@ Nunito for body.
 Build in this order: setup + profiles, math generator + tests, math
 strategies, English Pre-K to 1st, English 1st to 3rd, worksheets, PWA + deploy.
 ```
+
+---
+
+## 12. Sharing and growth roadmap (approved 2026-12-07)
+
+**Approved by the parent on 2026-12-07. Nothing in this section is built yet.** It replaces the old hosting and sync decisions (section 8, items 4 and 5). The confirmed choices are in 12j.
+
+**Where Bumbly is going:** share with family and friends, then a school moms group, then put it in the app stores as a free app and market it on social media.
+
+**Decided 2026-12-07:** USA only. No other countries, so money, units and spelling stay as they are.
+
+### 12a. The stages
+
+Share in growing circles, and build each piece just before the circle that needs it.
+
+| Stage | What happens | What gets built | Size | Cost |
+|---|---|---|---|---|
+| 1. Get it online | Bumbly gets a link | Hosting (12b), home-screen install, kept out of Google, feedback wording, a state question at setup (12e) | About 1.5 sessions | $0 |
+| 2. Family and friends | 5–10 families use it for 2–3 weeks. They copy feedback from the Feedback screen and text it to the parent, who pastes it into Claude | Fixes only. No new features during this stage | Fix rounds | $0 |
+| 3. Base for a wider group | Ready for families we don't know well | Sync with a family code (12c), feedback that reaches the parent, a privacy page, visitor counts, a domain name (12d), a 30-second first-run setup, "Today's practice" and the auto level (12f) | About 5–6 sessions | About $12 a year (domain) |
+| 4. School moms group | 20–50 Georgia families. Weekly fix rounds. Ask 12 or more families to join Google's required 14-day test | Georgia Milestones practice (12f), ready by February 2027 because the tests are in spring | Fix rounds, plus 1–2 sessions | $0 |
+| 5. App stores | Bumbly as a free app on iPhone, iPad and Android (12g) | App wrapper, grown-up check on outside links, store listings, the Common Core map (12e) | About 3 sessions, plus review time | $99 a year (Apple) + $25 once (Google) |
+| 6. Social media | Georgia parents first, then other states (12h) | A landing page, short screen recordings, one page per state | Ongoing | Only what is spent on ads |
+
+**Three rules for every stage:**
+- Free, with no ads, ever.
+- Fixes before features during a feedback round.
+- New questions are tagged by skill, never by a Georgia standard (12e).
+
+### 12b. Hosting and home-screen install (Stage 1)
+
+**Cloudflare Pages, free, connected to the GitHub repo.**
+
+- It works with the private repo. It gives the site HTTPS, which voice feedback and "Copy for review" need.
+- Cloudflare builds the app on its own servers, so the npm block on the home PC does not matter. Every push to `main` updates the site in about a minute.
+- Build settings: build command `npm run build`, output folder `dist`, environment variable `NODE_VERSION` = `20`.
+- The parent creates the Cloudflare account and connects the repo (about 10 minutes). Claude cannot create accounts.
+- A "do not list" tag keeps the site out of Google until Stage 6.
+- **Home-screen install:** an app icon and app settings file, so on an iPad "Share → Add to Home Screen" gives Bumbly its own icon and opens it full screen. It also works with no internet after the first visit.
+- The Feedback screen wording changes from "paste it into your chat with Claude" to "send it to the person who shared Bumbly with you".
+
+| Option looked at | Why not |
+|---|---|
+| Netlify or Vercel | Also free, but password protection costs extra. Cloudflare can limit the site to invited emails for free (up to 50 people) if that is ever wanted |
+| GitHub Pages | Needs a paid plan for a private repo |
+| The home PC (a tunnel) | The link dies when the PC sleeps or restarts, and it opens a path into the home network. Fine for one evening, not for weeks of testing |
+
+### 12c. Progress on every device: sync with a family code (Stage 3)
+
+**The idea:** Bumbly gives the family a code such as `BEE-7K4Q-92XM`. On a new device a grown-up types the code once. From then on, kids, settings and progress are the same on every device.
+
+- **No accounts and no emails.** The only personal thing stored online is the profile names the family chooses. Nicknames are fine.
+- **Where it lives:** a small sync service in the same Cloudflare project as the site (Pages Functions), with a free Cloudflare database (D1). The code itself is stored scrambled (hashed), and wrong guesses are rate-limited.
+- **What syncs:** kid profiles and settings (`bumbly:v1`), practice history (`bumbly:history:v1`), Spelling and Python progress (`bumbly:spelling:v1`, `bumbly:python:v1`), and any per-kid progress added later. **What stays on the device:** the chosen voice (`bumbly:voice:v1`), because voices differ by device.
+- **Offline still works.** Progress saves on the device first and uploads when there is internet.
+- **Two devices at once is fine.** History from both is combined, never overwritten. For a kid's settings, the newest change wins. For Spelling and Python lessons, the best result for each lesson is kept.
+- **A family that never turns sync on** keeps working exactly as today, on one device.
+- **The trade-off:** anyone with the code can see that family's progress. Treat it like a Wi-Fi password. A "Get a new code" button replaces a code that got out.
+- **Setup for the parent:** create the free database in the Cloudflare dashboard and link it to the project (a few clicks, with a walk-through).
+- **Testing:** it has to be tested on the hosted site, because the home PC cannot download Cloudflare's local tools.
+
+| Option looked at | Why not now |
+|---|---|
+| Sign-in with email or Google (Firebase, Supabase) | More setup, and it stores parents' emails. Decide again at Stage 5 if many families are using Bumbly |
+| Export and import a backup file | Manual. Worth adding later as a safety net, not as sync |
+
+### 12d. What else a wider group needs (Stage 3)
+
+- **Feedback that reaches the parent.** A Send button on the Feedback screen saves the note online (same database as sync). A private page, open only to the parent, lists all notes and has "Copy for review". Copy-and-text does not work for 30 or more families.
+- **A privacy page** in plain words: what is stored (nicknames and scores), that nothing is sold, and that there are no ads or trackers. Have it checked before the app stores.
+- **Visitor counts:** Cloudflare's free counter, which uses no cookies, to see how many families really use Bumbly. Website only, not inside the store apps.
+- **A domain name,** about $12 a year, so the link looks trustworthy.
+- **A 30-second first-run setup:** name, grade, state, go. A new family should not need the full settings screen to start.
+
+### 12e. Other US states
+
+**Two layers.** Bumbly is already built close to this.
+
+1. **Skill library, the same everywhere.** Every question type is a skill, such as "add within 20" or "tell time to 5 minutes".
+2. **Curriculum map, one small data folder per group of states.** It says which skills belong in which grade, in what order, and with which standard codes. Georgia's is `src/curriculum/georgia-forsyth/`.
+
+| Map | Covers | When |
+|---|---|---|
+| Georgia | Georgia | Built |
+| Common Core | About 40 states, including California | Stage 5, or sooner if a family outside Georgia needs it |
+| Texas, Florida, Virginia | One each; they have their own standards | Only when families from those states show up. Until then they get the Common Core map, labelled "close match for Texas" |
+
+- **Setup asks "Which state is your school in?"** Georgia gets the Georgia map. Other states get the Common Core map under their state's name.
+- **What the map changes:** which skills show in each grade, their order, and the standard codes on the Progress page. Practice, games and worksheets stay the same.
+- **State tests (grades 3–5):** one shared test-practice mode, named per state: Milestones in Georgia, CAASPP in California, STAAR in Texas.
+- **Science:** one general map based on the national science standards most states follow. Georgia-only topics, such as Georgia's regions, show only in Georgia.
+- **Spelling, Python and games** are the same everywhere.
+- **Stage 1 does the small part:** the state question, and hiding Georgia-only items for other states. Until the Common Core map is built, other states see Georgia's skills with the label "close match".
+- **Rule:** new questions are tagged by skill, never by a Georgia standard. Standard codes live only in the map files.
+
+### 12f. What to add to the app (from the competitor check, 2026-12-07)
+
+| App | Price | Does well | Parents complain about |
+|---|---|---|---|
+| Khan Academy Kids | Free, no ads | Ages 2–8, characters, books | Stops around 2nd grade |
+| Zearn | Free for families | K–5 math built on Eureka Math, with lessons. **The closest rival for math** | Math only; a parent has to set up a "class" |
+| IXL | About $9.95 a month per subject | Huge skill list, a diagnostic, matched to state standards | A score that drops on a miss; stressed kids |
+| Prodigy | Free, or $9.95–$14.95 a month | Kids love the battle game | Constant membership offers; more game than math |
+| SplashLearn | About $8–12 a month | Math and reading games, Pre-K–5 | Paywall |
+| ABCmouse | $14.99 a month | A guided path, ages 2–8 | Price; little past 2nd grade |
+| Duolingo ABC | Free | Short reading lessons | Reading only |
+
+Prices come from third-party pages, not the vendors' own sites.
+
+**Where Bumbly already wins:** free with no ads or upsells; no punishing scores; five subjects, worksheets and games in one place from Pre-K to 5th; it matches the local classroom; no account needed.
+
+**What to add, in order:**
+
+| # | Addition | What it is | Size | Stage |
+|---|---|---|---|---|
+| 1 | "Today's practice" | One tap gives about 10 minutes: one new skill plus questions the child missed lately. Today a grown-up has to pick the topic, focus and level in Math and English; the other apps pick for the child | 1–2 sessions | 3 |
+| 2 | Auto level | A short "find my level" check, then the level moves up or down quietly with the child's results | 1–2 sessions | 3 |
+| 3 | Georgia Milestones practice (grades 3–5) | Test-style sets. The free official practice site is clunky and the friendlier ones are paid | 1–2 sessions | 4, by February 2027 |
+| 4 | "Show me how" | A short worked example before a math topic, like the rule intros in Spelling | About 1 session per batch of topics | 4 |
+| 5 | Weekly summary in plain words | "Strong at telling time. Practice next: subtraction with regrouping." Misses grouped by standard (already in section 9) | 1 session | 4 |
+| 6 | Daily ring and a sticker collection | The ring is already in section 9, Nice to have. Keep rewards light | About 1 session | 4 |
+| 7 | 30-second first-run setup | Name, grade, state, go (12d) | Half a session | 3 |
+
+**Not adding:** an AI chat tutor (it costs money per use and brings privacy and kids' store problems), leaderboards between families, chat, ads.
+
+Sources for this check: Outschool, "Best educational apps for kids in 2026" (https://outschool.com/articles/best-educational-apps-for-kids); Common Sense Media parent reviews of Prodigy (https://www.commonsensemedia.org/app-reviews/prodigy-kids-math-game/user-reviews/adult) and IXL (https://commonsensemedia.org/website-reviews/ixl); Zearn family support (https://about.zearn.org/math-resources/family-support); Georgia Experience Online (https://gaexperienceonline.com/); ASCD, "9 features of great educational apps" (https://www.ascd.org/blogs/9-features-of-great-educational-apps); price pages: https://recurdash.com/subscription-pricing/ixl , https://brighterly.com/blog/ixl-vs-prodigy/ , https://brighterly.com/blog/splashlearn-cost
+
+### 12g. App stores (Stage 5)
+
+| | Apple App Store | Google Play |
+|---|---|---|
+| Developer account | $99 a year; the app is removed if the fee stops | $25 once |
+| Building the app | Needs a Mac. Use a cloud build service (Codemagic has a free tier) | Works from the cloud build too |
+| Before going public | Review, usually 1–3 days | A closed test with at least 12 testers for 14 days (new personal accounts) |
+
+The parent's legal name shows as the developer on both stores, unless a business is set up.
+
+1. Wrap the web app with Capacitor. The app's files are bundled inside, so it works offline. Apple rejects apps that only show a website.
+2. Kids' app rules: a grown-up check before any link that leaves the app (such as "Open Bumbly in Edge") and before entering a family code; no ads; no outside tracking; a privacy page.
+3. Check what may not work inside an app: voice typing in Feedback may need a fallback. Read-aloud should work.
+4. Store listing: icon, screenshots, description, age rating.
+5. Decide then whether the family code is still enough or parents need sign-in.
+
+### 12h. Marketing (Stage 6)
+
+- **Georgia parents first,** because the Georgia map is the finished one. Other states after the Common Core map.
+- Short screen recordings of the games. Show the app, not the kids' faces or names.
+- Say "follows Georgia standards". Never "Forsyth approved", and no school or district logos.
+- **Search:** free printable worksheets by grade and topic, "Georgia Milestones practice", "Eureka Math practice grade 2", and one page per state ("Free 2nd grade math practice for Texas").
+- Before paying for ads, check that nobody else holds the "Bumbly" trademark for apps.
+- The "do not list" tag from Stage 1 comes off here.
+
+### 12i. Costs
+
+| When | Cost |
+|---|---|
+| Stages 1–2 | $0 |
+| Stages 3–4 | About $12 a year (domain) |
+| Stage 5 | $99 a year (Apple) + $25 once (Google) |
+| Stage 6 | Only what is spent on ads |
+
+Cloudflare's free plan is enough for thousands of families.
+
+### 12j. Confirmed 2026-12-07 (the choice in brackets)
+
+1. Hosting [Cloudflare Pages, connected to the GitHub repo].
+2. Sync [family code, no accounts, until Stage 5].
+3. Order of the stages [as in 12a: online → family and friends → base → moms group → stores → social media].
+4. "Today's practice" and the auto level [build in Stage 3, before the moms group].
+5. Georgia Milestones practice [yes, ready by February 2027].
+6. Science parts not yet finished [carry on; other new features wait for Stage 2 feedback].
+7. Limit the site to invited emails during Stages 1–2 [no; an unlisted link is enough].
+8. Domain name [buy at Stage 3; name to be chosen].

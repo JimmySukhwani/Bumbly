@@ -25,7 +25,7 @@ export function WorksheetScreen({ kid, onBack }: Props) {
   const [seed, setSeed] = useState(newSeed);
   const [withKey, setWithKey] = useState(true);
   const ws = useMemo(() => makeWorksheet(kid, seed), [kid, seed]);
-  const subjectName = ws.subject === 'math' ? 'Math' : 'English';
+  const subjectName = ws.subject === 'math' ? 'Math' : ws.subject === 'science' ? 'Science' : 'English';
 
   return (
     <div className="ws-screen">

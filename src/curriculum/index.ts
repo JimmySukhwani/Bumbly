@@ -1,7 +1,8 @@
-import type { Curriculum, EnglishCurriculum, Grade, MathCurriculum } from './types';
+import type { Curriculum, EnglishCurriculum, Grade, MathCurriculum, ScienceCurriculum } from './types';
 import grades from './georgia-forsyth/grades.json';
 import math from './georgia-forsyth/math.json';
 import english from './georgia-forsyth/english.json';
+import science from './georgia-forsyth/science.json';
 
 export * from './types';
 
@@ -12,6 +13,7 @@ export const georgiaForsyth: Curriculum = {
   grades: grades as Grade[],
   math: math as MathCurriculum,
   english: english as EnglishCurriculum,
+  science: science as ScienceCurriculum,
 };
 
 export const curriculum = georgiaForsyth;
