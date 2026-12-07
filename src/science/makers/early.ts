@@ -5,7 +5,7 @@ import { art, cap, few, mix, picOpt, pick, pickOne, pickSome, picQ, sci, sortQ, 
 
 // ---------- Living or not living ----------
 
-const LIVING: Bins = {
+export const LIVING: Bins = {
   names: ['Living', 'Not living'],
   items: [
     [T('🐶', 'dog'), T('🐱', 'cat'), T('🌳', 'tree'), T('🌻', 'sunflower'), T('🐟', 'fish'), T('🐦', 'bird'), T('🐛', 'caterpillar'), T('🐝', 'bee'), T('🐸', 'frog'), T('🐄', 'cow'), T('👧', 'girl'), T('🌵', 'cactus'), T('🐞', 'ladybug'), T('🌱', 'sprout'), T('🐢', 'turtle'), T('🌷', 'tulip')],
@@ -91,7 +91,7 @@ const senses: Maker = (rng) => {
 
 // ---------- Day or night ----------
 
-const DAYNIGHT: Bins = {
+export const DAYNIGHT: Bins = {
   names: ['Day', 'Night'],
   items: [
     [T('☀️', 'the sun high in the sky'), T('🌈', 'a rainbow'), T('🏫', 'going to school'), T('🥣', 'eating breakfast'), T('🐓', 'a rooster crowing at sunrise'), T('🏖️', 'a sunny beach')],
@@ -159,7 +159,7 @@ const wear: Maker = (rng) => {
 
 // ---------- Sink or float ----------
 
-const SINKFLOAT: Bins = {
+export const SINKFLOAT: Bins = {
   names: ['Sink', 'Float'],
   items: [
     [T('🪨', 'rock'), T('🔑', 'metal key'), T('🪙', 'coin'), T('🔩', 'metal bolt'), T('⚓', 'anchor'), T('🥄', 'metal spoon'), T('🔨', 'hammer'), T('🧲', 'magnet')],
@@ -291,7 +291,7 @@ const earthK = mix(
 
 // ---------- K: what it's made of (SKP1) ----------
 
-const MATERIALS: Bins = {
+export const MATERIALS: Bins = {
   names: ['Metal', 'Wood', 'Paper', 'Cloth', 'Plastic', 'Clay'],
   items: [
     [T('🔑', 'metal key'), T('🥄', 'metal spoon'), T('📎', 'paper clip'), T('🪙', 'coin'), T('🔩', 'metal bolt'), T('🔔', 'metal bell')],
@@ -317,7 +317,7 @@ const materials = mix(
 
 // ---------- K: how it looks and feels (SKP1) ----------
 
-const HARDSOFT: Bins = {
+export const HARDSOFT: Bins = {
   names: ['Hard', 'Soft'],
   items: [
     [T('🪨', 'rock'), T('🧱', 'brick'), T('🔨', 'hammer'), T('🥥', 'coconut'), T('🪵', 'log'), T('🔑', 'key')],
@@ -406,7 +406,7 @@ const MOTION: Bins = {
     [T('🪀', 'yo-yo'), T('🪑', 'rocking chair'), T('🕰️', 'clock pendulum'), T('🧹', 'broom sweeping')],
   ],
 };
-const FASTSLOW: Bins = {
+export const FASTSLOW: Bins = {
   names: ['Fast', 'Slow'],
   items: [
     [T('🐆', 'cheetah'), T('🚀', 'rocket'), T('🏎️', 'race car'), T('✈️', 'airplane'), T('🐇', 'rabbit')],
@@ -431,7 +431,7 @@ const motion = mix(
 
 // ---------- K: living (SKL1), plants and animals (SKL2) ----------
 
-const PLANTANIMAL: Bins = {
+export const PLANTANIMAL: Bins = {
   names: ['Plant', 'Animal'],
   items: [
     [T('🌳', 'oak tree'), T('🌲', 'pine tree'), T('🌵', 'cactus'), T('🌻', 'sunflower'), T('🌷', 'tulip'), T('🌹', 'rose'), T('🌾', 'wheat'), T('🍀', 'clover'), T('🌴', 'palm tree'), T('🌿', 'herb')],
@@ -455,7 +455,7 @@ const plantAnimal = mix(
   ],
 );
 
-const MOVES: Bins = {
+export const MOVES: Bins = {
   names: ['Flies', 'Swims', 'Crawls or slithers', 'Walks'],
   items: [
     [T('🦅', 'eagle'), T('🦋', 'butterfly'), T('🐝', 'bee'), T('🦇', 'bat'), T('🪰', 'fly')],

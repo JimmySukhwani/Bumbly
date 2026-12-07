@@ -284,7 +284,7 @@ const fronts = mix(
 
 // ---------- Light (S4P1) and sound (S4P2) ----------
 
-const SEE: Bins = {
+export const SEE: Bins = {
   names: ['Transparent', 'Translucent', 'Opaque'],
   items: [
     [T('🪟', 'clear window glass'), T('💧', 'clean water in a glass'), T('🥤', 'clear plastic cup'), T('👓', 'eyeglass lenses')],
@@ -401,7 +401,7 @@ const machines = mix(
 
 // ---------- Ecosystems (S4L1) ----------
 
-const ROLES: Bins = {
+export const ROLES: Bins = {
   names: ['Producer', 'Consumer', 'Decomposer'],
   items: [
     [T('🌳', 'oak tree'), T('🌾', 'grass'), T('🌻', 'sunflower'), T('🌽', 'corn plant'), T('🍀', 'clover')],
@@ -523,7 +523,7 @@ const weathering = mix(
 
 // ---------- Physical or chemical change (S5P1) ----------
 
-const CHANGE: Bins = {
+export const CHANGE: Bins = {
   names: ['Physical change', 'Chemical change'],
   items: [
     [T('✂️', 'cutting paper'), T('🧊', 'melting ice'), T('🍬', 'dissolving sugar in water'), T('♨️', 'boiling water'), T('🥫', 'crushing a can'), T('🧃', 'freezing juice'), T('🪨', 'mixing sand and gravel')],
@@ -609,7 +609,7 @@ const circuits = mix(
     1,
   ],
 );
-const COND: Bins = {
+export const COND: Bins = {
   names: ['Conductor', 'Insulator'],
   items: [
     [T('🔌', 'copper wire'), T('🥄', 'metal spoon'), T('🪙', 'coin'), T('📎', 'steel paper clip'), T('🔩', 'iron nail'), T('🍫', 'aluminum foil')],
@@ -674,7 +674,7 @@ const electromagnets = mix(
 
 // ---------- Classifying living things (S5L1) ----------
 
-const VERT: Bins = {
+export const VERT: Bins = {
   names: ['Vertebrate', 'Invertebrate'],
   items: [
     [T('🐟', 'fish'), T('🐸', 'frog'), T('🐍', 'snake'), T('🦅', 'eagle'), T('🐕', 'dog'), T('🐢', 'turtle'), T('🐋', 'whale'), T('👧', 'person')],
@@ -692,7 +692,7 @@ const vertebrates = mix(
     1,
   ],
 );
-const GROUPS: Bins = {
+export const GROUPS: Bins = {
   names: ['Fish', 'Amphibian', 'Reptile', 'Bird', 'Mammal'],
   items: [
     [T('🦈', 'shark'), T('🐠', 'clownfish'), T('🐡', 'pufferfish'), T('🐟', 'trout')],
@@ -802,7 +802,7 @@ const cells = mix(
 
 // ---------- Microorganisms (S5L4) ----------
 
-const MICROBES: Bins = {
+export const MICROBES: Bins = {
   names: ['Helpful', 'Harmful'],
   items: [
     [T('🍞', 'yeast that makes bread dough rise'), T('🥛', 'bacteria that turn milk into yogurt'), T('🍂', 'decomposers that break down dead leaves'), T('💊', 'mold used to make the medicine penicillin'), T('🧀', 'microbes that help make cheese'), T('🫃', 'bacteria in your gut that help digest food')],

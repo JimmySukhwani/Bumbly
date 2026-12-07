@@ -144,6 +144,17 @@
   font-weight: 600;
   font-size: 18px;
 }
+/* Science Bubbles: longer names ("steel paper clip") wrap onto two short lines. */
+.bubble-word.long {
+  max-width: 88px;
+  font-size: 13px;
+  line-height: 1.05;
+  text-align: center;
+  white-space: normal;
+}
+.bubble-picture:has(.bubble-word.long) .bubble-emoji {
+  font-size: 40px;
+}
 .bubble-dots {
   display: flex;
   flex-wrap: wrap;

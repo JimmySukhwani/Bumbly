@@ -7,6 +7,7 @@ import type { Answered, SetOutcome } from '../../progress/history';
 import { useSetReport } from '../../progress/useSetReport';
 import { boopSound, cheerSound, popSound, unlockGameSound } from '../sound';
 import { LETTER_RULES } from './letters';
+import { SCIENCE_RULES } from './science';
 import { PACE, gameRules, nextBubble, type Bubble, type Rule } from './rules';
 import './bubbles.css';
 
@@ -27,8 +28,8 @@ type Phase = 'intro' | 'play' | 'cheer' | 'end';
 
 interface Props {
   grade: GradeId;
-  /** 'letters': Letter Bubbles (English) */
-  mode?: 'math' | 'letters';
+  /** 'letters': Letter Bubbles (English); 'science': Science Bubbles */
+  mode?: 'math' | 'letters' | 'science';
   onExit: () => void;
   /** Called once per game, for the progress page */
   onSetDone?: (o: SetOutcome) => void;
@@ -43,7 +44,7 @@ function Game({ grade, mode, onExit: leave, onSetDone, onAgain }: Props & { onAg
   const pace = PACE[grade];
   const young = grade === 'prek' || grade === 'k';
   const rng = useMemo(() => seededRng(newSeed()), []);
-  const rules = useMemo<Rule[]>(() => gameRules(grade, rng, mode === 'letters' ? LETTER_RULES : undefined), [grade, rng, mode]);
+  const rules = useMemo<Rule[]>(() => gameRules(grade, rng, mode === 'letters' ? LETTER_RULES : mode === 'science' ? SCIENCE_RULES : undefined), [grade, rng, mode]);
   const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<Phase>('intro');
   const [bubbles, setBubbles] = useState<Live[]>([]);
@@ -222,7 +223,7 @@ function Game({ grade, mode, onExit: leave, onSetDone, onAgain }: Props & { onAg
               ) : l.b.emoji ? (
                 <span className="bubble-picture">
                   <span className="bubble-emoji">{l.b.emoji}</span>
-                  {l.b.label && <span className="bubble-word">{l.b.label}</span>}
+                  {l.b.label && <span className={`bubble-word ${l.b.label.length > 9 ? 'long' : ''}`}>{l.b.label}</span>}
                 </span>
               ) : (
                 <span className={`bubble-label len${Math.min(l.b.label.length, 8)}`}>{l.b.label}</span>

@@ -115,7 +115,7 @@ export default function App() {
         ) : game === 'beats' || game === 'wordbeats' ? (
           <BeeBeats {...props} mode={game === 'wordbeats' ? 'letters' : 'math'} />
         ) : (
-          <BubblePop {...props} mode={game === 'letters' ? 'letters' : 'math'} />
+          <BubblePop {...props} mode={game === 'letters' ? 'letters' : game === 'scibubbles' ? 'science' : 'math'} />
         )}
       </div>
     );
@@ -290,7 +290,7 @@ export default function App() {
             if (subject === 'english') unlockAudio();
             else if (subject === 'science' || kid.math.topic !== ADD_SUB) primeSpeech();
             setScreen('practice');
-          }} onWorksheet={() => setScreen('worksheet')} onGame={subject === 'science' ? undefined : () => {
+          }} onWorksheet={() => setScreen('worksheet')} onGame={() => {
             primeSpeech();
             setPickingGame(true);
           }} />

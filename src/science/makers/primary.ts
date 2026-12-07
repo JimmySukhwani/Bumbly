@@ -135,7 +135,7 @@ const seasonOrder: Maker = (rng) => {
     order: SEASONS,
   });
 };
-const SEASON_CLUES: Bins = {
+export const SEASON_CLUES: Bins = {
   names: ['Spring', 'Summer', 'Fall', 'Winter'],
   items: [
     [T('🌷', 'flowers start to bloom'), T('🐣', 'baby birds hatch'), T('🌱', 'new leaves sprout on trees')],
@@ -151,7 +151,7 @@ const seasons = mix(
 
 // ---------- Light sources and shadows (S1P1) ----------
 
-const LIGHT: Bins = {
+export const LIGHT: Bins = {
   names: ['Makes light', 'No light'],
   items: [
     [T('☀️', 'sun'), T('💡', 'lamp turned on'), T('🕯️', 'lit candle'), T('🔦', 'flashlight turned on'), T('🔥', 'campfire'), T('⚡', 'lightning'), T('🚦', 'traffic light')],
@@ -205,7 +205,7 @@ const shadows1 = mix(
 
 // ---------- Sound (S1P1) ----------
 
-const LOUD: Bins = {
+export const LOUD: Bins = {
   names: ['Loud', 'Soft'],
   items: [
     [T('🚒', 'fire truck siren'), T('🦁', 'lion roaring'), T('🌩️', 'thunder'), T('🚂', 'train horn'), T('🎺', 'trumpet blast')],
@@ -230,7 +230,7 @@ const sound1 = mix(
 
 // ---------- Magnets (S1P2) ----------
 
-const MAGNETIC: Bins = {
+export const MAGNETIC: Bins = {
   names: ['Magnetic', 'Not magnetic'],
   items: [
     [T('📎', 'steel paper clip'), T('🔩', 'iron bolt'), T('📌', 'steel thumbtack'), T('🧷', 'steel safety pin'), T('🪛', 'iron nail')],
@@ -494,7 +494,7 @@ const land = sortQ(LAND, {
 
 // ---------- Matter (S2P1) ----------
 
-const FLEX: Bins = {
+export const FLEX: Bins = {
   names: ['Bends easily', 'Stiff'],
   items: [
     [T('🧦', 'sock'), T('📄', 'sheet of paper'), T('🧶', 'piece of yarn'), T('🎀', 'ribbon'), T('🪱', 'rubber worm toy'), T('🧽', 'sponge')],
@@ -524,7 +524,7 @@ const properties = mix(
   ],
 );
 
-const STATES: Bins = {
+export const STATES: Bins = {
   names: ['Solid', 'Liquid', 'Gas'],
   items: [
     [T('🧊', 'an ice cube'), T('🪨', 'a rock'), T('🪵', 'a log'), T('🪙', 'a coin'), T('✏️', 'a pencil'), T('🍎', 'an apple'), T('🧱', 'a brick')],
@@ -637,7 +637,7 @@ const cycleNext: Maker = (rng) => {
     wrong: c.stages.filter((s) => s !== right && s !== c.stages[i]).map((s) => wordOpt(s.name)),
   });
 };
-const BORN: Bins = {
+export const BORN: Bins = {
   names: ['Born alive', 'Hatches from an egg'],
   items: [
     [T('🐈', 'cat'), T('🐕', 'dog'), T('🐄', 'cow'), T('🐎', 'horse'), T('🐭', 'mouse')],
@@ -649,7 +649,7 @@ const cycles = mix(
   [cycleNext, 2],
   [sortQ(BORN, { ask: (t) => `Does ${art(t.n)} start life born alive or by hatching from an egg?`, hint: (bin) => (bin === 0 ? 'Cats, dogs and other furry animals give birth to live babies.' : 'Birds, frogs, insects and most reptiles hatch from eggs.') }), 1],
 );
-const SEEDTRIP: Bins = {
+export const SEEDTRIP: Bins = {
   names: ['Wind', 'Animals', 'Water'],
   items: [
     [T('🌼', 'dandelion seeds with fluffy tops'), T('🍁', 'maple seeds that spin like helicopters'), T('🌾', 'light, feathery grass seeds')],

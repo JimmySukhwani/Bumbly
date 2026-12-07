@@ -3,7 +3,7 @@
 import type { GradeId } from '../curriculum';
 import type { Subject } from '../profiles/model';
 
-export type GameId = 'bubbles' | 'shop' | 'clock' | 'letters' | 'beats' | 'wordbeats';
+export type GameId = 'bubbles' | 'shop' | 'clock' | 'letters' | 'beats' | 'wordbeats' | 'scibubbles';
 
 export interface GameInfo {
   id: GameId;
@@ -89,6 +89,31 @@ export const ENGLISH_GAMES: GameInfo[] = [
   },
 ];
 
-export const gamesFor = (subject: Subject) => (subject === 'math' ? MATH_GAMES : ENGLISH_GAMES);
+export const SCIENCE_GAMES: GameInfo[] = [
+  {
+    id: 'scibubbles',
+    emoji: '🫧',
+    name: 'Science Bubbles',
+    blurb: (g) =>
+      g === 'prek'
+        ? 'Pop the living things, or the things that float.'
+        : g === 'k'
+          ? 'Pop plants, animals, and what things are made of.'
+          : g === 'g1'
+            ? 'Pop what a magnet pulls, what makes light, loud or soft.'
+            : g === 'g2'
+              ? 'Pop solids, liquids, and animals that hatch from eggs.'
+              : g === 'g3'
+                ? 'Pop what gives off heat, solids and liquids.'
+                : g === 'g4'
+                  ? 'Pop see-through things, producers and consumers.'
+                  : 'Pop conductors, vertebrates and chemical changes.',
+    subject: 'science',
+    topic: 'game:scibubbles',
+    label: 'Game · Science Bubbles',
+  },
+];
 
-export const gameInfo = (id: GameId) => [...MATH_GAMES, ...ENGLISH_GAMES].find((g) => g.id === id)!;
+export const gamesFor = (subject: Subject) => (subject === 'math' ? MATH_GAMES : subject === 'science' ? SCIENCE_GAMES : ENGLISH_GAMES);
+
+export const gameInfo = (id: GameId) => [...MATH_GAMES, ...ENGLISH_GAMES, ...SCIENCE_GAMES].find((g) => g.id === id)!;

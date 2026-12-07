@@ -92,7 +92,7 @@ const fossils = mix(
 
 // ---------- Heat and sunlight (S3P1) ----------
 
-const HEAT: Bins = {
+export const HEAT: Bins = {
   names: ['Gives off heat', 'Does not'],
   items: [
     [T('☀️', 'the sun'), T('🔥', 'a campfire'), T('🍞', 'a toaster that is on'), T('🕯️', 'a burning candle'), T('🍳', 'a hot stove')],
@@ -163,7 +163,7 @@ const REGION_HINT = [
 
 // ---------- Adaptations (S3L1) ----------
 
-const ADAPT: Bins = {
+export const ADAPT: Bins = {
   names: ['Camouflage', 'Hibernation', 'Migration', 'Mimicry'],
   items: [
     [T('🦎', 'a green anole turns brown to match a tree trunk'), T('🐇', 'a snowshoe hare grows white fur for winter'), T('🐙', 'an octopus changes color to match the rocks'), T('🦉', 'an owl’s feathers look just like tree bark')],
@@ -193,7 +193,7 @@ const ADAPT_HINT = [
 
 // ---------- Pollution, conservation (S3L2) ----------
 
-const POLLUTION: Bins = {
+export const POLLUTION: Bins = {
   names: ['Air', 'Water', 'Land'],
   items: [
     [T('🏭', 'smoke from a factory chimney'), T('🚗', 'exhaust from cars stuck in traffic'), T('🔥', 'burning a pile of trash')],
@@ -213,7 +213,7 @@ const pollution = mix(
     1,
   ],
 );
-const RRR: Bins = {
+export const RRR: Bins = {
   names: ['Reduce', 'Reuse', 'Recycle'],
   items: [
     [T('🚰', 'turn off the water while you brush your teeth'), T('💡', 'turn off the lights when you leave a room'), T('🚿', 'take shorter showers')],
