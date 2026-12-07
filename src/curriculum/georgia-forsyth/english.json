@@ -148,22 +148,30 @@
         ],
         "g4": [
           {
-            "id": "prefix-suffix",
-            "label": "Prefixes & suffixes"
+            "id": "roots-4",
+            "label": "Greek and Latin roots"
+          },
+          {
+            "id": "affix-meaning-4",
+            "label": "Prefixes and suffixes"
           },
           {
             "id": "multisyllable",
-            "label": "Multisyllable words"
+            "label": "Long words"
           }
         ],
         "g5": [
           {
-            "id": "prefix-suffix",
-            "label": "Prefixes & suffixes"
+            "id": "roots-5",
+            "label": "Greek and Latin roots"
+          },
+          {
+            "id": "affix-pos-5",
+            "label": "Suffixes that change the word"
           },
           {
             "id": "multisyllable",
-            "label": "Multisyllable words"
+            "label": "Long words"
           }
         ]
       },
@@ -208,14 +216,14 @@
         ],
         "g4": [
           {
-            "id": "tricky",
-            "label": "Tricky spellings"
+            "id": "confused",
+            "label": "Commonly confused words"
           }
         ],
         "g5": [
           {
-            "id": "tricky",
-            "label": "Tricky spellings"
+            "id": "confused",
+            "label": "Commonly confused words"
           }
         ]
       },
@@ -288,30 +296,46 @@
         ],
         "g4": [
           {
-            "id": "idea-details",
-            "label": "Main idea & details"
+            "id": "theme",
+            "label": "Theme and message"
           },
           {
-            "id": "character-traits",
-            "label": "Character traits"
+            "id": "summarize",
+            "label": "Summarize"
           },
           {
-            "id": "cause-effect",
-            "label": "Cause & effect"
+            "id": "point-of-view",
+            "label": "Point of view"
+          },
+          {
+            "id": "text-structure",
+            "label": "Text structure"
+          },
+          {
+            "id": "inference",
+            "label": "Infer from clues"
           }
         ],
         "g5": [
           {
-            "id": "idea-details",
-            "label": "Main idea & details"
+            "id": "theme",
+            "label": "Theme"
           },
           {
-            "id": "character-traits",
-            "label": "Character traits"
+            "id": "summarize",
+            "label": "Summarize"
           },
           {
-            "id": "cause-effect",
-            "label": "Cause & effect"
+            "id": "compare-accounts",
+            "label": "Firsthand and secondhand"
+          },
+          {
+            "id": "inference",
+            "label": "Infer from clues"
+          },
+          {
+            "id": "quote-evidence",
+            "label": "Quote the evidence"
           }
         ]
       },
@@ -378,30 +402,50 @@
         ],
         "g4": [
           {
-            "id": "there-their",
-            "label": "there, their, they’re"
+            "id": "relative-pronouns",
+            "label": "Who, whose, which, that"
           },
           {
-            "id": "verb-tense",
-            "label": "Verb tense"
+            "id": "progressive",
+            "label": "Progressive verbs"
           },
           {
-            "id": "complex",
-            "label": "Complex sentences"
+            "id": "prepositions",
+            "label": "Prepositional phrases"
+          },
+          {
+            "id": "comparatives",
+            "label": "Comparing words"
+          },
+          {
+            "id": "dialogue",
+            "label": "Punctuating dialogue"
+          },
+          {
+            "id": "intro-commas",
+            "label": "Commas after an opener"
           }
         ],
         "g5": [
           {
-            "id": "there-their",
-            "label": "there, their, they’re"
+            "id": "perfect-tense",
+            "label": "Perfect tenses"
           },
           {
-            "id": "verb-tense",
-            "label": "Verb tense"
+            "id": "correlative",
+            "label": "Either/or, neither/nor"
           },
           {
-            "id": "complex",
-            "label": "Complex sentences"
+            "id": "tense-shift",
+            "label": "Keep the same tense"
+          },
+          {
+            "id": "indefinite-pronouns",
+            "label": "Everyone, someone, each"
+          },
+          {
+            "id": "subordinating",
+            "label": "Because, although, unless"
           }
         ]
       },
@@ -466,30 +510,30 @@
         ],
         "g4": [
           {
-            "id": "homophones",
-            "label": "Homophones"
-          },
-          {
-            "id": "shades",
-            "label": "Shades of meaning"
-          },
-          {
-            "id": "context",
+            "id": "context-4",
             "label": "Context clues"
+          },
+          {
+            "id": "homographs",
+            "label": "Homographs"
+          },
+          {
+            "id": "figurative-4",
+            "label": "Hyperbole and personification"
           }
         ],
         "g5": [
           {
-            "id": "homophones",
-            "label": "Homophones"
+            "id": "figurative-5",
+            "label": "Similes, metaphors, idioms"
           },
           {
-            "id": "shades",
+            "id": "analogies",
+            "label": "Analogies"
+          },
+          {
+            "id": "shades-5",
             "label": "Shades of meaning"
-          },
-          {
-            "id": "context",
-            "label": "Context clues"
           }
         ]
       },

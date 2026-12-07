@@ -282,9 +282,11 @@ test('"Find your name" only appears for a real name', () => {
 test('reading: the right answer is the first one written, and young readers hear the story', () => {
   for (const r of READINGS) {
     for (const rq of r.questions) {
-      assert.equal(rq.options.length, 3, `${r.id}: ${rq.q}`);
+      // Grades 4–5 questions may have 4 choices.
+      const older = r.grades.some((g) => g === 'g4' || g === 'g5');
+      assert.ok(rq.options.length === 3 || (older && rq.options.length === 4), `${r.id}: ${rq.q}`);
       const texts = rq.options.map((o) => (typeof o === 'string' ? o : o[1]));
-      assert.equal(new Set(texts).size, 3, `${r.id}: ${rq.q}`);
+      assert.equal(new Set(texts).size, rq.options.length, `${r.id}: ${rq.q}`);
     }
   }
   for (const [grade, focus] of [['prek', 'listen'], ['k', 'retell'], ['g2', 'text-features'], ['g3', 'cause-effect']] as const) {
@@ -393,4 +395,27 @@ test('phonics: long words split into their parts; syllable types match', () => {
     const x = AFFIXED.find((a) => a.word === answerText(q))!;
     assert.ok(q.prompt.text.includes(AFFIX_MEANING[x.affix](x.root)));
   }
+});
+
+test('grades 4 and 5: every bank question keeps its right answer, and stories cover every focus', async () => {
+  const { GRAMMAR_BANKS } = await import('./data/upperGrammar');
+  const { WORD_BANKS } = await import('./data/upperWords');
+  const { READINGS } = await import('./data/reading');
+  const { generateEnglishSet } = await import('./generator');
+  const { curriculum } = await import('../curriculum');
+  for (const b of [GRAMMAR_BANKS, WORD_BANKS])
+    for (const [k, items] of Object.entries(b)) {
+      assert.ok(items.length >= 10, k);
+      for (const x of items) {
+        assert.ok(x.options.length >= 3 && x.options.length <= 4, `${k}: ${x.q}`);
+        assert.equal(new Set(x.options).size, x.options.length, `${k}: repeated choice`);
+      }
+    }
+  for (const g of ['g4', 'g5'] as const)
+    for (const skill of curriculum.english.skills)
+      for (const f of skill.focus[g] ?? []) {
+        const set = generateEnglishSet({ grade: g, skill: skill.id, focus: f.id, count: 10, seed: 4 });
+        assert.equal(set.length, 10, `${g} ${skill.id}:${f.id}`);
+        if (skill.id === 'reading') assert.ok(set.every((q) => q.kind === 'pick' && READINGS.some((r) => r.grades.includes(g) && r.passage.title === q.passage?.title)), `${g} reading ${f.id} uses its own stories`);
+      }
 });

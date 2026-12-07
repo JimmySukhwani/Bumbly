@@ -155,6 +155,20 @@ Focus lists follow Georgia's standards for that grade. Skills that a grade doesn
 
 Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry or Dolch lists by grade until the school's list is known.
 
+### 4a. Grades 4 and 5 (added 2026-12-06)
+
+Checked against Georgia's K-12 ELA Standards for grades 4 and 5 (Common Planner copies). Every question and story is written fresh.
+
+| Skill | 4th | 5th |
+|---|---|---|
+| Word study (Phonics & spelling) | Greek and Latin roots; prefixes and suffixes; long words (4.F.P.4, 4.L.V.2) | Greek and Latin roots; suffixes that change the part of speech; long words (5.F.P.4, 5.L.V.2) |
+| Commonly confused words (instead of sight words) | their/there/they’re, its/it’s, then/than, affect/effect… | same |
+| Reading (10 new passages a grade) | theme and message, summarize, point of view, text structure, infer from clues (4.T, 4.P.EICC.3) | theme, summarize, firsthand and secondhand accounts, infer from clues, quote the evidence (5.T, 5.P.EICC.3) |
+| Grammar | who/whose/which/that, progressive verbs, prepositional phrases, comparing words, punctuating dialogue, commas after an opener (4.L.GC) | perfect tenses, either/or and neither/nor, keeping the same tense, everyone/someone/each, because/although/unless (5.L.GC) |
+| Vocabulary | context clues, homographs, hyperbole and personification (4.L.V.3, 4.T.SS.2) | similes, metaphors and idioms, analogies, shades of meaning (5.L.V.3, 5.T.SS.2) |
+
+Grammar, vocabulary and word study come from question banks (`src/english/data/upperGrammar.ts`, `upperWords.ts`, 12 questions per focus); reading from `src/english/data/reading45.ts`.
+
 ---
 
 ## 5. Worksheet and PDF export
@@ -204,7 +218,8 @@ Note: Georgia's ELA standards name no specific sight-word list. The app uses Fry
 | 10. Grades 4 and 5, part 0 (grades 1–3 gaps vs Eureka Math²) ✅ done | Number sentences and Story problems topics, and 20 more question types for grades 1–3; Eureka's words in hints. See section 3d | 2 sessions |
 | 10A. Grades 4 and 5, part A: the grades themselves ✅ done | Grades 4 and 5 in every list and table. A new Add & subtract level **Super** (5–6 digits, to 1,000,000). Games: Bubble Pop factors, primes, rounding to 100 and decimals; Bee Shop with more change orders; Clock Catch elapsed time first; Bee Beats ×6–×12 (4th) and ×12, ×15, ×25 and 1,000s (5th). English uses the grade 3 lists (and grade 3 stories) until part C | 1 session |
 | 10B. Grades 4 and 5, part B: math topics ✅ done | New topics: Factors & multiples, Decimals, Expressions & patterns (in-out tables, expressions with ( ), two patterns, coordinate grid), Angles (acute/right/obtuse, protractor, adding angles), Volume (unit cubes, l × w × h). Extended: place value to the hundred thousands with a place value chart, powers of 10, compare and round big numbers, multiply with the area model (4×1, 2×2, 3×2), divide with remainders and by 2-digit numbers, fractions (equivalent, compare, add and subtract like and unlike, mixed numbers, fraction × whole, fractions and division), metric and customary conversions, elapsed time, dot plots, lines and rays, classify shapes, area and perimeter. New pictures: place value chart, area model, protractor, coordinate grid, box of unit cubes | 2 sessions |
-| 10C–10D. Grades 4 and 5: English, Spelling 13–16 and Python 10–12 (planned) | C English (roots and affixes, theme, point of view, grammar, figurative language, about 30 stories), D Spelling and Python levels | 3 sessions |
+| 10C. Grades 4 and 5, part C: English ✅ done | Own grade 4 and 5 focus lists (section 4a): Greek and Latin roots, affixes, commonly confused words, 20 new reading passages (theme, summarize, point of view, text structure, inference; firsthand and secondhand accounts, quote the evidence), 11 grammar focuses, 6 vocabulary focuses; 264 fresh bank questions | 2 sessions |
+| 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 (planned) | Spelling levels -tion/-sion, -le/-el/-al, Greek and Latin roots, harder endings and homophones; Python while loops, f-strings, dictionaries | 1 session |
 | 7. Install on iPad + deploy (deferred) | A link both kids can use. Waits until home testing is done (section 8, decision 4) | 1 session |
 
 ### 7a. Spelling Bee path ✅ built

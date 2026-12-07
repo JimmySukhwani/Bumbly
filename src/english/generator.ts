@@ -30,6 +30,7 @@ import {
   withAnswer,
   type Maker,
 } from './helpers';
+import { MAKERS_45 } from './makers45';
 import { MAKERS_5 } from './makers5';
 import type { EnglishQuestion, Option, Prompt } from './types';
 export { prompt, sayText } from './helpers';
@@ -434,6 +435,7 @@ const MAKERS: Record<string, Maker<any>> = {
   'phonics:r-controlled': rControlled,
   'phonics:diphthongs': diphthongs,
   ...MAKERS_5,
+  ...MAKERS_45,
 };
 
 /** Is practice built for this skill and focus yet? */

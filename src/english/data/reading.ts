@@ -3,6 +3,7 @@
 
 import type { GradeId } from '../../curriculum';
 import type { Passage } from '../types';
+import { READINGS_45 } from './reading45';
 
 export interface ReadingQuestion {
   focus: string;
@@ -666,4 +667,6 @@ export const READINGS: Reading[] = [
     { focus: 'character-traits', q: 'How does Lena feel at the start?', options: ['nervous', 'angry', 'sleepy'], hint: 'Why were her hands shaking?' },
     { focus: 'character-traits', q: 'Which word best describes Lena when she steps up to spell?', options: ['brave', 'lazy', 'mean'], hint: 'She was nervous, but what did she do?' },
   ]),
+  // ---------- Grades 4 and 5 (src/english/data/reading45.ts) ----------
+  ...READINGS_45,
 ];
