@@ -1,7 +1,7 @@
 // Bumbly Python, part 1: turns code into tokens (words, numbers, text, symbols),
 // with INDENT and DEDENT tokens for blocks, like real Python.
 
-export type TokKind = 'name' | 'num' | 'str' | 'op' | 'nl' | 'indent' | 'dedent' | 'eof';
+export type TokKind = 'name' | 'num' | 'str' | 'fstr' | 'op' | 'nl' | 'indent' | 'dedent' | 'eof';
 
 export interface Tok {
   kind: TokKind;
@@ -19,7 +19,7 @@ export class PyError extends Error {
   }
 }
 
-const OPS = ['==', '!=', '<=', '>=', '//', '+=', '-=', '*=', '(', ')', '[', ']', ',', ':', '.', '+', '-', '*', '/', '%', '<', '>', '='];
+const OPS = ['==', '!=', '<=', '>=', '//', '+=', '-=', '*=', '(', ')', '[', ']', '{', '}', ',', ':', '.', '+', '-', '*', '/', '%', '<', '>', '='];
 
 export function tokenize(src: string): Tok[] {
   const out: Tok[] = [];
@@ -83,6 +83,15 @@ export function tokenize(src: string): Tok[] {
         i = j;
         continue;
       }
+      // f-strings: f"Hi {name}"
+      if ((ch === 'f' || ch === 'F') && (line[i + 1] === '"' || line[i + 1] === "'")) {
+        const q = line[i + 1];
+        const end = line.indexOf(q, i + 2);
+        if (end < 0) throw new PyError(`Text needs a ${q} at the end too.`, lineNo);
+        out.push({ kind: 'fstr', text: line.slice(i + 2, end), line: lineNo });
+        i = end + 1;
+        continue;
+      }
       if (/[A-Za-z_]/.test(ch)) {
         let j = i;
         while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
@@ -95,8 +104,8 @@ export function tokenize(src: string): Tok[] {
         if (ch === '“' || ch === '”' || ch === '‘' || ch === '’') throw new PyError('Use straight quotes " in code.', lineNo);
         throw new PyError(`Python does not know the symbol ${ch}`, lineNo);
       }
-      if (op === '(' || op === '[') depth++;
-      if (op === ')' || op === ']') {
+      if (op === '(' || op === '[' || op === '{') depth++;
+      if (op === ')' || op === ']' || op === '}') {
         depth--;
         if (depth < 0) throw new PyError(`There is an extra ${op} here.`, lineNo);
       }

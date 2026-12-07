@@ -8,6 +8,8 @@ export type Expr =
   | { k: 'const'; v: boolean | null; line: number }
   | { k: 'name'; id: string; line: number }
   | { k: 'list'; items: Expr[]; line: number }
+  | { k: 'dict'; keys: Expr[]; values: Expr[]; line: number }
+  | { k: 'fstr'; parts: (string | Expr)[]; line: number }
   | { k: 'bin'; op: string; a: Expr; b: Expr; line: number }
   | { k: 'cmp'; ops: string[]; items: Expr[]; line: number }
   | { k: 'bool'; op: 'and' | 'or'; a: Expr; b: Expr; line: number }
@@ -302,6 +304,23 @@ export function parse(src: string): Stmt[] {
       expectOp(')', 'Something is missing: a ) to close the bracket.');
       return e;
     }
+    if (t.kind === 'fstr') {
+      next();
+      return { k: 'fstr', parts: fstringParts(t.text, line), line };
+    }
+    if (isOp('{')) {
+      next();
+      const keys: Expr[] = [];
+      const values: Expr[] = [];
+      while (!isOp('}')) {
+        keys.push(expr());
+        expectOp(':', 'In a dictionary, put a : between each key and its value, like {"cat": 3}.');
+        values.push(expr());
+        if (!isOp('}')) expectOp(',', 'Pairs in a dictionary are split with commas.');
+      }
+      next();
+      return { k: 'dict', keys, values, line };
+    }
     if (isOp('[')) {
       next();
       const items: Expr[] = [];
@@ -325,4 +344,35 @@ export function parse(src: string): Stmt[] {
     program.push(statement());
   }
   return program;
+}
+
+/** f"Hi {name}, you are {age + 1}" -> ["Hi ", name, ", you are ", age + 1]. {{ and }} are plain braces. */
+function fstringParts(text: string, line: number): (string | Expr)[] {
+  const parts: (string | Expr)[] = [];
+  let buf = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '{' && text[i + 1] === '{') {
+      buf += '{';
+      i++;
+    } else if (ch === '}' && text[i + 1] === '}') {
+      buf += '}';
+      i++;
+    } else if (ch === '{') {
+      const end = text.indexOf('}', i + 1);
+      if (end < 0) throw new PyError('In an f-string, every { needs a } to close it.', line);
+      const inner = text.slice(i + 1, end).trim();
+      if (!inner) throw new PyError('Put a name or a sum inside the { } of an f-string.', line);
+      const prog = parse(inner);
+      if (prog.length !== 1 || prog[0].k !== 'expr') throw new PyError('Inside the { } of an f-string, put a name or a sum, like {name} or {age + 1}.', line);
+      if (buf) parts.push(buf);
+      buf = '';
+      parts.push({ ...prog[0].e, line });
+      i = end;
+    } else if (ch === '}') {
+      throw new PyError('In an f-string, a } needs a { before it.', line);
+    } else buf += ch;
+  }
+  if (buf) parts.push(buf);
+  return parts;
 }

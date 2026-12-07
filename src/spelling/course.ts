@@ -31,6 +31,13 @@ import {
   TEAM_E,
   TEAM_O,
   TRICKY_WORDS,
+  TION,
+  SION,
+  LE,
+  EL_AL,
+  ROOTS,
+  Y_IER,
+  F_VES,
   type SpellWord,
 } from './words';
 
@@ -775,7 +782,69 @@ const tricky: SpellUnit = {
   bee: BEE,
 };
 
-export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, doubles, magicE, teams, bossyR, oiOu, plurals, ingEd, affixes, tricky];
+// ---------- levels 13–16 (grades 4–5): the * chunk in each word is what the level teaches ----------
+
+function starUnit(u: Omit<SpellUnit, 'focus' | 'alts' | 'wrongs' | 'bee'>): SpellUnit {
+  return { ...u, focus: starSpot, alts: (w) => w.alts ?? [], wrongs: (w) => (w.alts ?? []).map((c) => join(w.parts, starSpot(w), c)), bee: BEE };
+}
+
+const tionSion = starUnit({
+  id: 'tion',
+  emoji: '📺',
+  title: '-tion and -sion',
+  about: 'The shun and zhun sounds at the end of long words.',
+  color: '#0369A1',
+  words: [...TION, ...SION],
+  lessons: [
+    { id: 'tion-1', title: '-tion', rules: [rule('-tion', 'The shun sound at the end of a word is usually spelled t i o n: nation, action, vacation.', [['nation', [1]], ['action', [1]], ['station', [1]], ['vacation', [1]]], TION)], makers: SPOT, words: TION },
+    { id: 'tion-2', title: '-sion', rules: [rule('-sion', 'The zhun sound, like in vision, is spelled s i o n. Some shun words use s i o n too: mansion, tension.', [['vision', [1]], ['decision', [1]], ['television', [1]], ['mansion', [1]]], SION)], makers: FINISH, words: SION },
+    { id: 'tion-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+});
+
+const leElAl = starUnit({
+  id: 'le',
+  emoji: '🐢',
+  title: '-le, -el, -al',
+  about: 'Three ways to spell the ending in table, camel and animal.',
+  color: '#15803D',
+  words: [...LE, ...EL_AL],
+  lessons: [
+    { id: 'le-1', title: '-le', rules: [rule('-le', 'Many words end in a consonant and l e: table, apple, turtle. The e is quiet.', [['table', [1]], ['apple', [1]], ['turtle', [1]], ['puzzle', [1]]], LE)], makers: SPOT, words: LE },
+    { id: 'le-2', title: '-el and -al', rules: [rule('-el · -al', 'Some words end in e l, like camel and towel. Others end in a l, like animal and metal. Learn which each word uses.', [['camel', [1]], ['towel', [1]], ['animal', [1]], ['metal', [1]]], EL_AL)], makers: FINISH, words: EL_AL },
+    { id: 'le-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+});
+
+const greekLatin = starUnit({
+  id: 'roots',
+  emoji: '🔭',
+  title: 'Greek and Latin roots',
+  about: 'Word parts with meanings: tele (far), graph (write), port (carry).',
+  color: '#6D28D9',
+  words: ROOTS,
+  lessons: [
+    { id: 'roots-1', title: 'tele, graph, port', rules: [rule('Roots', 'A root is a word part with a meaning. tele means far, graph means write, port means carry. Spell the root the same way every time.', [['telephone', [0]], ['photograph', [1]], ['transport', [1]], ['telescope', [0]]], ROOTS)], makers: SPOT, words: ROOTS.slice(0, 8) },
+    { id: 'roots-2', title: 'rupt, struct, spect', rules: [rule('More roots', 'rupt means break, struct means build, spect means look, aud means hear, vis means see.', [['erupt', [1]], ['construct', [1]], ['inspect', [1]], ['visible', [0]]], ROOTS)], makers: FINISH, words: ROOTS.slice(6) },
+    { id: 'roots-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+});
+
+const harderEndings = starUnit({
+  id: 'harder',
+  emoji: '🍂',
+  title: 'y to i, f to v',
+  about: 'happy becomes happier; leaf becomes leaves.',
+  color: '#C2410C',
+  words: [...Y_IER, ...F_VES],
+  lessons: [
+    { id: 'harder-1', title: 'y to i', rules: [rule('y to i', 'When a word ends in a consonant and y, change the y to i before e r or e s t: happy, happier, happiest.', [['happier', [1]], ['easiest', [1]], ['funnier', [1]], ['busiest', [1]]], Y_IER)], makers: SPOT, words: Y_IER },
+    { id: 'harder-2', title: 'f to ves', rules: [rule('f to ves', 'Many words that end in f or fe change to v e s for more than one: leaf, leaves; knife, knives.', [['leaves', [1]], ['knives', [1]], ['wolves', [1]], ['shelves', [1]]], F_VES)], makers: FINISH, words: F_VES },
+    { id: 'harder-3', title: 'Spell it', rules: [], makers: SPELL },
+  ],
+});
+
+export const SPELL_UNITS: SpellUnit[] = [firstSounds, shortVowels, digraphs, doubles, magicE, teams, bossyR, oiOu, plurals, ingEd, affixes, tricky, tionSion, leElAl, greekLatin, harderEndings];
 
 
 /** Every word a child spells on the path. */

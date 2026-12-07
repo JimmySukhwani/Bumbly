@@ -57,7 +57,7 @@ function check(ex: Exercise, where: string) {
 }
 
 test('the path: 9 levels, each lessons then a trophy review, ids unique', () => {
-  assert.equal(COURSE.length, 9);
+  assert.equal(COURSE.length, 12);
   assert.equal(new Set(PATH.map((n) => n.id)).size, PATH.length);
   for (const u of COURSE) {
     assert.ok(u.lessons.length >= 3, u.id);

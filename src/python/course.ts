@@ -739,7 +739,268 @@ const commands: Unit = {
   ],
 };
 
-export const COURSE: Unit[] = [beeMoves, sayHello, numberMagic, wordPlay, boxes, repeat, yesNo, lists, commands];
+// ---------- Level 10: Keep going (while loops) ----------
+
+const keepGoing: Unit = {
+  id: 'while',
+  emoji: '⏳',
+  title: 'Keep going',
+  about: 'A while loop repeats as long as something is True.',
+  color: '#0F766E',
+  lessons: [
+    {
+      id: 'while-1',
+      title: 'while',
+      teach: [() => teach('while n > 0:', 'A while loop keeps going while the check is True. Here n gets smaller each time, so the loop stops.', 'n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Go!")')],
+      makers: [
+        (rng) => {
+          const n = randInt(rng, 2, 4);
+          const down = Array.from({ length: n }, (_, i) => String(n - i));
+          return whatPrints(rng, `n = ${n}\nwhile n > 0:\n    print(n)\n    n -= 1`, [[...down, '0'].join('\n'), down.slice(1).join('\n') || '0', [...down].reverse().join('\n')]);
+        },
+        (rng) => {
+          const start = randInt(rng, 1, 3);
+          const limit = randInt(rng, 10, 40);
+          let n = start;
+          while (n < limit) n *= 2;
+          return whatPrints(rng, `n = ${start}\nwhile n < ${limit}:\n    n = n * 2\nprint(n)`, [String(n / 2), String(limit), String(n * 2)]);
+        },
+        (rng) => retry(rng, () => {
+          const n = randInt(rng, 3, 5);
+          const lines = Array.from({ length: n }, (_, i) => String(i + 1)).join('\n');
+          return fill(rng, `n = 1\nwhile n ___ ${n}:\n    print(n)\n    n += 1`, '<=', ['<', '>', '=='], { goal: lines });
+        }),
+        (rng) => build(rng, `n = ${randInt(rng, 2, 4)}\nwhile n > 0:\n    print(n)\n    n -= 1`, ['    n += 1'], { lines: true }),
+      ],
+    },
+    {
+      id: 'while-2',
+      title: 'Counting games',
+      teach: [() => teach('Count until…', 'A while loop is great when you do not know how many times to repeat: keep adding until you reach a goal.', 'total = 0\nsteps = 0\nwhile total < 10:\n    total += 3\n    steps += 1\nprint(steps)')],
+      makers: [
+        (rng) => {
+          const add = randInt(rng, 2, 5);
+          const goal = randInt(rng, 10, 25);
+          let total = 0;
+          let steps = 0;
+          while (total < goal) (total += add), steps++;
+          return whatPrints(rng, `total = 0\nsteps = 0\nwhile total < ${goal}:\n    total += ${add}\n    steps += 1\nprint(steps)`, [String(steps - 1), String(steps + 1), String(total)]);
+        },
+        (rng) => {
+          const add = randInt(rng, 2, 6);
+          const goal = randInt(rng, 12, 30);
+          let total = 0;
+          while (total < goal) total += add;
+          return whatPrints(rng, `total = 0\nwhile total < ${goal}:\n    total += ${add}\nprint(total)`, [String(total - add), String(goal), String(total + add)]);
+        },
+        (rng) => {
+          const lives = randInt(rng, 2, 4);
+          const out = [...Array.from({ length: lives }, (_, i) => `lives ${lives - i}`), 'game over'];
+          return whatPrints(rng, `lives = ${lives}\nwhile lives > 0:\n    print("lives", lives)\n    lives -= 1\nprint("game over")`, [out.slice(0, -1).join('\n'), [...out.slice(1)].join('\n'), ['game over', ...out.slice(0, -1)].join('\n')]);
+        },
+        (rng) => retry(rng, () => {
+          const n = randInt(rng, 3, 6);
+          return fill(rng, `count = 0\nwhile count < ${n}:\n    print("hop")\n    count ___ 1`, '+=', ['-=', '*=', '='], { goal: Array(n).fill('hop').join('\n') });
+        }),
+      ],
+    },
+    {
+      id: 'while-3',
+      title: 'Stop or forever?',
+      teach: [() => teach('Make it stop', 'If nothing changes inside the loop, the check stays True and the loop never stops. Always change something!', 'x = 1\nwhile x < 100:\n    x = x * 10\nprint(x)')],
+      makers: [
+        (rng) => {
+          const k = randInt(rng, 2, 3);
+          return whatPrints(rng, `x = 1\nwhile x < 100:\n    x = x * ${k * 5}\nprint(x)`, [String(k * 5), '100', String((k * 5) ** 3)]);
+        },
+        (rng) => {
+          const n = randInt(rng, 2, 5);
+          return retry(rng, () => whichCode(rng, Array.from({ length: n }, (_, i) => String(i)).join('\n'), `i = 0\nwhile i < ${n}:\n    print(i)\n    i += 1`, [`i = 0\nwhile i < ${n}:\n    i += 1\n    print(i)`, `i = 1\nwhile i < ${n}:\n    print(i)\n    i += 1`, `i = 0\nwhile i <= ${n}:\n    print(i)\n    i += 1`], 'Which code prints the numbers from 0?'));
+        },
+        (rng) => {
+          const a = randInt(rng, 20, 40);
+          const b = randInt(rng, 3, 7);
+          let n = a;
+          let c = 0;
+          while (n > 0) (n -= b), c++;
+          return whatPrints(rng, `cookies = ${a}\nkids = 0\nwhile cookies > 0:\n    cookies -= ${b}\n    kids += 1\nprint(kids)`, [String(c - 1), String(c + 1), String(Math.floor(a / b) === c ? c + 2 : Math.floor(a / b))]);
+        },
+        (rng) => build(rng, `n = 1\nwhile n < ${randInt(rng, 20, 60)}:\n    n = n * 2\nprint(n)`, ['    n = n - 2'], { lines: true }),
+      ],
+    },
+  ],
+};
+
+// ---------- Level 11: Talking text (f-strings) ----------
+
+const talking: Unit = {
+  id: 'fstr',
+  emoji: '💬',
+  title: 'Talking text',
+  about: 'f-strings put names and numbers inside text.',
+  color: '#B45309',
+  lessons: [
+    {
+      id: 'fstr-1',
+      title: 'f"Hi {name}"',
+      teach: [() => teach('f-strings', 'Put an f before the quotes. Then anything inside { } is filled in with its value.', 'name = "Ava"\nprint(f"Hi {name}!")')],
+      makers: [
+        (rng) => {
+          const n = pickOne(rng, NAMES);
+          return whatPrints(rng, `name = ${q(n)}\nprint(f"Hi {name}!")`, ['Hi {name}!', 'Hi name!', `Hi ${n}`]);
+        },
+        (rng) => {
+          const p = pickOne(rng, ['cat', 'dog', 'fish', 'frog']);
+          const n = randInt(rng, 2, 9);
+          return whatPrints(rng, `pet = ${q(p)}\ncount = ${n}\nprint(f"I have {count} {pet}s")`, [`I have count pets`, `I have {count} {pet}s`, `I have ${n} pets`].map((x) => x.replace('pets', `${p}s`)).concat(`I have ${n + 1} ${p}s`));
+        },
+        (rng) => retry(rng, () => {
+          const n = pickOne(rng, NAMES);
+          return fill(rng, `name = ${q(n)}\nprint(f"Go, {___}!")`, 'name', [q('name'), 'Name', n], { goal: `Go, ${n}!` });
+        }),
+        (rng) => {
+          const n = pickOne(rng, NAMES);
+          return build(rng, `name = ${q(n)}\nprint(f"Hello {name}")`, ['print("Hello {name}")'], { lines: true });
+        },
+      ],
+    },
+    {
+      id: 'fstr-2',
+      title: 'Sums inside',
+      teach: [() => teach('{a + b}', 'You can put a sum inside the { }. Python works it out first.', 'a = 4\nb = 3\nprint(f"{a} + {b} = {a + b}")')],
+      makers: [
+        (rng) => {
+          const [a, b] = [randInt(rng, 2, 9), randInt(rng, 2, 9)];
+          return whatPrints(rng, `a = ${a}\nb = ${b}\nprint(f"{a} + {b} = {a + b}")`, [`a + b = a + b`, `${a} + ${b} = ${a}${b}`, `${a} + ${b} = {a + b}`]);
+        },
+        (rng) => {
+          const age = randInt(rng, 6, 11);
+          return whatPrints(rng, `age = ${age}\nprint(f"Next year I will be {age + 1}")`, [`Next year I will be ${age}`, `Next year I will be age + 1`, `Next year I will be ${age}1`]);
+        },
+        (rng) => retry(rng, () => {
+          const n = randInt(rng, 2, 9);
+          return fill(rng, `n = ${n}\nprint(f"Double is {n ___ 2}")`, '*', ['+', '-', '//'], { goal: `Double is ${n * 2}` });
+        }),
+        (rng) => retry(rng, () => match([`print(f"{2 + 3}")`, `print(f"{2 * 3}")`, `print(f"2 + 3")`])),
+      ],
+    },
+    {
+      id: 'fstr-3',
+      title: 'Loops that talk',
+      teach: [() => teach('Loops and f-strings', 'Use an f-string inside a loop to make a table.', 'for i in range(1, 4):\n    print(f"{i} x 2 = {i * 2}")')],
+      makers: [
+        (rng) => {
+          const k = randInt(rng, 2, 5);
+          const lines = (m: number) => Array.from({ length: 3 }, (_, i) => `${i + 1} x ${k} = ${(i + 1) * m}`).join('\n');
+          return whatPrints(rng, `for i in range(1, 4):\n    print(f"{i} x ${k} = {i * ${k}}")`, [lines(k + 1), lines(1), Array.from({ length: 3 }, (_, i) => `${i} x ${k} = ${i * k}`).join('\n')]);
+        },
+        (rng) => {
+          const f = pickSome(rng, FRUITS, 2);
+          return whatPrints(rng, `for fruit in ${listOf(f)}:\n    print(f"I like {fruit}")`, [`I like fruit\nI like fruit`, f.map((x) => `I like {${x}}`).join('\n'), `I like ${f[0]}`]);
+        },
+        (rng) => build(rng, `for i in range(${randInt(rng, 2, 4)}):\n    print(f"Step {i}")`, ['print(f"Step {i}")'], { lines: true }),
+        (rng) => {
+          const n = randInt(rng, 2, 4);
+          return whatPrints(rng, `n = ${n}\nwhile n > 0:\n    print(f"{n} left")\n    n -= 1`, [Array.from({ length: n }, (_, i) => `${i + 1} left`).join('\n'), `n left`, Array.from({ length: n + 1 }, (_, i) => `${n - i} left`).join('\n')]);
+        },
+      ],
+    },
+  ],
+};
+
+// ---------- Level 12: Dictionaries ----------
+
+const PETS = ['cat', 'dog', 'fish', 'bird', 'frog', 'hamster'];
+const dictOf = (keys: string[], vals: number[]) => `{${keys.map((k, i) => `${q(k)}: ${vals[i]}`).join(', ')}}`;
+
+const dictionaries: Unit = {
+  id: 'dict',
+  emoji: '📒',
+  title: 'Dictionaries',
+  about: 'A dictionary keeps pairs: a key and its value.',
+  color: '#7C3AED',
+  lessons: [
+    {
+      id: 'dict-1',
+      title: 'Look it up',
+      teach: [() => teach('{"cat": 3}', 'A dictionary holds key: value pairs in { }. Look up a value with its key in [ ].', 'pets = {"cat": 3, "dog": 1}\nprint(pets["cat"])')],
+      makers: [
+        (rng) => {
+          const keys = pickSome(rng, PETS, 3);
+          const vals = keys.map(() => randInt(rng, 1, 9));
+          const i = randInt(rng, 0, 2);
+          return whatPrints(rng, `pets = ${dictOf(keys, vals)}\nprint(pets[${q(keys[i])}])`, [keys[i], ...vals.filter((_, j) => j !== i).map(String), `pets[${keys[i]}]`]);
+        },
+        (rng) => {
+          const keys = pickSome(rng, PETS, randInt(rng, 2, 4));
+          const vals = keys.map(() => randInt(rng, 1, 9));
+          return whatPrints(rng, `pets = ${dictOf(keys, vals)}\nprint(len(pets))`, [String(keys.length + 1), String(vals.reduce((a, b) => a + b, 0)), String(keys.length * 2)]);
+        },
+        (rng) => retry(rng, () => {
+          const keys = pickSome(rng, PETS, 3);
+          const vals = keys.map((_, i) => i + randInt(rng, 2, 4) * 3);
+          return fill(rng, `pets = ${dictOf(keys, vals)}\nprint(pets[___])`, q(keys[1]), [q(keys[0]), q(keys[2]), keys[1]], { goal: String(vals[1]) });
+        }),
+        (rng) => {
+          const k = pickOne(rng, PETS);
+          return build(rng, `zoo = {${q(k)}: ${randInt(rng, 2, 9)}}\nprint(zoo[${q(k)}])`, ['print(zoo)'], { lines: true });
+        },
+      ],
+    },
+    {
+      id: 'dict-2',
+      title: 'Change and add',
+      teach: [() => teach('pets["fish"] = 5', 'Put a value in with a key. A new key adds a pair; a key that is there gets a new value.', 'pets = {"cat": 3}\npets["fish"] = 5\npets["cat"] += 1\nprint(pets)')],
+      makers: [
+        (rng) => {
+          const [a, b] = pickSome(rng, PETS, 2);
+          const [x, y] = [randInt(rng, 1, 5), randInt(rng, 1, 5)];
+          return whatPrints(rng, `pets = {${q(a)}: ${x}}\npets[${q(b)}] = ${y}\nprint(len(pets))`, ['1', '3', String(x + y)]);
+        },
+        (rng) => {
+          const a = pickOne(rng, PETS);
+          const [x, y] = [randInt(rng, 1, 5), randInt(rng, 1, 5)];
+          return whatPrints(rng, `pets = {${q(a)}: ${x}}\npets[${q(a)}] += ${y}\nprint(pets[${q(a)}])`, [String(x), String(y), `${x}${y}`]);
+        },
+        (rng) => {
+          const [a, b] = pickSome(rng, PETS, 2);
+          const [x, y] = [randInt(rng, 1, 5), randInt(rng, 1, 5)];
+          return whatPrints(rng, `pets = {${q(a)}: ${x}}\npets[${q(b)}] = ${y}\nprint(pets)`, [`{'${a}': ${x}}`, `{'${b}': ${y}, '${a}': ${x}}`, `{'${a}': ${y}}`]);
+        },
+        (rng) => {
+          const [a, b] = pickSome(rng, PETS, 2);
+          return whatPrints(rng, `pets = {${q(a)}: 2}\nprint(${q(b)} in pets, ${q(a)} in pets)`, ['True False', 'True True', 'False False']);
+        },
+      ],
+    },
+    {
+      id: 'dict-3',
+      title: 'Pet shop',
+      teach: [() => teach('for key in dict', 'A for loop over a dictionary visits every key. Use the key to get its value.', 'stock = {"cat": 2, "dog": 4}\nfor pet in stock:\n    print(pet, stock[pet])')],
+      makers: [
+        (rng) => {
+          const keys = pickSome(rng, PETS, 2);
+          const vals = keys.map(() => randInt(rng, 1, 9));
+          return whatPrints(rng, `stock = ${dictOf(keys, vals)}\nfor pet in stock:\n    print(pet, stock[pet])`, [keys.join('\n'), vals.join('\n'), `${keys[1]} ${vals[1]}\n${keys[0]} ${vals[0]}`]);
+        },
+        (rng) => {
+          const keys = pickSome(rng, PETS, 3);
+          const vals = keys.map(() => randInt(rng, 1, 9));
+          const total = vals.reduce((a, b) => a + b, 0);
+          return whatPrints(rng, `stock = ${dictOf(keys, vals)}\ntotal = 0\nfor pet in stock:\n    total += stock[pet]\nprint(total)`, [String(keys.length), String(total + 1), String(Math.max(...vals))]);
+        },
+        (rng) => {
+          const keys = pickSome(rng, PETS, 2);
+          const vals = keys.map(() => randInt(rng, 1, 9));
+          return whatPrints(rng, `prices = ${dictOf(keys, vals)}\nfor pet in prices:\n    print(f"A {pet} costs {prices[pet]} dollars")`, [keys.map((k, i) => `A ${k} costs ${vals[1 - i]} dollars`).join('\n'), keys.map(() => `A {pet} costs {prices[pet]} dollars`).join('\n'), `A ${keys[0]} costs ${vals[0]} dollars`]);
+        },
+        (rng) => build(rng, `stock = {${q(pickOne(rng, PETS))}: ${randInt(rng, 1, 9)}}\nfor pet in stock:\n    print(pet)`, ['print(stock[0])'], { lines: true }),
+      ],
+    },
+  ],
+};
+
+export const COURSE: Unit[] = [beeMoves, sayHello, numberMagic, wordPlay, boxes, repeat, yesNo, lists, commands, keepGoing, talking, dictionaries];
 
 // ---------- the path ----------
 

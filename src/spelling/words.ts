@@ -176,6 +176,45 @@ export const TRICKY_WORDS = list(`
   d *oes=us/uz/os, ag *ai n=e/i/ay, m *a ny=e/ee/en, *a ny=e/i/en, *o nce=wu/wo/wun, t *wo=u/ew/oo, l *augh=af/aff/arf, *one=wun/wone/wan
 `);
 
+/** Level 13: -tion and -sion. The * chunk is the ending; after = are ways children often spell it. */
+export const TION = list(`
+  na *tion=shun/sion/tian, ac *tion=shun/sion/tian, sta *tion=shun/sion/tian, mo *tion=shun/sion/tian, lo *tion=shun/sion/tian,
+  frac *tion=shun/sion/tian, men *tion=shun/sion/tian, vaca *tion=shun/sion/tian, direc *tion=shun/sion/tian, collec *tion=shun/sion/tian,
+  inven *tion=shun/sion/tian, addi *tion=shun/sion/tian, elec *tion=shun/sion/tian, por *tion=shun/sion/tian
+`);
+export const SION = list(`
+  vi *sion=zhun/tion/shun, televi *sion=zhun/tion/shun, deci *sion=zhun/tion/shun, divi *sion=zhun/tion/shun, explo *sion=zhun/tion/shun,
+  confu *sion=zhun/tion/shun, man *sion=shun/tion/zhun, ten *sion=shun/tion/zhun, ver *sion=zhun/tion/shun, revi *sion=zhun/tion/shun
+`);
+
+/** Level 14: -le, -el, -al endings. */
+export const LE = list(`
+  ta *ble=bel/bal/bul, ap *ple=pel/pal/pul, pur *ple=pel/pal/pul, can *dle=del/dal/dul, tur *tle=tel/tal/tul, lit *tle=tel/tal/tul,
+  puz *zle=zel/zal/zul, bub *ble=bel/bal/bul, mid *dle=del/dal/dul, pick *le=el/al/ul, gig *gle=gel/gal/gul, peb *ble=bel/bal/bul
+`);
+export const EL_AL = list(`
+  cam *el=le/al/ul, tun *nel=nle/nal/nul, trav *el=le/al/ul, lab *el=le/al/ul, tow *el=le/al/ul, nick *el=le/al/ul,
+  anim *al=le/el/ul, sign *al=le/el/ul, met *al=le/el/ul, ped *al=le/el/ul, fin *al=le/el/ul, tot *al=le/el/ul
+`);
+
+/** Level 15: Greek and Latin roots. The * chunk is the root. */
+export const ROOTS = list(`
+  *tele phone=tel/tella/telly, *tele scope=tel/tella/telly, photo *graph=graf/graff/grafe, auto *graph=graf/graff/grafe,
+  trans *port=pourt/porte/purt, ex *port=pourt/porte/purt, inter *rupt=rup/rupped/rubt, e *rupt=rup/rubt/rupe,
+  con *struct=strukt/struck/strucked, in *spect=spekt/speck/spected, *aud ience=od/awd/aw, *vis ible=viz/vizz/vez,
+  micro *scope=skope/scop/skop, *bio logy=byo/bi/bie, *geo graphy=jeo/gio/jio, *therm ometer=thurm/therum/thrum
+`);
+
+/** Level 16: harder endings: y to i with -er and -est, and f to v with -es. */
+export const Y_IER = list(`
+  happ *ier=yer/yier/eir, happ *iest=yest/yiest/eist, eas *iest=yest/yiest/eist, funn *ier=yer/yier/eir, bus *iest=yest/yiest/eist,
+  tin *iest=yest/yiest/eist, heav *ier=yer/yier/eir, earl *ier=yer/yier/eir, prett *iest=yest/yiest/eist, sill *ier=yer/yier/eir
+`);
+export const F_VES = list(`
+  lea *ves=fs/fes/vs, wol *ves=fs/fes/vs, kni *ves=fes/fs/vs, hal *ves=fs/fes/vs, shel *ves=fs/fes/vs, loa *ves=fs/fes/vs,
+  cal *ves=fs/fes/vs, li *ves=fes/fs/vs, wi *ves=fes/fs/vs, thie *ves=fs/fes/vs, scar *ves=fs/fes/vs, el *ves=fs/fes/vs
+`);
+
 /**
  * Real words (or other right spellings) that a made-up misspelling could land on.
  * A wrong spelling to pick from is never one of these.

@@ -127,3 +127,25 @@ test('the bee moves, turns, bumps and finds the flower', () => {
   assert.match(runPython('bee.fly()', world).error!.message, /forward\(\), left\(\) and right\(\)/);
   assert.match(runPython('bee.forward()').error!.message, /bee/);
 });
+
+test('f-strings: names and sums inside { }', () => {
+  assert.equal(out('name = "Ava"\nage = 9\nprint(f"Hi {name}, next year you will be {age + 1}!")'), 'Hi Ava, next year you will be 10!');
+  assert.equal(out("print(f'{3 * 4} cookies')"), '12 cookies');
+  assert.equal(out('print(f"{{braces}}")'), '{braces}');
+  assert.equal(out('for i in range(2):\n    print(f"Lap {i}")'), 'Lap 0\nLap 1');
+  assert.match(err('print(f"Hi {name}")'), /does not know "name"/);
+  assert.match(err('print(f"Hi {")'), /needs a \}/);
+});
+
+test('while loops: counting games', () => {
+  assert.equal(out('n = 1\nwhile n < 20:\n    n = n * 2\nprint(n)'), '32');
+  assert.equal(out('lives = 3\nwhile lives > 0:\n    print("lives:", lives)\n    lives -= 1\nprint("game over")'), 'lives: 3\nlives: 2\nlives: 1\ngame over');
+});
+
+test('dictionaries: make, look up, change, add, loop, len, in, keys, values, get', () => {
+  const src = 'pets = {"cat": 2, "dog": 1}\npets["fish"] = 5\npets["cat"] += 1\nprint(pets["cat"], len(pets))\nfor p in pets:\n    print(p, pets[p])\nprint("dog" in pets, "cow" in pets)\nprint(pets)\nprint(pets.keys(), sum(pets.values()), pets.get("cow", 0))';
+  assert.equal(out(src), "3 3\ncat 3\ndog 1\nfish 5\nTrue False\n{'cat': 3, 'dog': 1, 'fish': 5}\n['cat', 'dog', 'fish'] 9 0");
+  assert.match(err('d = {"a": 1}\nprint(d["b"])'), /no key 'b'/);
+  assert.match(err('d = {"a" 1}'), /:/);
+  assert.equal(out('d = {}\nprint(len(d), d)'), '0 {}');
+});

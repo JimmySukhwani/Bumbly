@@ -23,7 +23,13 @@ export interface PyList {
   t: 'list';
   items: Value[];
 }
-export type Value = number | string | boolean | null | PyList | PyFunc | Builtin | { t: 'bee' };
+export interface PyDict {
+  t: 'dict';
+  /** Keys in the order they were added, and their values */
+  keys: Value[];
+  vals: Value[];
+}
+export type Value = number | string | boolean | null | PyList | PyDict | PyFunc | Builtin | { t: 'bee' };
 
 // ---------- The bee ----------
 
@@ -77,6 +83,7 @@ export function typeName(v: Value): string {
   if (typeof v === 'string') return 'text';
   if (typeof v === 'boolean') return 'True/False';
   if (v.t === 'list') return 'list';
+  if (v.t === 'dict') return 'dictionary';
   if (v.t === 'bee') return 'bee';
   return 'command';
 }
@@ -95,6 +102,7 @@ export function repr(v: Value): string {
   if (typeof v === 'number') return String(v);
   if (typeof v === 'string') return v.includes("'") && !v.includes('"') ? `"${v}"` : `'${v.replace(/'/g, "\\'")}'`;
   if (v.t === 'list') return `[${v.items.map(repr).join(', ')}]`;
+  if (v.t === 'dict') return `{${v.keys.map((k, i) => `${repr(k)}: ${repr(v.vals[i])}`).join(', ')}}`;
   if (v.t === 'bee') return '<bee>';
   return `<command ${v.name}>`;
 }
@@ -102,12 +110,18 @@ export function repr(v: Value): string {
 export function truthy(v: Value): boolean {
   if (v === null || v === false || v === 0 || v === '') return false;
   if (typeof v === 'object' && v.t === 'list') return v.items.length > 0;
+  if (typeof v === 'object' && v.t === 'dict') return v.keys.length > 0;
   return true;
 }
 
 function equal(a: Value, b: Value): boolean {
   if (typeof a === 'object' && a && a.t === 'list' && typeof b === 'object' && b && b.t === 'list')
     return a.items.length === b.items.length && a.items.every((x, i) => equal(x, b.items[i]));
+  if (typeof a === 'object' && a && a.t === 'dict' && typeof b === 'object' && b && b.t === 'dict')
+    return a.keys.length === b.keys.length && a.keys.every((k, i) => {
+      const j = b.keys.findIndex((x) => equal(x, k));
+      return j >= 0 && equal(a.vals[i], b.vals[j]);
+    });
   if (typeof a === 'boolean' && typeof b === 'number') return Number(a) === b;
   if (typeof b === 'boolean' && typeof a === 'number') return Number(b) === a;
   return a === b;
@@ -115,6 +129,8 @@ function equal(a: Value, b: Value): boolean {
 
 const isNum = (v: Value): v is number => typeof v === 'number';
 const isList = (v: Value): v is PyList => typeof v === 'object' && v !== null && v.t === 'list';
+const isDict = (v: Value): v is PyDict => typeof v === 'object' && v !== null && v.t === 'dict';
+const keyAt = (d: PyDict, k: Value) => d.keys.findIndex((x) => equal(x, k));
 
 // ---------- Running ----------
 
@@ -156,6 +172,7 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
         const v = args[0];
         if (typeof v === 'string') return v.length;
         if (isList(v)) return v.items.length;
+        if (isDict(v)) return v.keys.length;
         return fail(`len() works on text and lists, not on a ${typeName(v)}.`, line);
       }),
     ],
@@ -287,6 +304,20 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
         return lookup(e.id, scope, e.line);
       case 'list':
         return { t: 'list', items: e.items.map((x) => evaluate(x, scope)) };
+      case 'dict': {
+        const d: PyDict = { t: 'dict', keys: [], vals: [] };
+        e.keys.forEach((kx, i) => {
+          const k = evaluate(kx, scope);
+          if (typeof k === 'object' && k !== null) fail('A dictionary key must be text, a number or True/False.', e.line);
+          const v = evaluate(e.values[i], scope);
+          const at = keyAt(d, k);
+          if (at >= 0) d.vals[at] = v;
+          else d.keys.push(k), d.vals.push(v);
+        });
+        return d;
+      }
+      case 'fstr':
+        return e.parts.map((p) => (typeof p === 'string' ? p : str(evaluate(p, scope)))).join('');
       case 'neg': {
         const v = evaluate(e.a, scope);
         if (!isNum(v)) return fail('Only numbers can have a minus in front.', e.line);
@@ -313,6 +344,11 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
       case 'index': {
         const obj = evaluate(e.obj, scope);
         const at = evaluate(e.at, scope);
+        if (isDict(obj)) {
+          const i = keyAt(obj, at);
+          if (i < 0) return fail(`The dictionary has no key ${repr(at)}.`, e.line);
+          return obj.vals[i];
+        }
         if (!isNum(at)) return fail('The number inside [ ] must be a whole number.', e.line);
         if (typeof obj === 'string') {
           const i = at < 0 ? obj.length + at : at;
@@ -340,6 +376,17 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
 
   const method = (obj: Value, name: string, line: number): Builtin => {
     if (typeof obj === 'object' && obj !== null && obj.t === 'bee') return beeMethod(name, line);
+    if (isDict(obj)) {
+      if (name === 'keys') return builtin('keys', (a, l) => (want('keys', a, 0, l), { t: 'list', items: [...obj.keys] }));
+      if (name === 'values') return builtin('values', (a, l) => (want('values', a, 0, l), { t: 'list', items: [...obj.vals] }));
+      if (name === 'get')
+        return builtin('get', (a, l) => {
+          want('get', a, 1, l, 2);
+          const i = keyAt(obj, a[0]);
+          return i >= 0 ? obj.vals[i] : (a[1] ?? null);
+        });
+      return fail(`Dictionaries know .keys(), .values() and .get(), not .${name}().`, line);
+    }
     if (typeof obj === 'string') {
       const s = obj;
       if (name === 'upper') return builtin('upper', (a, l) => (want('upper', a, 0, l), s.toUpperCase()));
@@ -417,7 +464,8 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
       let has: boolean;
       if (typeof b === 'string' && typeof a === 'string') has = b.includes(a);
       else if (isList(b)) has = b.items.some((x) => equal(x, a));
-      else return fail('"in" looks inside text or a list.', line);
+      else if (isDict(b)) has = keyAt(b, a) >= 0;
+      else return fail('"in" looks inside text, a list or a dictionary.', line);
       return op === 'in' ? has : !has;
     }
     const ok = (isNum(a) && isNum(b)) || (typeof a === 'string' && typeof b === 'string');
@@ -438,7 +486,14 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
     if (target.k === 'index') {
       const obj = evaluate(target.obj, scope);
       const at = evaluate(target.at, scope);
-      if (!isList(obj)) return fail('Only a list can change one of its spots.', line);
+      if (isDict(obj)) {
+        if (typeof at === 'object' && at !== null) return fail('A dictionary key must be text, a number or True/False.', line);
+        const i = keyAt(obj, at);
+        if (i >= 0) obj.vals[i] = v;
+        else obj.keys.push(at), obj.vals.push(v);
+        return;
+      }
+      if (!isList(obj)) return fail('Only a list or a dictionary can change one of its spots.', line);
       if (!isNum(at) || at >= obj.items.length || at < -obj.items.length) return fail(`The list has no spot number ${repr(at)}.`, line);
       obj.items[at < 0 ? obj.items.length + at : at] = v;
     }
@@ -467,7 +522,7 @@ export function runPython(src: string, world?: BeeWorld): RunResult {
       }
       case 'for': {
         const it = evaluate(s.iter, scope);
-        const items = typeof it === 'string' ? [...it] : isList(it) ? [...it.items] : fail(`A for loop goes over a list, a range or text, not a ${typeName(it)}.`, s.line);
+        const items = typeof it === 'string' ? [...it] : isList(it) ? [...it.items] : isDict(it) ? [...it.keys] : fail(`A for loop goes over a list, a range, text or a dictionary, not a ${typeName(it)}.`, s.line);
         for (const v of items) {
           assign({ k: 'name', id: s.name, line: s.line }, v, scope, s.line);
           try {

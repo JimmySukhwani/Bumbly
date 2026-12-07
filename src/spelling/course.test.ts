@@ -73,8 +73,8 @@ test('every word: 2 or more wrong spellings, never a real word; a gap has a wron
     }
 });
 
-test('the path: 12 levels, each ends with a Spelling Bee round', () => {
-  assert.equal(SPELL_UNITS.length, 12);
+test("the path: 16 levels, each ends with a Spelling Bee round", () => {
+  assert.equal(SPELL_UNITS.length, 16);
   assert.equal(new Set(SPELL_PATH.map((n) => n.id)).size, SPELL_PATH.length);
   for (const u of SPELL_UNITS) assert.ok(SPELL_PATH.filter((n) => n.unit === u).at(-1)!.review);
 });
