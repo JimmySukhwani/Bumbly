@@ -8,6 +8,7 @@ import type { SetOutcome } from '../../progress/history';
 import { speak } from '../../practice/ui/speech';
 import { buildLesson, nodeById } from '../course';
 import type { Exercise, Match, Order } from '../exercises';
+import { DesignIt } from './DesignIt';
 import { DiagramView, TableView } from './Diagram';
 import './design.css';
 
@@ -32,7 +33,7 @@ export function DesignLesson({ nodeId, autoRead, onFinished, onSetDone, onExit }
       onFinished={onFinished}
       onSetDone={onSetDone}
       onExit={onExit}
-      view={(p) => <ExerciseView {...p} />}
+      view={(p) => (p.ex.kind === 'design' ? <DesignIt {...p} ex={p.ex} /> : <ExerciseView {...p} />)}
     />
   );
 }

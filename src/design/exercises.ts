@@ -25,6 +25,11 @@ export const PARTS = {
   balancer: { emoji: '🚦', name: 'Load balancer', job: 'Shares requests between servers', like: 'A greeter who sends each family to a free table' },
   cache: { emoji: '⚡', name: 'Cache', job: 'Keeps popular answers close by', like: 'Snacks kept on your desk' },
   cdn: { emoji: '🌍', name: 'CDN', job: 'Keeps copies of big files near you', like: 'A library in every town with the same book' },
+  queue: { emoji: '🎟️', name: 'Queue', job: 'Holds slow jobs in a line until a worker is free', like: 'Order tickets on a rail in a kitchen' },
+  worker: { emoji: '👷', name: 'Worker', job: 'Takes the next job from the queue and does it', like: 'A cook who takes the next ticket' },
+  login: { emoji: '🔑', name: 'Login', job: 'Checks who you are', like: 'A key that opens only your locker' },
+  lock: { emoji: '🔒', name: 'Lock', job: 'Scrambles messages so nobody on the way can read them', like: 'A sealed envelope' },
+  backup: { emoji: '💾', name: 'Backup', job: 'A spare of everything, kept far away', like: "A spare of your homework at Grandma's house" },
 } as const satisfies Record<string, Part>;
 
 export type PartId = keyof typeof PARTS;
@@ -62,7 +67,7 @@ export interface Diagram {
   hops: Hop[];
 }
 
-type NodeSpec = [id: string, part: PartId | '?', x: number, y: number, label?: string];
+export type NodeSpec = [id: string, part: PartId | '?', x: number, y: number, label?: string];
 
 /** Builds a diagram: nodes, links written "a-b", and the bee's hops. */
 export function diagram(nodes: NodeSpec[], links: string[], hops: [from: string, to: string, note: string][] = []): Diagram {
@@ -127,7 +132,28 @@ export interface Match extends Base {
   pairs: [string, string][];
 }
 
-export type Exercise = Teach | Pick | Order | Match;
+/** One empty spot in a Design it picture. */
+export interface Slot {
+  /** The node it fills */
+  id: string;
+  part: PartId;
+  /** What goes wrong without the part, in one sentence */
+  broken: string;
+}
+
+/** Design it: a made-up app, what it needs, a picture with empty spots and a tray of parts. */
+export interface Design extends Base {
+  kind: 'design';
+  app: string;
+  needs: string[];
+  /** The finished picture, with the bee's test flight */
+  diagram: Diagram;
+  slots: Slot[];
+  /** The parts to choose from: the right ones and a few that do not belong */
+  tray: PartId[];
+}
+
+export type Exercise = Teach | Pick | Order | Match | Design;
 export type Maker = (rng: Rng) => Exercise;
 
 // ---------- small helpers ----------
@@ -179,4 +205,80 @@ export function match(prompt: string, pairs: [string, string][]): Match {
 export function matchParts(rng: Rng, ids: PartId[], by: 'job' | 'like'): Match {
   const three = pickSome(rng, ids, 3);
   return match(by === 'job' ? 'Match each part to its job' : 'Match each part to what it is like', three.map((id) => [partChoice(id), PARTS[id][by]]));
+}
+
+// ---------- Design it ----------
+
+export interface DesignSpec {
+  app: string;
+  needs: string[];
+  nodes: NodeSpec[];
+  links: string[];
+  hops: [from: string, to: string, note: string][];
+  /** The empty spots: node id, and what goes wrong without that part */
+  slots: Record<string, string>;
+  /** Parts on the tray that do not belong */
+  decoys: PartId[];
+}
+
+export function design(rng: Rng, spec: DesignSpec): Design {
+  const d = diagram(spec.nodes, spec.links, spec.hops);
+  const slots = Object.entries(spec.slots).map(([id, broken]): Slot => {
+    const n = d.nodes.find((x) => x.id === id);
+    if (!n || n.part === '?') throw new Error(`No part for the empty spot ${id} in ${spec.app}`);
+    return { id, part: n.part, broken };
+  });
+  const parts = slots.map((s) => s.part);
+  if (new Set(parts).size !== parts.length) throw new Error(`Each empty spot needs a different part: ${spec.app}`);
+  const tray = shuffle(rng, [...parts, ...spec.decoys.filter((p) => !parts.includes(p))]);
+  return {
+    kind: 'design',
+    app: spec.app,
+    needs: spec.needs,
+    prompt: `Design it: ${spec.app}`,
+    say: `Design it: ${spec.app}. ${spec.needs.join(' ')} Tap an empty spot, then tap the part that belongs there. Then tap Test.`,
+    text: `Design it: ${spec.app} → ${parts.map(partChoice).join(', ')}`,
+    diagram: { ...d, nodes: d.nodes.map((n) => (slots.some((s) => s.id === n.id) ? { ...n, label: undefined } : n)) },
+    slots,
+    tray,
+  };
+}
+
+export interface Tested {
+  ok: boolean;
+  /** The empty spots holding the wrong part, or nothing */
+  wrong: string[];
+  /** What goes wrong, in one sentence (when not ok) */
+  broken?: string;
+  /** The picture as the child built it; when it works, with the bee's flight */
+  built: Diagram;
+}
+
+/**
+ * Tests a design. Two empty spots joined to the same parts (a database and file storage,
+ * both behind the server) may be filled either way round.
+ */
+export function testDesign(ex: Design, fills: Record<string, PartId | undefined>): Tested {
+  const joined = (id: string) => ex.diagram.links.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : [])).sort().join(',');
+  const fits = (id: string) => ex.slots.filter((s) => joined(s.id) === joined(id)).map((s) => s.part);
+  const wrong = ex.slots.filter((s) => !fills[s.id] || !fits(s.id).includes(fills[s.id]!)).map((s) => s.id);
+  /** The spot where a part sits and can do its job */
+  const placed = (part: PartId) => ex.slots.find((s) => fills[s.id] === part && fits(s.id).includes(part))?.id;
+  const missing = ex.slots.find((s) => !placed(s.part));
+  const ok = wrong.length === 0 && !missing;
+  const where = (id: string) => {
+    const slot = ex.slots.find((s) => s.id === id);
+    return slot ? (placed(slot.part) ?? id) : id;
+  };
+  const onPicture = missing && Object.values(fills).includes(missing.part);
+  return {
+    ok,
+    wrong,
+    broken: missing ? (onPicture ? `${partChoice(missing.part)} is in the wrong spot, so it cannot do its job.` : missing.broken) : undefined,
+    built: {
+      nodes: ex.diagram.nodes.map((n) => (ex.slots.some((s) => s.id === n.id) ? { ...n, part: fills[n.id] ?? '?' } : n)),
+      links: ex.diagram.links,
+      hops: ok ? ex.diagram.hops.map((h) => ({ ...h, from: where(h.from), to: where(h.to) })) : [],
+    },
+  };
 }

@@ -12,9 +12,21 @@ interface Props {
   /** Goes up by one each time the bee should fly (the Send button). Left out: a still picture, no bee. */
   flight?: number;
   onFlown?: () => void;
+  /** Design it: the empty spots a child can tap */
+  slots?: Slots;
 }
 
-export function DiagramView({ diagram, flight, onFlown }: Props) {
+export interface Slots {
+  ids: string[];
+  /** The spot the next part goes into */
+  selected: string | null;
+  /** Spots holding the wrong part, shown after Test */
+  wrong: string[];
+  locked: boolean;
+  onTap: (id: string) => void;
+}
+
+export function DiagramView({ diagram, flight, onFlown, slots }: Props) {
   /** Which hop the bee is on; -1 before it starts */
   const [hop, setHop] = useState(-1);
   const timer = useRef<number>();
@@ -42,21 +54,45 @@ export function DiagramView({ diagram, flight, onFlown }: Props) {
 
   return (
     <div className="ds-diagram-wrap">
-      <div className={`ds-diagram${diagram.nodes.every((n) => n.y === diagram.nodes[0].y) ? ' flat' : ''}`} role="img" aria-label={`A picture of: ${diagram.nodes.map((n) => (n.part === '?' ? 'a missing part' : n.label || PARTS[n.part].name)).join(', ')}`}>
+      <div className={`ds-diagram${diagram.nodes.every((n) => n.y === diagram.nodes[0].y) ? ' flat' : ''}`} role={slots ? 'group' : 'img'} aria-label={`A picture of: ${diagram.nodes.map((n) => (n.part === '?' ? 'a missing part' : n.label || PARTS[n.part].name)).join(', ')}`}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {diagram.links.map(([a, b]) => {
             const on = active.includes(a) && active.includes(b);
             return <line key={`${a}-${b}`} x1={at(a).x} y1={at(a).y} x2={at(b).x} y2={at(b).y} className={on ? 'on' : ''} vectorEffect="non-scaling-stroke" />;
           })}
         </svg>
-        {diagram.nodes.map((n) => (
-          <div key={n.id} className={`ds-node${n.part === '?' ? ' missing' : ''}${active[1] === n.id ? ' on' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}>
-            <span className="ds-node-icon" aria-hidden="true">
-              {n.part === '?' ? '?' : PARTS[n.part].emoji}
-            </span>
-            {n.label !== '' && n.part !== '?' && <span className="ds-node-name">{n.label ?? PARTS[n.part].name}</span>}
-          </div>
-        ))}
+        {diagram.nodes.map((n) => {
+          const inside = (
+            <>
+              <span className="ds-node-icon" aria-hidden="true">
+                {n.part === '?' ? '?' : PARTS[n.part].emoji}
+              </span>
+              {n.label !== '' && n.part !== '?' && <span className="ds-node-name">{n.label ?? PARTS[n.part].name}</span>}
+            </>
+          );
+          const cls = `ds-node${n.part === '?' ? ' missing' : ''}${active[1] === n.id ? ' on' : ''}`;
+          const style = { left: `${n.x}%`, top: `${n.y}%` };
+          if (!slots?.ids.includes(n.id)) {
+            return (
+              <div key={n.id} className={cls} style={style}>
+                {inside}
+              </div>
+            );
+          }
+          return (
+            <button
+              key={n.id}
+              type="button"
+              className={`${cls} slot${slots.selected === n.id ? ' selected' : ''}${slots.wrong.includes(n.id) ? ' wrong' : ''}`}
+              style={style}
+              disabled={slots.locked}
+              aria-label={n.part === '?' ? 'An empty spot' : `${PARTS[n.part].name}. Tap to take it out.`}
+              onClick={() => slots.onTap(n.id)}
+            >
+              {inside}
+            </button>
+          );
+        })}
         {bee && (
           <div className={`ds-bee${hop >= 0 ? ' flying' : ''}`} style={{ left: `${bee.x}%`, top: `${bee.y}%`, transitionDuration: `${hop >= 0 ? 1100 : 0}ms` }} aria-hidden="true">
             🐝<span className="ds-letter">✉️</span>

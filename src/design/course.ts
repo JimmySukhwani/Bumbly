@@ -1,9 +1,12 @@
-// How Apps Work: levels 1 to 6 (PLAN.md section 7c). Levels 7 to 11 come in part C.
+// How Apps Work: levels 1 to 6 (PLAN.md section 7c). Levels 7 to 11 are in later.ts.
 // Each level opens with an app a child knows, teaches a part, then practices.
 // Real apps are described as "the simple picture": the real ones have many more parts.
 
-import { buildFrom, makePath, pathInfo, type Lesson as PathLesson, type PathNode as CoursePathNode, type Unit as PathUnit } from '../coding/path';
+import { buildFrom, makePath, pathInfo } from '../coding/path';
 import { randInt, shuffle, type Rng } from '../math/random';
+import { APPS, KIDS, SITES, number, type App, type PathNode, type Unit } from './bits';
+import { designOf, JOKES, QUIZ } from './designs';
+import { LATER } from './later';
 import {
   PARTS,
   diagram,
@@ -16,43 +19,13 @@ import {
   pickPart,
   pickSome,
   teach,
-  type Diagram,
   type Exercise,
   type Maker,
   type PartId,
   type Table,
 } from './exercises';
 
-export type Lesson = PathLesson<Exercise>;
-export type Unit = PathUnit<Exercise>;
-export type PathNode = CoursePathNode<Exercise>;
-
-// ---------- apps to talk about ----------
-
-interface App {
-  /** "a video app" */
-  app: string;
-  /** "play a show" */
-  ask: string;
-  /** "the show" */
-  get: string;
-}
-
-const APPS: App[] = [
-  { app: 'a video app', ask: 'play a show', get: 'the show' },
-  { app: 'a music app', ask: 'play a song', get: 'the song' },
-  { app: 'a game', ask: 'see the high scores', get: 'the high scores' },
-  { app: 'a weather app', ask: "see today's weather", get: 'the weather' },
-  { app: 'a map app', ask: 'find the park', get: 'the map' },
-  { app: 'a library app', ask: 'find a book', get: 'the list of books' },
-];
-
-const KIDS = ['Ava', 'Leo', 'Mia', 'Sam', 'Zoe', 'Max', 'Ivy', 'Ben'];
-const SITES = ['beetube.example', 'petpics.example', 'mathgame.example', 'storytime.example', 'snackshop.example', 'kidsmaps.example'];
-
-/** A number question: the right number and some near misses. */
-const number = (rng: Rng, prompt: string, right: number, wrong: number[], extra: { why?: string; table?: Table; diagram?: Diagram } = {}) =>
-  pick(rng, prompt, String(right), wrong.filter((n) => n >= 0).map(String), extra);
+export type { Lesson, PathNode, Unit } from './bits';
 
 // ---------- diagrams ----------
 
@@ -723,7 +696,7 @@ const tooManyVisitors: Unit = {
       id: 'many-3',
       title: 'When one breaks',
       teach: [() => teach('The app keeps going', 'More servers help in another way. If one breaks, the load balancer stops sending it requests, and the others carry on.', { diagram: LB_BROKEN })],
-      makers: [oneBreaks, shareEvenly, balancerOrder, afterBreak, whereBalancer],
+      makers: [oneBreaks, shareEvenly, balancerOrder, afterBreak, whereBalancer, designOf(QUIZ)],
     },
   ],
 };
@@ -843,12 +816,12 @@ const faster: Unit = {
             table: { head: ['Part', 'Its job'], rows: FIX_PARTS.map((id) => [`${PARTS[id].emoji} ${PARTS[id].name}`, PARTS[id].job]) },
           }),
       ],
-      makers: [whichFixes, whatFor, jobsSoFar(FIX_PARTS, 'job'), whichFixes, bigTrip, jobsSoFar(FIX_PARTS, 'like')],
+      makers: [whichFixes, whatFor, jobsSoFar(FIX_PARTS, 'job'), whichFixes, bigTrip, jobsSoFar(FIX_PARTS, 'like'), designOf(JOKES)],
     },
   ],
 };
 
-export const COURSE: Unit[] = [pressPlay, findingTheWay, remembering, photosAndVideos, tooManyVisitors, faster];
+export const COURSE: Unit[] = [pressPlay, findingTheWay, remembering, photosAndVideos, tooManyVisitors, faster, ...LATER];
 
 // ---------- the path ----------
 
