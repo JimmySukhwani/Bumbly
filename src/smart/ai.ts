@@ -1,4 +1,4 @@
-// AI Smarts, levels 1 to 6 (PLAN.md section 7d). Levels 7 to 12 come in part B.
+// AI Smarts, levels 1 to 6 (PLAN.md section 7d). Levels 7 to 12 are in aiLater.ts.
 // The order follows AI4K12's big ideas for K-2 and 3-5: what AI is, how it senses,
 // that it is a tool and not alive, how it learns from examples, how bad examples
 // lead it wrong, and that it makes mistakes while sounding sure.
@@ -6,6 +6,7 @@
 
 import { makePath, pathInfo, type Unit as PathUnit } from '../coding/path';
 import { randInt, shuffle, type Rng } from '../math/random';
+import { LATER } from './aiLater';
 import { ask, matcher, order, pick, pickOne, pickSome, sorter, spot, spotter, teach, type Card, type Exercise, type Maker, type Q } from './exercises';
 
 export type Unit = PathUnit<Exercise>;
@@ -715,6 +716,7 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  ...LATER,
 ];
 
 export const PATH = makePath(COURSE);

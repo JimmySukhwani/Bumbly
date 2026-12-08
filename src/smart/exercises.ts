@@ -21,6 +21,8 @@ interface Base {
   text: string;
   /** A row of big pictures */
   scene?: string;
+  /** What the child sent to Bolt, in a bubble before Bolt's */
+  me?: string;
   /** Bolt says this, in a speech bubble */
   bolt?: string;
   /** "What Bolt was shown" */
@@ -71,7 +73,22 @@ export interface Match extends Base {
   pairs: [string, string][];
 }
 
-export type Exercise = Teach | Pick | Sort | Spot | Order | Match;
+/** Chat with Bolt: pick one of the ready-made messages, send it, and see what Bolt answers. */
+export interface Chat extends Base {
+  kind: 'chat';
+  options: { text: string; reply: string }[];
+  right: number;
+  why?: string;
+}
+
+/** Fix the message: tap the private parts out before it goes to Bolt. */
+export interface Fix extends Base {
+  kind: 'fix';
+  parts: { text: string; private: boolean }[];
+  why?: string;
+}
+
+export type Exercise = Teach | Pick | Sort | Spot | Order | Match | Chat | Fix;
 export type Maker = (rng: Rng) => Exercise;
 
 // ---------- small helpers ----------
@@ -81,17 +98,18 @@ export const pickSome = <T,>(rng: Rng, items: readonly T[], n: number): T[] => s
 
 interface Extra {
   scene?: string;
+  me?: string;
   bolt?: string;
   cards?: Card[];
   why?: string;
   say?: string;
 }
 
-const spoken = (prompt: string, extra: Extra) => extra.say ?? (extra.bolt ? `${prompt} Bolt says: ${extra.bolt}` : prompt);
+const spoken = (prompt: string, extra: Extra) => extra.say ?? [extra.me && `You ask Bolt: ${extra.me}`, extra.bolt && `Bolt says: ${extra.bolt}`, prompt].filter(Boolean).join(' ');
 
 // ---------- exercise builders ----------
 
-export function teach(title: string, say: string, extra: { scene?: string; bolt?: string; cards?: Card[]; reveal?: Teach['reveal'] } = {}): Teach {
+export function teach(title: string, say: string, extra: { scene?: string; me?: string; bolt?: string; cards?: Card[]; reveal?: Teach['reveal'] } = {}): Teach {
   return { kind: 'teach', title, prompt: title, say, text: title, ...extra };
 }
 
@@ -109,6 +127,7 @@ export function pick(rng: Rng, prompt: string, right: string, wrong: string[], e
     right: choices.indexOf(right),
     why: extra.why,
     scene: extra.scene,
+    me: extra.me,
     bolt: extra.bolt,
     cards: extra.cards,
   };
@@ -199,3 +218,18 @@ export const matcher =
   (prompt: string, pairs: [string, string][]): Maker =>
   (rng) =>
     match(prompt, pickSome(rng, pairs, 3));
+
+/** Chat with Bolt: one clear message and two fuzzy ones, each with the answer Bolt gives to it. */
+export function chat(rng: Rng, goal: string, clear: [message: string, reply: string], fuzzy: [message: string, reply: string][], why?: string): Chat {
+  const options = shuffle(rng, [clear, ...fuzzy]).map(([text, reply]) => ({ text, reply }));
+  if (new Set(options.map((o) => o.text)).size !== options.length || options.length < 2) throw new Error(`Messages must all be different: ${goal}`);
+  const prompt = `${goal} Which message gets the best answer from Bolt?`;
+  return { kind: 'chat', prompt, say: `${prompt} ${options.map((o) => o.text).join(' Or: ')}`, text: `${goal} → ${clear[0]}`, options, right: options.findIndex((o) => o.text === clear[0]), why };
+}
+
+/** Fix the message: the parts in order, some of them private. */
+export function fix(prompt: string, parts: { text: string; private: boolean }[], why?: string): Fix {
+  if (!parts.some((p) => p.private) || !parts.some((p) => !p.private) || new Set(parts.map((p) => p.text)).size !== parts.length) throw new Error(`Bad message: ${prompt}`);
+  const message = parts.map((p) => p.text).join(' ');
+  return { kind: 'fix', prompt, say: `${prompt} The message says: ${message}`, text: `Take the private parts out: ${message}`, parts, why };
+}

@@ -245,7 +245,7 @@ The child traces letters, numbers and short words with a finger, an Apple Pencil
 | 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 ✅ done | Spelling levels 13 -tion and -sion, 14 -le/-el/-al, 15 Greek and Latin roots, 16 y to i and f to ves (about 110 more words). Python levels 10 Keep going (while loops), 11 Talking text (f-strings), 12 Dictionaries; the Python runner learned f-strings and dictionaries. Homophones in context were left out of Spelling: the path shows no sentence, so they belong in English (Commonly confused words) | 1 session |
 | 11A. Science, part 1: the subject, Pre-K to 2nd ✅ done | A **Science** tab (section 7b): topics and focuses by Georgia science standard, picture and word questions, sorting, true or false, labelled diagrams; practice, worksheets and Progress | 1 session |
 | 11B. Science, part 2: 3rd to 5th ✅ done | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
-| 13. Smart & Safe: AI and staying safe online (approved 2026-12-07) | A sixth tab (section 7d) with First steps and three courses: AI Smarts, Safe Online, Game Safe. Part A ✅ built (the tab, First steps, AI Smarts levels 1–6); parts B to F to go | 6 sessions |
+| 13. Smart & Safe: AI and staying safe online (approved 2026-12-07) | A sixth tab (section 7d) with First steps and three courses: AI Smarts, Safe Online, Game Safe. Parts A and B ✅ built (the tab, First steps, all 12 AI Smarts levels); parts C to F to go | 6 sessions |
 | 7. Install on iPad + deploy (approved 2026-12-07, next to build) | A link to share, and Bumbly on the iPad home screen. Now Stage 1 of the sharing roadmap; the later stages (sync, other states, app stores) are in section 12 | About 1.5 sessions |
 
 ### 7a. Spelling Bee path ✅ built
@@ -624,7 +624,7 @@ Approved by the parent on 2026-12-07.
 | Part | What's in it | Size |
 |---|---|---|
 | A | ✅ The tab, course cards, exercise kinds, First steps (the Starter), AI Smarts levels 1–6 | 1 session |
-| B | AI Smarts levels 7–12 (chat with Bolt, fix the message) | 1 session |
+| B | ✅ AI Smarts levels 7–12 (chat with Bolt, fix the message) | 1 session |
 | C | Safe Online levels 1–5 | 1 session |
 | D | Safe Online levels 6–10 | 1 session |
 | E | Game Safe levels 1–6 | 1 session |
@@ -635,7 +635,7 @@ Approved by the parent on 2026-12-07.
 2. 2nd and 3rd grade get only the uh-oh feeling, surprise or secret, and trusted adults. 4th and 5th add named red flags, gently.
 3. A small Starter level for Pre-K to 1st.
 
-**To confirm (defaults in brackets):** the tab name [Smart & Safe]; the robot's name [Bolt]; the tab color [deep pink #C2255C]; build order [AI Smarts, then Safe Online, then Game Safe].
+**To confirm (defaults in brackets):** the tab name [Smart & Safe]; the robot's name [Bolt]; the tab color [deep pink #C2255C]; build order [AI Smarts ✅, then Safe Online, then Game Safe].
 
 **How part A was built (2026-12-07):**
 - A **Smart & Safe** tab between Coding and Spelling (`Subject` gains `smart`; each kid keeps `smart: { course }`). It shows four cards: **First steps** (the Starter, as its own small card so a Pre-K child has one thing to tap), **AI Smarts**, and Safe Online and Game Safe as "Coming soon".
@@ -649,6 +649,17 @@ Approved by the parent on 2026-12-07.
 - Tests: every lesson and review over 150 seeds (well formed, one right answer, at least 10 different questions, no repeat inside a lesson, the right answer moves around); Bolt's sums have exactly one wrong; no banned words and Bolt is never "he" or "she"; old kids open on the course cards; Progress keeps the sets.
 - Checked in the browser: the cards, the map, lessons played to the end with every exercise kind, XP and streak saved, the Progress page, and phone width.
 - Left for later parts: chat with Bolt and fix the message (part B), Safe Online, Game Safe, the games and the For grown-ups page.
+
+**How part B was built (2026-12-08):**
+- **AI Smarts** is complete: 12 levels, 36 lessons and 12 trophy reviews. New levels (`src/smart/aiLater.ts`): Real or made up?, Check it, Ask clearly, What Bolt should never know, Fair or not fair, My work, my brain.
+- **Chat with Bolt** (level 9): the screen says what the child wants ("a riddle for your little brother, who is 5") and offers three ready-made messages, one clear and two fuzzy. The child picks one and taps **Send to Bolt**. The message and Bolt's written answer to it show as a chat, so a fuzzy ask visibly gets a fuzzy answer. Nine made-up chats.
+- **Fix the message** (level 10): a message to Bolt in four to eight parts, every part a button. The child taps the private parts (name, address, school, password, birthday, phone number, home alone, a photo; in the last lesson a friend's or the family's too) and they are crossed out; then **Send it**. The message is put together fresh each time from an ask, one to three private parts and a few harmless ones.
+- A **"You ask Bolt"** bubble can sit before Bolt's on any exercise. Level 8 uses it: the child's question, Bolt's answer, what a library book says, and "do they match?" (12 facts, Bolt right or wrong by chance).
+- Level 7 says plainly that odd hands, scrambled words and wrong shadows are only a first check, and that where a picture came from is the strong one. Level 11 uses cards: Bolt's examples of "pet" are all dogs and cats, so who will Bolt get wrong?
+- Level 12 ends on "chatbots are built to keep you chatting": Bolt says "Don't go yet!" and the right answer is to close the app. It says most chatbots are made for teenagers and grown-ups, and names no company.
+- Tests: the new levels run through the same checks as part A (150 seeds, no repeats, no banned words); every private part of a fixed message holds a private fact and no harmless part does; a chat has three messages, the clear one is the right one and it moves around.
+- Checked in the browser: a chat sent with a fuzzy message, a message fixed at desktop and phone size, and five lessons played to the end with XP saved.
+- Not built: the "teach Bolt" exercise as its own screen (pick examples, tap Test). Level 5 teaches it with example cards and a "Show Bolt…" button instead.
 
 ---
 

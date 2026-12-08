@@ -48,6 +48,61 @@
   color: var(--muted);
 }
 
+/* What the child sends to Bolt: a bubble on the right */
+.sm-mine {
+  display: flex;
+  justify-content: flex-end;
+  width: min(620px, 100%);
+}
+.sm-mine .sm-bubble {
+  border-color: #34c3cc;
+  border-radius: 18px 18px 4px 18px;
+  background: #e4f7f8;
+}
+.sm-thread {
+  display: grid;
+  gap: 10px;
+  width: min(620px, 100%);
+}
+
+/* Fix the message: each part is a button; a tapped part is crossed out */
+.sm-fix .sm-bubble {
+  width: 100%;
+}
+.sm-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sm-part {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+.sm-part.out {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.sm-part.right {
+  border-color: #11643a;
+  background: #e3f5ea;
+}
+.sm-part.wrong {
+  border-color: #c96a2c;
+  background: #fff1e3;
+}
+
 /* What Bolt was shown */
 .sm-cards {
   display: grid;
@@ -209,6 +264,7 @@
     font-size: 34px;
   }
   .sm-bubble,
+  .sm-part,
   .sm-choice-text,
   .sm-sort-text {
     font-size: 16px;

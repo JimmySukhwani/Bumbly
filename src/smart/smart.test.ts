@@ -41,6 +41,19 @@ function checkExercise(ex: Exercise, where: string) {
     assert.deepEqual([...ex.tiles].sort(), [...ex.answer].sort(), `${where}: tiles are the steps`);
     assert.notDeepEqual(ex.tiles, ex.answer, `${where}: tiles do not start in order`);
   }
+  if (ex.kind === 'chat') {
+    assert.equal(ex.options.length, 3, `${where}: three messages`);
+    assert.equal(new Set(ex.options.map((o) => o.text)).size, 3, `${where}: messages are all different`);
+    assert.ok(ex.right >= 0 && ex.right < 3, `${where}: one best message`);
+    for (const o of ex.options) assert.ok(o.text && o.reply, `${where}: Bolt answers every message`);
+  }
+  if (ex.kind === 'fix') {
+    assert.ok(ex.parts.length >= 4 && ex.parts.length <= 8, `${where}: 4 to 8 parts (${ex.parts.length})`);
+    assert.equal(new Set(ex.parts.map((p) => p.text)).size, ex.parts.length, `${where}: parts are all different`);
+    const out = ex.parts.filter((p) => p.private).length;
+    assert.ok(out >= 1 && out <= 3, `${where}: 1 to 3 private parts`);
+    assert.ok(ex.parts.filter((p) => !p.private).length >= 3, `${where}: a real ask is left to send`);
+  }
   if (ex.kind === 'match') {
     assert.equal(ex.pairs.length, 3, `${where}: three pairs`);
     assert.equal(new Set(ex.pairs.map((p) => p[1])).size, 3, `${where}: right sides are all different`);
@@ -55,8 +68,8 @@ test('Smart & Safe: four course cards; First steps and AI Smarts are ready', () 
   const ai = SMART_READY[1];
   assert.equal(start.units.length, 1);
   assert.equal(start.nodes.length, 4);
-  assert.equal(ai.units.length, 6);
-  assert.equal(ai.nodes.length, 24);
+  assert.equal(ai.units.length, 12);
+  assert.equal(ai.nodes.length, 48);
   for (const c of SMART_READY) {
     assert.equal(new Set(c.path.ids).size, c.path.ids.length, `${c.id}: button ids are all different`);
     assert.equal(c.path.xpFor(c.path.ids[0]), 10);
@@ -120,6 +133,31 @@ test('Bolt sums: exactly one of the four is wrong', () => {
       assert.deepEqual(wrong, [ex.choices[ex.right]], ex.choices.join(' | '));
     }
   assert.ok(seen > 100);
+});
+
+const PRIVATE_WORDS = /name is|live at|go to|goes to|lives at|password|birthday|phone number|by myself|photo|door code/i;
+
+test('fix the message: the private parts are the ones with private facts; chat with Bolt has one clear message', () => {
+  let fixes = 0;
+  let chats = 0;
+  const firstRight = new Set<number>();
+  for (let seed = 1; seed <= 300; seed++)
+    for (const nodeId of ['private-2', 'private-3', 'ask-1', 'ask-3'])
+      for (const ex of buildSmartLesson('ai', nodeId, seededRng(seed))) {
+        if (ex.kind === 'fix') {
+          fixes++;
+          for (const p of ex.parts) assert.equal(PRIVATE_WORDS.test(p.text), p.private, p.text);
+        }
+        if (ex.kind === 'chat') {
+          chats++;
+          firstRight.add(ex.right);
+          // The clear message is the longest one: it says what, and how long or for whom.
+          const longest = ex.options.reduce((a, b) => (b.text.length > a.text.length ? b : a));
+          assert.equal(ex.options[ex.right], longest, ex.prompt);
+        }
+      }
+  assert.ok(fixes > 300 && chats > 300);
+  assert.equal(firstRight.size, 3, 'the clear message moves around');
 });
 
 test('kids: new and old kids get Smart & Safe at its course cards; the reducer opens a course', () => {
