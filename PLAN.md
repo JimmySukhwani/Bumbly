@@ -245,6 +245,7 @@ The child traces letters, numbers and short words with a finger, an Apple Pencil
 | 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 ✅ done | Spelling levels 13 -tion and -sion, 14 -le/-el/-al, 15 Greek and Latin roots, 16 y to i and f to ves (about 110 more words). Python levels 10 Keep going (while loops), 11 Talking text (f-strings), 12 Dictionaries; the Python runner learned f-strings and dictionaries. Homophones in context were left out of Spelling: the path shows no sentence, so they belong in English (Commonly confused words) | 1 session |
 | 11A. Science, part 1: the subject, Pre-K to 2nd ✅ done | A **Science** tab (section 7b): topics and focuses by Georgia science standard, picture and word questions, sorting, true or false, labelled diagrams; practice, worksheets and Progress | 1 session |
 | 11B. Science, part 2: 3rd to 5th ✅ done | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
+| 13. Smart & Safe: AI and staying safe online (approved 2026-12-07) | A sixth tab (section 7d) with First steps and three courses: AI Smarts, Safe Online, Game Safe. Part A ✅ built (the tab, First steps, AI Smarts levels 1–6); parts B to F to go | 6 sessions |
 | 7. Install on iPad + deploy (approved 2026-12-07, next to build) | A link to share, and Bumbly on the iPad home screen. Now Stage 1 of the sharing roadmap; the later stages (sync, other states, app stores) are in section 12 | About 1.5 sessions |
 
 ### 7a. Spelling Bee path ✅ built
@@ -513,7 +514,7 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 |---|---|---|
 | A | ✅ Coding tab, course cards, shared lesson engine; Python moves in with no change to its lessons | 1 session |
 | B | ✅ How Apps Work levels 1–6: part cards, diagram with the message bee | 1 session |
-| C | How Apps Work levels 7–11: famous setups, Design it | 1 session |
+| C | ✅ How Apps Work levels 7–11: famous setups, Design it | 1 session |
 | D | Web pages levels 1–6: the HTML reader and preview | 1 session |
 | E | Web pages levels 7–12 | 1 session |
 | F | Data levels 1–6: the SQL runner and table view | 1 session |
@@ -542,6 +543,112 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 - Tests: every lesson and review over 150 seeds (3 or 4 different choices, one right answer, steps never start in order, at least 8 different questions per lesson, the right answer moves around); every diagram (the bee only flies along a line, each hop starts where the last ended); every part is used.
 - Checked in the browser at desktop and phone size: the map, a bee flight, and lessons played to the end with picks, tables, ordering and matching.
 - Left for part C: levels 7 to 11 (queues, login and the lock, backups, famous setups, You design it) and the Design it exercise.
+
+**How part C was built (2026-12-07):**
+- **How Apps Work** is complete: 11 levels, 33 lessons and 11 trophy reviews. New levels: Wait in line, Keep it safe, When things break, Famous setups, You design it (`src/design/later.ts`).
+- Five more parts, 14 in all: queue, worker, login, lock, backup.
+- New worked-out questions: which ticket is next, minutes until the queue is empty, a letter-shift scramble for the lock, who is allowed to see what (from a sharing table), the single weak spot (from a count of parts), points left after going back to a backup, monthly cost, the cheapest design that works.
+- **Famous setups** shows the simple picture for a video app, a chat app, an online game and a shop, each flown by the bee, and says the real one has many more parts. No logos.
+- **Design it** (`src/design/designs.ts`, `src/design/ui/DesignIt.tsx`): a made-up app, a list of what it needs, a picture with two empty spots and a tray of four or five parts. The child taps a spot, then a part, then **Test**. A design that works is flown by the bee. One that does not shows what breaks in one sentence, puts the right parts in the picture, and comes back at the end of the lesson. Two spots joined to the same parts (a database and file storage behind one server) can be filled either way round.
+- Ten made-up apps: lemonade stand, class library, spelling game with a top-ten board, pet photos, school quiz game, joke of the day, BeeTube, snow-day alert, class chat, homework saver. One Design it sits in the last lesson of levels 5 to 9; level 11 has them in every lesson.
+- **Which is better?** (level 11, lesson 3): two designs side by side in a table (one server or ten, cache or none, backup or none, CDN or none, queue or none) and a made-up app. The answer depends on the app.
+- Tests: all 44 buttons over 150 seeds; every Design it (the right parts work, each part that does not belong fails with the right sentence, swapped parts pass only when the two spots are joined to the same parts, the bee flies along the lines of the built picture); Design it appears in levels 5 to 9 and 11, and every made-up app is used.
+- Checked in the browser at desktop and phone size: the map with 11 levels, a Design it that fails, one that works with the bee test, and a Which is better? question.
+
+### 7d. Smart & Safe: AI and staying safe online (a sixth subject)
+
+Approved by the parent on 2026-12-07.
+
+**The idea:** a **Smart & Safe** tab after Coding. Tapping it shows three course cards, each with its own map, the same kind Coding has (levels, 3 short lessons and a trophy review, new idea cards first, then about 8 exercises made fresh each time). Grade hints, no locks. One XP total and one 🔥 streak across the three courses.
+
+**What it follows:** Georgia has no AI standard for K-5, so this subject is "the same everywhere", like Spelling and Coding (12e). The topics and their order come from AI4K12's Five Big Ideas (K-2 and 3-5), the OECD and European Commission AI Literacy Framework (2026), Common Sense's Digital Literacy & Well-Being lessons for grades 2 to 5, Google's Be Internet Awesome, NetSmartz, NSPCC PANTS, eSafety and the National Cybersecurity Alliance. Georgia's computer science standards on digital citizenship (CSS.DC.K-2.3, CSS.DC.3-5.3) cover the same ground. Everything is written fresh for Bumbly.
+
+**Rules:**
+- **No real AI in the app** (see 12f, "Not adding"). Children under 13 cannot have their own chatbot accounts, and every framework teaches this age by sorting and judging, not by chatting. The child meets **Bolt**, a pretend robot whose answers are written for Bumbly. Bolt is friendly, is often wrong, and is always "it".
+- All tap, no typing. Read-aloud on every card and question. No timers, no losing.
+- No scary stories and no word "predator". Every scenario ends with what to do and who to tell. Research on safety lessons says fear does not work and short, repeated practice does.
+- Games and money in the lessons are made up ("Honey Coins" in "BlockHive"). Real names (Robux, V-Bucks) appear only in a "this happens in real games too" line.
+- No links leave the app.
+
+**Starter (Pre-K to 1st), one level, pictures and voice:** Ask first before you tap; my trusted grown-ups; tell if it feels yucky.
+
+**🤖 AI Smarts**
+
+| Level | Title | Good from | The child can |
+|---|---|---|---|
+| 1 | Spot the AI | 2nd | Sort things into "uses AI" and "doesn't" |
+| 2 | Senses and sensors | 2nd | Match eyes and ears to camera and microphone |
+| 3 | A tool, not a friend | 2nd | Say AI is not alive and has no feelings |
+| 4 | Learning from examples | 2nd | Find the rule in labeled pictures and predict a new one |
+| 5 | Good examples, bad examples | 3rd | Explain why Bolt calls a green gummy bear healthy; teach Bolt, test Bolt, add examples |
+| 6 | Bolt gets it wrong | 3rd | Find the wrong answer among answers that all sound sure |
+| 7 | Real or made up? | 3rd–4th | Spot clues that a picture or story was changed or made by AI |
+| 8 | Check it | 4th | Check an AI fact with a trusted source |
+| 9 | Ask clearly | 4th | Turn a fuzzy ask into a clear one (what, for whom, how long) |
+| 10 | What Bolt should never know | 4th | Take name, address, school, photos and passwords out of a message |
+| 11 | Fair or not fair | 5th | See who is missing from the examples and who gets treated unfairly |
+| 12 | My work, my brain | 5th | Know when AI help is OK for schoolwork, say when you used it, and why chatbots are built to keep you talking |
+
+**🛡️ Safe Online**
+
+| Level | Title | Good from | The child can |
+|---|---|---|---|
+| 1 | My grown-up team | 2nd | Name trusted adults; notice the uh-oh feeling; stop and tell |
+| 2 | Private or OK to share | 2nd | Sort facts (address, school, birthday; favorite food) |
+| 3 | Password keeper | 2nd–3rd | Build a long silly passphrase; share it only with a parent |
+| 4 | Surprise or secret | 3rd | Tell a happy surprise from a secret someone asks you to hide |
+| 5 | Pop-ups and links | 3rd | Close "You won!" pop-ups; ask before downloading |
+| 6 | Kind online | 3rd | Answer meanness with mute, save, report and support |
+| 7 | Spot the trick | 4th | Find the red flags in a fake message or login page |
+| 8 | Second lock | 4th | Explain a code plus a password, and updates; never share a texted code |
+| 9 | Footprints | 4th–5th | Know posts stay and travel; ask before sharing someone's photo |
+| 10 | Tricky designs | 5th | Spot design tricks, tracking and clickbait; settings and public Wi-Fi with a grown-up |
+
+**🎮 Game Safe**
+
+| Level | Title | Good from | The child can |
+|---|---|---|---|
+| 1 | Game chat | 3rd | Keep chat about the game; mute, block, report |
+| 2 | Free Honey Coins? | 3rd–4th | Know free-coin offers and fake logins are tricks |
+| 3 | Ask before you buy | 4th | Explain in-game buying and mystery boxes; always ask |
+| 4 | Fair play | 4th | Handle griefing and mean chat as an upstander |
+| 5 | Online friend red flags | 5th | Spot gifts, flattery, "keep it between us", "let's move apps" and photo asks; stop, block, save, tell; "it is never your fault, even if you broke a rule" |
+| 6 | Trades and accounts | 5th | Spot trade tricks; what to do if an account is taken |
+
+**Exercise kinds:** new idea card (a short picture scene with Bumbly or Bolt); pick one; sort a card into two or three bins; spot it (tap every red flag in a fake message); fix the message (tap the private bits out before it goes to Bolt); chat with Bolt (pick one of three ready-made messages, then judge Bolt's answer); teach Bolt (pick examples, tap Test, see what Bolt gets wrong); put the steps in order; match pairs.
+
+**Games and grown-ups:** Share or Keep Bubbles (a Bubble Pop mode), Trick Spotter, a For grown-ups page (one tip per level, the age rules of the main chatbots, checked on the companies' own pages when written) and a printable Family Tech Promise.
+
+**How it gets built:** a new `src/smart/` folder on the shared lesson engine, path, map and progress from `src/coding/`. `Subject` gains `smart`; each kid keeps `smart: { course }`. New keys `bumbly:start:v1`, `bumbly:ai:v1`, `bumbly:online:v1`, `bumbly:gamesafe:v1` (added to the sync list in 12c). Tests as for Coding, plus a wording test (no banned words; every scenario has a "what to do" line).
+
+| Part | What's in it | Size |
+|---|---|---|
+| A | ✅ The tab, course cards, exercise kinds, First steps (the Starter), AI Smarts levels 1–6 | 1 session |
+| B | AI Smarts levels 7–12 (chat with Bolt, fix the message) | 1 session |
+| C | Safe Online levels 1–5 | 1 session |
+| D | Safe Online levels 6–10 | 1 session |
+| E | Game Safe levels 1–6 | 1 session |
+| F | Share or Keep Bubbles, Trick Spotter, For grown-ups, Family Tech Promise | 1 session |
+
+**Confirmed 2026-12-07:**
+1. Its own tab with three course cards.
+2. 2nd and 3rd grade get only the uh-oh feeling, surprise or secret, and trusted adults. 4th and 5th add named red flags, gently.
+3. A small Starter level for Pre-K to 1st.
+
+**To confirm (defaults in brackets):** the tab name [Smart & Safe]; the robot's name [Bolt]; the tab color [deep pink #C2255C]; build order [AI Smarts, then Safe Online, then Game Safe].
+
+**How part A was built (2026-12-07):**
+- A **Smart & Safe** tab between Coding and Spelling (`Subject` gains `smart`; each kid keeps `smart: { course }`). It shows four cards: **First steps** (the Starter, as its own small card so a Pre-K child has one thing to tap), **AI Smarts**, and Safe Online and Game Safe as "Coming soon".
+- The course cards, the map, the lesson engine, XP and the streak are the Coding ones. `CodingHome` and `CourseMap` now take any tab's course list.
+- `src/smart/`: `exercises.ts` (new idea card, pick one, sort into bins, tap every one that fits, put in order, match pairs; a picture row, Bolt's speech bubble and "what Bolt was shown" cards on any of them), `start.ts` (First steps: Ask first, My grown-ups, Stop and tell), `ai.ts` (AI Smarts levels 1 to 6: 18 lessons and 6 trophy reviews), `courses.ts`, `useSmart.ts`, `ui/SmartLesson.tsx`.
+- A new idea card can have a button that shows what Bolt does ("Show Bolt a green gummy bear" → "Green! Healthy!").
+- No question comes twice in one lesson: the lesson builder asks a maker again, then lets another maker of the lesson step in.
+- Worked out, not typed: Bolt's four sums (three right, one off by 1 or 2), the yes/no example cards and the new thing Bolt must guess, the two robots with few and many examples.
+- Progress in `bumbly:start:v1` and `bumbly:ai:v1`; sets show on the Progress page under Smart & Safe. The Progress page now also colors Science, which it was missing.
+- On a phone the six subject buttons sit under the name in two rows of three.
+- Tests: every lesson and review over 150 seeds (well formed, one right answer, at least 10 different questions, no repeat inside a lesson, the right answer moves around); Bolt's sums have exactly one wrong; no banned words and Bolt is never "he" or "she"; old kids open on the course cards; Progress keeps the sets.
+- Checked in the browser: the cards, the map, lessons played to the end with every exercise kind, XP and streak saved, the Progress page, and phone width.
+- Left for later parts: chat with Bolt and fix the message (part B), Safe Online, Game Safe, the games and the For grown-ups page.
 
 ---
 
@@ -690,7 +797,7 @@ Share in growing circles, and build each piece just before the circle that needs
 
 - **No accounts and no emails.** The only personal thing stored online is the profile names the family chooses. Nicknames are fine.
 - **Where it lives:** a small sync service in the same Cloudflare project as the site (Pages Functions), with a free Cloudflare database (D1). The code itself is stored scrambled (hashed), and wrong guesses are rate-limited.
-- **What syncs:** kid profiles and settings (`bumbly:v1`), practice history (`bumbly:history:v1`), Spelling and Python progress (`bumbly:spelling:v1`, `bumbly:python:v1`), and any per-kid progress added later. **What stays on the device:** the chosen voice (`bumbly:voice:v1`), because voices differ by device.
+- **What syncs:** kid profiles and settings (`bumbly:v1`), practice history (`bumbly:history:v1`), Spelling and Python progress (`bumbly:spelling:v1`, `bumbly:python:v1`), Smart & Safe progress (`bumbly:start:v1`, `bumbly:ai:v1`, and later `bumbly:online:v1`, `bumbly:gamesafe:v1`), and any per-kid progress added later. **What stays on the device:** the chosen voice (`bumbly:voice:v1`), because voices differ by device.
 - **Offline still works.** Progress saves on the device first and uploads when there is internet.
 - **Two devices at once is fine.** History from both is combined, never overwritten. For a kid's settings, the newest change wins. For Spelling and Python lessons, the best result for each lesson is kept.
 - **A family that never turns sync on** keeps working exactly as today, on one device.

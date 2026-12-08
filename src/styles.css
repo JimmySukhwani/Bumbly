@@ -11,6 +11,7 @@
   --coding: #0e7c86;
   --spelling: #b25e09;
   --science: #2e7d32;
+  --smart: #c2255c;
   --action: #ff9f43;
   --focus: #ff9f43;
   --radius-card: 28px;
@@ -46,6 +47,12 @@
   --panel: #14341a;
   --panel-label: #a8d8ac;
   --panel-text: #d6eed8;
+}
+.theme-smart {
+  --accent: var(--smart);
+  --panel: #3d0f22;
+  --panel-label: #f3b3c9;
+  --panel-text: #f8dbe5;
 }
 .theme-spelling {
   --accent: var(--spelling);
@@ -159,6 +166,9 @@ p {
 }
 .subject-science[aria-pressed='true'] {
   background: var(--science);
+}
+.subject-smart[aria-pressed='true'] {
+  background: var(--smart);
 }
 .curriculum-chip {
   font-size: 13px;
@@ -840,16 +850,18 @@ p {
   .header-left {
     width: 100%;
   }
+  /* Six subjects sit under the name on a phone, in two rows of three. */
   .subject-switch {
-    flex: 1;
+    flex: 1 1 100%;
     min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 26px;
   }
-  /* Five subjects share one row on a phone. */
   .subject-btn {
-    flex: 1 1 0;
     min-width: 0;
     padding: 0 4px;
-    font-size: 14px;
+    font-size: 15px;
   }
   .curriculum-chip {
     display: none;

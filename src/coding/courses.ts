@@ -9,8 +9,9 @@ import { PYTHON_PATH } from '../python/progress';
 import { mapNodes } from './path';
 import type { PathInfo } from './progress';
 
-export interface CourseInfo {
-  id: CourseId;
+/** A course card and its map. Id is the tab's own list of courses (Coding's by default). */
+export interface CourseInfo<Id extends string = CourseId> {
+  id: Id;
   emoji: string;
   title: string;
   /** One line about the course, read aloud on its card */
@@ -37,7 +38,7 @@ export const courseInfo = (id: CourseId) => COURSES.find((c) => c.id === id)!;
 export const READY = COURSES.filter((c): c is CourseInfo & { path: PathInfo } => c.path !== null);
 
 /** For Progress: "How Apps Work · Press play · Request and reply". */
-export function lessonLabel(course: CourseInfo, nodeId: string): string {
+export function lessonLabel(course: CourseInfo<string>, nodeId: string): string {
   const n = course.nodes.find((x) => x.id === nodeId);
   return n ? `${course.title} · ${course.units[n.unitIndex].title} · ${n.review ? 'Review' : n.title}` : course.title;
 }

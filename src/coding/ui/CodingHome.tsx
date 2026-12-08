@@ -1,33 +1,36 @@
-// The Coding tab's first screen: one card per course.
+// A tab's first screen: one card per course. Coding and Smart & Safe both use it.
 
 import { SpeakerIcon } from '../../components/Icons';
 import { MapChip } from '../../path/PathMap';
 import { speak } from '../../practice/ui/speech';
-import type { CourseId } from '../../profiles/model';
-import { COURSES } from '../courses';
+import type { CourseInfo } from '../courses';
 import { kidProgress, type ProgressData } from '../progress';
 import './coding.css';
 
-interface Props {
+interface Props<Id extends string> {
+  /** The tab's courses, in card order */
+  courses: CourseInfo<Id>[];
+  /** "Coding progress" */
+  label: string;
   kidName: string;
   kidId: string;
-  data: Record<CourseId, ProgressData>;
+  data: Record<Id, ProgressData>;
   /** Across every course */
   xp: number;
   streak: number;
-  onPick: (course: CourseId) => void;
+  onPick: (course: Id) => void;
 }
 
-export function CodingHome({ kidName, kidId, data, xp, streak, onPick }: Props) {
+export function CodingHome<Id extends string>({ courses, label, kidName, kidId, data, xp, streak, onPick }: Props<Id>) {
   return (
     <div className="cd-home">
-      <div className="py-stats" aria-label="Coding progress">
+      <div className="py-stats" aria-label={label}>
         <MapChip icon="🔥" value={streak} unit={`day${streak === 1 ? '' : 's'}`} title="Days in a row" />
         <MapChip icon="⚡" value={xp} unit="XP" title="XP" />
       </div>
       <h2 className="cd-title">What do you want to learn, {kidName}?</h2>
       <div className="cd-cards">
-        {COURSES.map((c) => {
+        {courses.map((c) => {
           const ready = c.path !== null;
           const done = ready ? c.path!.ids.filter((id) => (kidProgress(data[c.id], kidId).done[id] ?? 0) > 0).length : 0;
           const total = ready ? c.path!.ids.length : 0;
@@ -48,7 +51,7 @@ export function CodingHome({ kidName, kidId, data, xp, streak, onPick }: Props) 
                       <span style={{ width: `${(done / total) * 100}%` }} />
                     </span>
                     <span className="cd-count">
-                      {done === 0 ? `${c.units.length} levels · Start` : done === total ? 'All done! Practice again' : `${done} of ${total} lessons`}
+                      {done === 0 ? `${c.units.length} level${c.units.length === 1 ? '' : 's'} · Start` : done === total ? 'All done! Practice again' : `${done} of ${total} lessons`}
                     </span>
                   </span>
                 ) : (

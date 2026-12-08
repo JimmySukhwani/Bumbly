@@ -15,8 +15,8 @@ import {
 import { ADD_SUB, topicFocusList, topicsForGrade } from '../topics/registry';
 import { scienceFocusList, scienceTopicsForGrade } from '../science/registry';
 
-export type Subject = 'math' | 'english' | 'coding' | 'spelling' | 'science';
-export const SUBJECTS: readonly Subject[] = ['math', 'english', 'coding', 'spelling', 'science'];
+export type Subject = 'math' | 'english' | 'coding' | 'spelling' | 'science' | 'smart';
+export const SUBJECTS: readonly Subject[] = ['math', 'english', 'coding', 'spelling', 'science', 'smart'];
 
 /** The courses inside Coding (PLAN.md section 7c). */
 export type CourseId = 'python' | 'html' | 'sql' | 'design';
@@ -25,6 +25,15 @@ export const COURSE_IDS: readonly CourseId[] = ['python', 'html', 'sql', 'design
 /** Coding: the course that is open, or '' for the course cards. */
 export interface CodingSettings {
   course: CourseId | '';
+}
+
+/** The courses inside Smart & Safe (PLAN.md section 7d). */
+export type SmartCourseId = 'start' | 'ai' | 'online' | 'gamesafe';
+export const SMART_COURSE_IDS: readonly SmartCourseId[] = ['start', 'ai', 'online', 'gamesafe'];
+
+/** Smart & Safe: the course that is open, or '' for the course cards. */
+export interface SmartSettings {
+  course: SmartCourseId | '';
 }
 
 export interface MathSettings {
@@ -65,6 +74,7 @@ export interface Kid {
   english: EnglishSettings;
   science: ScienceSettings;
   coding: CodingSettings;
+  smart: SmartSettings;
 }
 
 export interface AppData {
@@ -254,6 +264,7 @@ export function makeKid(
     english: normalizeEnglish(undefined, grade, c),
     science: normalizeScience(undefined, grade, c),
     coding: { course: '' },
+    smart: { course: '' },
   };
 }
 
@@ -273,6 +284,8 @@ export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaul
     color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
     subject: wasPython ? 'coding' : isOneOf(k.subject, SUBJECTS) ? k.subject! : 'math',
     coding: { course },
+    // Kids saved before Smart & Safe existed open on its course cards.
+    smart: { course: isOneOf(k.smart?.course, SMART_COURSE_IDS) ? k.smart!.course : '' },
     math: normalizeMath(k.math, grade, c),
     english: normalizeEnglish(k.english, grade, c),
     // Kids saved before Science existed get it at its first topic.

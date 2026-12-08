@@ -87,6 +87,14 @@
   background: var(--spelling);
   border-color: var(--spelling);
 }
+.pg-filter.pg-science[aria-pressed='true'] {
+  background: var(--science);
+  border-color: var(--science);
+}
+.pg-filter.pg-smart[aria-pressed='true'] {
+  background: var(--smart);
+  border-color: var(--smart);
+}
 .pg-device-note {
   margin-left: auto;
   font-size: 13px;
@@ -190,6 +198,12 @@
 }
 .pg-spelling {
   --series: var(--spelling);
+}
+.pg-science {
+  --series: var(--science);
+}
+.pg-smart {
+  --series: var(--smart);
 }
 .pg-all {
   --series: var(--all);

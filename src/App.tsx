@@ -35,7 +35,7 @@ import { activeKid } from './profiles/reducer';
 import { kidProgress, totals } from './coding/progress';
 import { BackToCourses, CodingHome } from './coding/ui/CodingHome';
 import { useCoding } from './coding/useCoding';
-import { READY, lessonLabel } from './coding/courses';
+import { COURSES, READY, lessonLabel } from './coding/courses';
 import { CourseMap } from './coding/ui/CourseMap';
 import { DesignLesson } from './design/ui/DesignLesson';
 import { LessonScreen } from './python/ui/LessonScreen';
@@ -44,10 +44,13 @@ import { dueWords, kidSpelling } from './spelling/progress';
 import { SpellLesson, type SpellTask } from './spelling/ui/SpellLesson';
 import { SpellingMap } from './spelling/ui/SpellingMap';
 import { useSpelling } from './spelling/useSpelling';
+import { SMART_COURSES, SMART_READY } from './smart/courses';
+import { SmartLesson } from './smart/ui/SmartLesson';
+import { useSmart } from './smart/useSmart';
 import { unlockGameSound } from './games/sound';
 import { useAppData } from './profiles/useAppData';
 
-type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game' | 'lesson' | 'spell';
+type Screen = 'setup' | 'practice' | 'worksheet' | 'progress' | 'feedback' | 'game' | 'lesson' | 'spell' | 'smart';
 
 export default function App() {
   const { data, dispatch, saveFailed } = useAppData();
@@ -62,6 +65,7 @@ export default function App() {
   const fb = useFeedback();
   const coding = useCoding();
   const [lessonId, setLessonId] = useState('bee-1');
+  const smart = useSmart();
   const sp = useSpelling();
   const [spellTask, setSpellTask] = useState<SpellTask>({ kind: 'lesson', nodeId: 'first-1', due: [] });
   const topicNow = () =>
@@ -158,6 +162,27 @@ export default function App() {
           onFinished={() => coding.finish(course.id, kid.id, lessonId)}
           onSetDone={(o: SetOutcome) =>
             record(buildRecord({ ...o, grade: kid.grade, topic: `${course.id}:${lessonId}`, label: lessonLabel(course, lessonId), kidId: kid.id, subject: 'coding', endedAt: Date.now() }))
+          }
+          onExit={() => setScreen('setup')}
+        />
+      </div>
+    );
+  }
+
+  const openSmart = SMART_READY.find((c) => c.id === kid.smart.course);
+
+  if (screen === 'smart') {
+    const course = openSmart ?? SMART_READY[0];
+    return (
+      <div className="app theme-smart practice-app">
+        <SmartLesson
+          key={`${course.id}:${lessonId}`}
+          course={course.id}
+          nodeId={lessonId}
+          autoRead={kid.grade === 'prek' || kid.grade === 'k'}
+          onFinished={() => smart.finish(course.id, kid.id, lessonId)}
+          onSetDone={(o: SetOutcome) =>
+            record(buildRecord({ ...o, grade: kid.grade, topic: `${course.id}:${lessonId}`, label: lessonLabel(course, lessonId), kidId: kid.id, subject: 'smart', endedAt: Date.now() }))
           }
           onExit={() => setScreen('setup')}
         />
@@ -285,6 +310,8 @@ export default function App() {
             </>
           ) : (
             <CodingHome
+              courses={COURSES}
+              label="Coding progress"
               kidName={kid.name}
               kidId={kid.id}
               data={coding.data}
@@ -292,6 +319,41 @@ export default function App() {
               onPick={(course) => {
                 primeSpeech();
                 dispatch({ type: 'setCourse', course });
+              }}
+            />
+          )}
+        </main>
+      ) : subject === 'smart' ? (
+        <main className="main main-python">
+          {openSmart ? (
+            <>
+              <BackToCourses onBack={() => dispatch({ type: 'setSmartCourse', course: '' })} />
+              <CourseMap
+                key={openSmart.id}
+                course={openSmart}
+                kidName={kid.name}
+                progress={kidProgress(smart.data[openSmart.id], kid.id)}
+                {...totals(Object.values(smart.data), kid.id, Date.now())}
+                onStart={(id) => {
+                  // Inside the tap, so sound and speech can play on iPad.
+                  primeSpeech();
+                  unlockGameSound();
+                  setLessonId(id);
+                  setScreen('smart');
+                }}
+              />
+            </>
+          ) : (
+            <CodingHome
+              courses={SMART_COURSES}
+              label="Smart and Safe progress"
+              kidName={kid.name}
+              kidId={kid.id}
+              data={smart.data}
+              {...totals(Object.values(smart.data), kid.id, Date.now())}
+              onPick={(course) => {
+                primeSpeech();
+                dispatch({ type: 'setSmartCourse', course });
               }}
             />
           )}

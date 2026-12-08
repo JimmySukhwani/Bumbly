@@ -1,0 +1,225 @@
+/* Smart & Safe lessons. The lesson shell, choices and tiles come from python.css. */
+
+.sm-body .py-prompt {
+  font-size: 26px;
+  max-width: 660px;
+}
+.sm-scene {
+  font-size: 44px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+/* Bolt, the pretend robot */
+.sm-bolt {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(620px, 100%);
+}
+.sm-bolt-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: #e7ebf2;
+  font-size: 32px;
+}
+.sm-bubble {
+  position: relative;
+  margin: 0;
+  padding: 10px 16px 12px;
+  border: 2px solid var(--line);
+  border-radius: 18px 18px 18px 4px;
+  background: var(--surface);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.sm-bolt-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* What Bolt was shown */
+.sm-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(620px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+.sm-card-pic {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.sm-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sm-tag {
+  margin-top: 2px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #e3f5ea;
+  color: #11643a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.sm-tag.no {
+  background: #e7ebf2;
+  color: var(--ink);
+}
+
+.sm-choices {
+  grid-template-columns: 1fr;
+}
+.sm-choices .py-choice {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+}
+.sm-choice-text {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+.sm-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--chip-line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 800;
+}
+.sm-match .py-choice {
+  justify-content: flex-start;
+  padding: 8px 14px;
+}
+
+/* Sort: each thing has its bins beside it */
+.sm-sort {
+  display: grid;
+  gap: 10px;
+  width: min(620px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-sort-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.sm-sort-text {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sm-sort-bins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sm-bin {
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sm-bin.picked {
+  border-color: #34c3cc;
+  background: #e4f7f8;
+}
+.sm-bin.right {
+  border-color: #11643a;
+  background: #e3f5ea;
+}
+.sm-bin.wrong {
+  border-color: #c96a2c;
+  background: #fff1e3;
+}
+
+.sm-steps .sm-step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: Nunito, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+.sm-step b {
+  color: var(--accent);
+}
+.sm-answer {
+  font-size: 16px;
+  font-weight: 700;
+}
+.sm-answer-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 520px) {
+  .sm-body .py-prompt {
+    font-size: 21px;
+  }
+  .sm-scene {
+    font-size: 34px;
+  }
+  .sm-bubble,
+  .sm-choice-text,
+  .sm-sort-text {
+    font-size: 16px;
+  }
+  .sm-sort-row {
+    grid-template-columns: 1fr;
+  }
+  .sm-sort-bins {
+    justify-content: flex-start;
+  }
+  .sm-match .sm-choice-text {
+    font-size: 14px;
+  }
+}

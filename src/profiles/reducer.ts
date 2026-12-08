@@ -14,6 +14,7 @@ import {
   type KidColorId,
   type MathSettings,
   type ScienceSettings,
+  type SmartCourseId,
   type Subject,
 } from './model';
 
@@ -21,6 +22,7 @@ export type Action =
   | { type: 'selectKid'; id: string }
   | { type: 'setSubject'; subject: Subject }
   | { type: 'setCourse'; course: CourseId | '' }
+  | { type: 'setSmartCourse'; course: SmartCourseId | '' }
   | { type: 'updateMath'; patch: Partial<MathSettings> }
   | { type: 'updateEnglish'; patch: Partial<EnglishSettings> }
   | { type: 'updateScience'; patch: Partial<ScienceSettings> }
@@ -47,6 +49,9 @@ export function reducer(data: AppData, action: Action): AppData {
 
     case 'setCourse':
       return updateActive(data, (k) => ({ ...k, coding: { course: action.course } }));
+
+    case 'setSmartCourse':
+      return updateActive(data, (k) => ({ ...k, smart: { course: action.course } }));
 
     case 'updateMath':
       return updateActive(data, (k) => {

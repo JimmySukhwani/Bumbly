@@ -5,7 +5,7 @@ import type { CourseInfo } from '../courses';
 import { currentNode, type KidProgress, type PathInfo } from '../progress';
 
 interface Props {
-  course: CourseInfo & { path: PathInfo };
+  course: CourseInfo<string> & { path: PathInfo };
   kidName: string;
   progress: KidProgress;
   /** The Coding streak and XP, across every course */
