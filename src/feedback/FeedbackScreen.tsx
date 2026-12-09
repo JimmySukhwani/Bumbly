@@ -245,7 +245,7 @@ export function FeedbackScreen({ kids, activeKid, feedback, onAdd, onRemove, onB
       {hasAny && (
         <section className="fb-card fb-share" aria-labelledby="fb-share-title">
           <h2 id="fb-share-title">Use it to improve Bumbly</h2>
-          <p className="fb-sub">Feedback is saved on this device only. Copy it and paste it into your chat with Claude to plan changes.</p>
+          <p className="fb-sub">Feedback is saved on this device only. Tap Copy for review, then paste it into a text or email to the person who shared Bumbly with you.</p>
           <div className="fb-share-actions">
             <button type="button" className="fb-share-btn" onClick={copy}>
               Copy for review
