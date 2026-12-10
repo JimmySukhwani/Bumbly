@@ -2,6 +2,7 @@
 // A course with no path yet shows as "Coming soon".
 
 import { COURSE as DESIGN_LEVELS, DESIGN_PATH, PATH as DESIGN_NODES } from '../design/course';
+import { COURSE as HTML_LEVELS, HTML_PATH, PATH as HTML_NODES } from '../html/course';
 import type { MapNode, MapUnit } from '../path/PathMap';
 import type { CourseId } from '../profiles/model';
 import { COURSE as PYTHON_LEVELS, PATH as PYTHON_NODES } from '../python/course';
@@ -27,7 +28,7 @@ export interface CourseInfo<Id extends string = CourseId> {
 
 export const COURSES: CourseInfo[] = [
   { id: 'python', emoji: '🐍', title: 'Python', about: 'Give a computer steps to follow.', hint: 'Good from 2nd grade', color: '#0E7C86', units: PYTHON_LEVELS, nodes: mapNodes(PYTHON_NODES), path: PYTHON_PATH },
-  { id: 'html', emoji: '🌐', title: 'Web pages', about: 'Build a page with HTML tags.', hint: 'Good from 2nd grade', color: '#C2410C', units: [], nodes: [], path: null },
+  { id: 'html', emoji: '🌐', title: 'Web pages', about: 'Build a page with HTML tags.', hint: 'Good from 2nd grade', color: '#C2410C', units: HTML_LEVELS, nodes: mapNodes(HTML_NODES), path: HTML_PATH },
   { id: 'sql', emoji: '🗃️', title: 'Data', about: 'Ask a table questions with SQL.', hint: 'Good from 3rd grade', color: '#2457D6', units: [], nodes: [], path: null },
   { id: 'design', emoji: '🏗️', title: 'How Apps Work', about: 'The parts of an app and how they talk.', hint: 'Good from 3rd grade', color: '#7A3DD1', units: DESIGN_LEVELS, nodes: mapNodes(DESIGN_NODES), path: DESIGN_PATH },
 ];

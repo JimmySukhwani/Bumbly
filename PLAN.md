@@ -391,7 +391,7 @@ Pre-K and K hear every question read aloud and answer with pictures. Every quest
 
 ### 7c. Coding: Python, Web pages (HTML), Data (SQL) and How Apps Work
 
-Approved by the parent on 2026-12-07, with the four defaults at the end. Part A is built; parts B to G are next.
+Approved by the parent on 2026-12-07, with the four defaults at the end. Parts A to D are built; parts E to G are next.
 
 **The idea:** the **Python** tab becomes **Coding**. The tabs are then Math, English, Science, Coding, Spelling. Tapping Coding shows four course cards. Each card opens its own map, the same kind of map Python has now (levels, 3 short lessons and a trophy review per level, new idea cards first, then about 8 exercises made fresh each time).
 
@@ -515,7 +515,7 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 | A | ✅ Coding tab, course cards, shared lesson engine; Python moves in with no change to its lessons | 1 session |
 | B | ✅ How Apps Work levels 1–6: part cards, diagram with the message bee | 1 session |
 | C | ✅ How Apps Work levels 7–11: famous setups, Design it | 1 session |
-| D | Web pages levels 1–6: the HTML reader and preview | 1 session |
+| D | ✅ Web pages levels 1–6: the HTML reader and preview | 1 session |
 | E | Web pages levels 7–12 | 1 session |
 | F | Data levels 1–6: the SQL runner and table view | 1 session |
 | G | Data levels 7–12 | 1 session |
@@ -554,6 +554,18 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 - **Which is better?** (level 11, lesson 3): two designs side by side in a table (one server or ten, cache or none, backup or none, CDN or none, queue or none) and a made-up app. The answer depends on the app.
 - Tests: all 44 buttons over 150 seeds; every Design it (the right parts work, each part that does not belong fails with the right sentence, swapped parts pass only when the two spots are joined to the same parts, the bee flies along the lines of the built picture); Design it appears in levels 5 to 9 and 11, and every made-up app is used.
 - Checked in the browser at desktop and phone size: the map with 11 levels, a Design it that fails, one that works with the bee test, and a Which is better? question.
+
+**How part D was built (2026-12-08):**
+- **Web pages** is open on the Coding tab with 6 levels, 18 lessons and 6 trophy reviews: Tags, Big titles, Bold and slanted, Lists, Pictures, Links. Progress is kept in `bumbly:html:v1`.
+- Bumbly's page reader (`src/html/reader.ts`) knows 12 tags: p, h1, h2, h3, b, i, br, ul, ol, li, img, a. It runs no scripts and loads nothing from the internet; any other tag or attribute is a mistake. It is strict on purpose, so a mistake gets one plain sentence and its line: "The <p> is never closed.", "<i> must be closed before </b>.", "Put quotes around cat.png."
+- Pictures are Bumbly's own: bee, cat, dog, fish, frog, sun, tree, cake, star and flower (.png), drawn as emoji. Any other picture name shows its alt words in a dashed box, which is how the alt lesson works.
+- The preview is a little browser window with a white page. A link never leaves Bumbly: tapping it says "This link goes to cats.example. You stay in Bumbly."
+- Exercise kinds: new idea card (code beside its page; Run shows the page, or the mistake on the mistake cards), "What will the page show?" with little pages as choices, "Which code makes this page?", put the tiles (or whole lines) in order to make a page, fill the gap, match code to page, "Which code has a mistake?", "What is the mistake?" (the answer is the reader's own sentence), and questions about a page (how many lines, which word is bold, where a link goes).
+- Every answer is worked out by reading the code: two codes are the same answer when they make the same page, so any order of tiles that makes the page is right.
+- Tests: the reader (pages, spaces, every mistake sentence, nothing unknown gets through) and every lesson and review over 150 seeds (exactly one right choice, every page choice looks different, tiles never start right, at least 8 different questions per lesson).
+- Also fixed on the shared map: an open lesson card was drawn under the map buttons below it (every course had this).
+- Checked in the browser at desktop and phone size: a whole lesson to the end card (XP saved, a missed exercise came back), the pictures, lists and links lessons, and a link tap.
+- Left for part E: levels 7 to 12 (colors, boxes inside boxes, tables, buttons and forms, style sheets, My page). The reader will need `style`, `class`, `div`, the table tags, `button`, `input`, `label` and a `<style>` block.
 
 ### 7d. Smart & Safe: AI and staying safe online (a sixth subject)
 

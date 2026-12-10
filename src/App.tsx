@@ -38,6 +38,7 @@ import { useCoding } from './coding/useCoding';
 import { COURSES, READY, lessonLabel } from './coding/courses';
 import { CourseMap } from './coding/ui/CourseMap';
 import { DesignLesson } from './design/ui/DesignLesson';
+import { HtmlLesson } from './html/ui/HtmlLesson';
 import { LessonScreen } from './python/ui/LessonScreen';
 import { SPELL_UNITS, spellNode } from './spelling/course';
 import { dueWords, kidSpelling } from './spelling/progress';
@@ -152,7 +153,7 @@ export default function App() {
 
   if (screen === 'lesson') {
     const course = openCourse ?? READY[0];
-    const Lesson = course.id === 'design' ? DesignLesson : LessonScreen;
+    const Lesson = course.id === 'design' ? DesignLesson : course.id === 'html' ? HtmlLesson : LessonScreen;
     return (
       <div className="app theme-coding practice-app">
         <Lesson

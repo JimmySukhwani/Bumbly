@@ -702,6 +702,10 @@
   flex-direction: column;
   align-items: center;
 }
+/* Each button sways with a transform, which traps its card's layer: lift the open one above the buttons below it */
+.py-node-wrap:has(.py-node-card) {
+  z-index: 4;
+}
 .py-node {
   width: 78px;
   height: 72px;
