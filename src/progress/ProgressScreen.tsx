@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { curriculum } from '../curriculum';
 import { Avatar } from '../components/Header';
 import { BackIcon } from '../components/Icons';
-import type { Kid } from '../profiles/model';
+import { isShown, type Kid } from '../profiles/model';
 import type { History, SetRecord } from './history';
 import { ago, kidStats, nextStep, type DayStats, type SubjectFilter, type TopicStats, type WeekStats } from './stats';
 import './progress.css';
@@ -48,7 +48,7 @@ export function ProgressScreen({ kids, initialKidId, history, onClear, onBack }:
       </header>
 
       <div className="pg-filters" role="group" aria-label="Subject">
-        {(['all', 'math', 'english', 'science', 'coding', 'smart', 'spelling'] as const).map((s) => (
+        {(['all', 'math', 'english', 'science', 'coding', 'smart', 'spelling'] as const).filter((s) => s === 'all' || isShown(s)).map((s) => (
           <button key={s} type="button" className={`pg-filter pg-${s}`} aria-pressed={subject === s} onClick={() => setSubject(s)}>
             {s === 'all' ? 'All' : SUBJECT_NAME[s]}
           </button>

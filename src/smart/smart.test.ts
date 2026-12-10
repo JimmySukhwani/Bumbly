@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LESSON_LENGTH, REVIEW_LENGTH } from '../coding/path';
 import { seededRng } from '../math/random';
-import { makeKid, normalizeKid } from '../profiles/model';
+import { HIDDEN_SUBJECTS, makeKid, normalizeKid } from '../profiles/model';
 import { reducer } from '../profiles/reducer';
 import { normalizeRecord } from '../progress/history';
 import { SMART_COURSES, SMART_READY, buildSmartLesson, smartPath } from './courses';
@@ -166,7 +166,10 @@ test('kids: new and old kids get Smart & Safe at its course cards; the reducer o
   const old = normalizeKid({ id: 'x', name: 'Old', grade: 'g2', color: 'blue', subject: 'math' }, 0)!;
   assert.deepEqual(old.smart, { course: '' });
   assert.deepEqual(normalizeKid({ ...kid, smart: { course: 'nope' } }, 0)!.smart, { course: '' });
-  assert.equal(normalizeKid({ ...kid, subject: 'smart', smart: { course: 'ai' } }, 0)!.subject, 'smart');
+  // Smart & Safe is hidden for now (HIDDEN_SUBJECTS): a kid saved on it opens on Math, and keeps its course.
+  const saved = normalizeKid({ ...kid, subject: 'smart', smart: { course: 'ai' } }, 0)!;
+  assert.equal(saved.subject, HIDDEN_SUBJECTS.includes('smart') ? 'math' : 'smart');
+  assert.equal(saved.smart.course, 'ai');
   const data = { version: 1 as const, kids: [kid], activeKidId: kid.id };
   assert.equal(reducer(data, { type: 'setSmartCourse', course: 'ai' }).kids[0].smart.course, 'ai');
   assert.equal(reducer(data, { type: 'setSubject', subject: 'smart' }).kids[0].subject, 'smart');

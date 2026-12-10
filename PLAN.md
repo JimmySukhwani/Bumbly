@@ -245,7 +245,7 @@ The child traces letters, numbers and short words with a finger, an Apple Pencil
 | 10D. Grades 4 and 5, part D: Spelling 13–16 and Python 10–12 ✅ done | Spelling levels 13 -tion and -sion, 14 -le/-el/-al, 15 Greek and Latin roots, 16 y to i and f to ves (about 110 more words). Python levels 10 Keep going (while loops), 11 Talking text (f-strings), 12 Dictionaries; the Python runner learned f-strings and dictionaries. Homophones in context were left out of Spelling: the path shows no sentence, so they belong in English (Commonly confused words) | 1 session |
 | 11A. Science, part 1: the subject, Pre-K to 2nd ✅ done | A **Science** tab (section 7b): topics and focuses by Georgia science standard, picture and word questions, sorting, true or false, labelled diagrams; practice, worksheets and Progress | 1 session |
 | 11B. Science, part 2: 3rd to 5th ✅ done | The rest of section 7b, with water cycle, circuit, cell, food web and simple machine diagrams | 1 session |
-| 13. Smart & Safe: AI and staying safe online (approved 2026-12-07) | A sixth tab (section 7d) with First steps and three courses: AI Smarts, Safe Online, Game Safe. Parts A and B ✅ built (the tab, First steps, all 12 AI Smarts levels); parts C to F to go | 6 sessions |
+| 13. Smart & Safe: AI and staying safe online (approved 2026-12-07) | A sixth tab (section 7d) with First steps and three courses: AI Smarts, Safe Online, Game Safe. Parts A and B ✅ built (the tab, First steps, all 12 AI Smarts levels); parts C to F to go. **Hidden for now** (2026-12-09) | 6 sessions |
 | 7. Install on iPad + deploy (approved 2026-12-07, next to build) | A link to share, and Bumbly on the iPad home screen. Now Stage 1 of the sharing roadmap; the later stages (sync, other states, app stores) are in section 12 | About 1.5 sessions |
 
 ### 7a. Spelling Bee path ✅ built
@@ -556,6 +556,8 @@ Later levels ask "which is better here, and why?" with two finished designs, so 
 - Checked in the browser at desktop and phone size: the map with 11 levels, a Design it that fails, one that works with the bee test, and a Which is better? question.
 
 ### 7d. Smart & Safe: AI and staying safe online (a sixth subject)
+
+> **Hidden for now (2026-12-09, your call).** The tab, its Progress filter and its sets are hidden; a kid saved on it opens on Math. Everything built stays: the code, the lessons and each kid's saved progress. To show it again, empty `HIDDEN_SUBJECTS` in `src/profiles/model.ts`. Parts C to F wait until it comes back.
 
 Approved by the parent on 2026-12-07.
 

@@ -18,6 +18,13 @@ import { scienceFocusList, scienceTopicsForGrade } from '../science/registry';
 export type Subject = 'math' | 'english' | 'coding' | 'spelling' | 'science' | 'smart';
 export const SUBJECTS: readonly Subject[] = ['math', 'english', 'coding', 'spelling', 'science', 'smart'];
 
+/**
+ * Subjects that are built but hidden for now: no tab, no Progress filter, and a kid saved on one opens on Math.
+ * Their code, lessons and saved progress stay. Empty this list to show them again.
+ */
+export const HIDDEN_SUBJECTS: readonly Subject[] = ['smart'];
+export const isShown = (s: Subject) => !HIDDEN_SUBJECTS.includes(s);
+
 /** The courses inside Coding (PLAN.md section 7c). */
 export type CourseId = 'python' | 'html' | 'sql' | 'design';
 export const COURSE_IDS: readonly CourseId[] = ['python', 'html', 'sql', 'design'];
@@ -282,7 +289,7 @@ export function normalizeKid(raw: unknown, index: number, c: Curriculum = defaul
     name: cleanName(k.name, `Kid ${index + 1}`),
     grade,
     color: isOneOf(k.color, COLOR_IDS) ? k.color! : COLOR_IDS[index % COLOR_IDS.length],
-    subject: wasPython ? 'coding' : isOneOf(k.subject, SUBJECTS) ? k.subject! : 'math',
+    subject: wasPython ? 'coding' : isOneOf(k.subject, SUBJECTS) && isShown(k.subject!) ? k.subject! : 'math',
     coding: { course },
     // Kids saved before Smart & Safe existed open on its course cards.
     smart: { course: isOneOf(k.smart?.course, SMART_COURSE_IDS) ? k.smart!.course : '' },
